@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const { fixture } = require('./fixture');
 
 const ROOT = path.join(__dirname, '..');
-const EXPOR = ('S ME today uiApply uiPush openMercado mktCalc mktLoad repFunnel repRun repRange repDef repTrf repChart acertoS0 acertoCaminho acertoLedger vRel openMenu toastOk delLancUndo fbWrap openRepDet rdCmp rdItems openLancView openCardDet closeAll confirmRec repararOrfaos openLanFiltros recV recVI lembDe openPrefs openLembretes ymAdd addD dayIn lastDay realBal saldoConta scopeContas fracOf mesFluxo agendaPessoal patrimonio balanco dividasAll ' +
+const EXPOR = ('S ME today openConferir contaPadrao gabId uiApply uiPush openMercado mktCalc mktLoad repFunnel repRun repRange repDef repTrf repChart acertoS0 acertoCaminho acertoLedger vRel openMenu toastOk delLancUndo fbWrap openRepDet rdCmp rdItems openLancView openCardDet closeAll confirmRec repararOrfaos openLanFiltros recV recVI lembDe openPrefs openLembretes ymAdd addD dayIn lastDay realBal saldoConta scopeContas fracOf mesFluxo agendaPessoal patrimonio balanco dividasAll ' +
   'acerto acertoLedger credGab gabId candlesCaixa saidasDia margemCalc planoCalc mesCalc catWatch catMesMap contaMov isCaixa movs ' +
   'parseFrase rvCalc rvIR divSim divLista ORD metaCalc cenBase cenProj baseMes casaCalc pjMes filhoCalc progRet retroCalc semRev ' +
   'openRV openRVIR openCenarios openDividasPlano openCasa openPJ openPontos openFilhos openRetro openPrefs openFrase openSimCompra ' +
@@ -254,6 +254,18 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
             await T.S.db.doc('lanc/' + r.id).delete(); await w(100); if (!cur && !cam) return { erro: 'compra comum sumiu', due: m && m.due, per: m && m.per } }
           return { ok: true } });
         ok(cm.ok, 'acerto: compra comum nova aparece já (em aberto ou "a caminho" até a fatura vencer)', JSON.stringify(cm)) }
+      { const ab = await p.evaluate(async () => { const T = window.__T, w = ms => new Promise(r => setTimeout(r, ms)), t = T.today(), me = T.ME(), gid = T.gabId(), cp = T.contaPadrao();
+          if (!gid || !cp) return { pula: 1 }; const a = T.S.contas.find(c => c.id === cp), s0 = T.saldoConta(a), ids = [];
+          const L = (desc, valor, data, venc) => T.S.db.collection('lanc').add({ tipo: 'despesa', desc, valor, data, venc, pagoEm: data, conta: cp, para: gid, divisao: 'pessoal', categoria: 'Outros' }).then(r => ids.push(r.id));
+          await L('TstAntes A', 164, T.addD(t, -4), T.addD(t, -2)); await L('TstAntes B', 232.88, T.addD(t, -6), T.addD(t, 3)); await L('TstHoje', 1193.27, t, t);
+          const ra = await T.S.db.collection('acertos').add({ tipo: 'abat', forma: 'abat', de: gid, para: me, valor: 268.53, data: t, conta: cp, pago: true, pagoEm: t, itens: [] }); await w(300);
+          const s1 = T.saldoConta(a), liq = Math.round((s0 - s1) * 100) / 100;
+          T.openConferir(a); await w(200); const i = document.querySelector('#overlay #cf-v'); i.value = String(Math.round((s1 - 396.88) * 100) / 100).replace('.', ','); i.onchange(); await w(250);
+          const ov = document.querySelector('#overlay'), hit = [...ov.querySelectorAll('.cfi.hit')].map(e => e.innerText), net = (ov.querySelector('.rpnet') || {}).innerText || '', abl = /Abatimento no repasse/.test(ov.innerText);
+          T.closeAll(); for (const id of ids) await T.S.db.doc('lanc/' + id).delete(); await T.S.db.doc('acertos/' + ra.id).delete(); await w(200);
+          return { liq, hit, net, abl, volta: Math.abs(T.saldoConta(a) - s0) < .005 } });
+        ok(ab.pula || (ab.liq === 1321.62 && ab.hit.length === 2 && ab.hit.every(x => /TstAntes/.test(x)) && /924,74/.test(ab.net) && ab.abl && ab.volta),
+          'repasse com abatimento: conta sai o líquido (itens − abatimento), a conferência mostra o abatimento e acha itens pagos duas vezes', JSON.stringify(ab)) }
       { const us = await p.evaluate(async () => { const T = window.__T, w = ms => new Promise(r => setTimeout(r, ms)), me = T.ME();
           localStorage.setItem('pt-apm', '1234'); await w(1300); const sub = ((T.S.ui || {})[me] || {})['pt-apm'];
           await T.S.db0.doc('config/ui').set({ [me]: { 'pt-apm': { v: '4321', t: Date.now() + 5000 } } }); await w(300);
