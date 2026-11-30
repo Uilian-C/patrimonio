@@ -2738,6 +2738,7 @@ svg.dch{text-transform:none;letter-spacing:0}
 @media (min-width:1500px){#v-inicio,#v-decidir{column-count:3}#v-inicio>.hero{column-span:none}}
 @media (hover:hover){.lxd:hover,.rcard:hover{filter:brightness(1.06)}}
 @media (min-width:1000px) and (prefers-reduced-motion:reduce){.sheet{animation:none!important}}
+.hflow .hmnav{grid-column:1/-1;margin:-4px 0 10px}.hmnav .sub .lk{font-size:inherit;padding:0;margin-left:2px}
 </style>
 <div id="fbgate" hidden><div class="bx"><svg class="lg" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="139 90 228 332"><g transform="translate(-5 0)"><rect x="186" y="100" width="12" height="312" rx="6" fill="currentColor" opacity=".55"/><rect x="164" y="150" width="56" height="210" rx="16" fill="currentColor"/><path d="M244 150h38a70 70 0 0 1 0 140h-38z" fill="#E2BA6E"/></g></svg><h1>Patrimônio</h1><p id="fbmsg">Entre com a sua conta Google para ver as finanças da casa.</p><button type="button" id="fblogin">Entrar com Google</button></div></div>
 <script type="module">
@@ -3357,7 +3358,7 @@ function realBal(pid,d){return sum(scopeContas(pid),a=>saldoConta(a,d)*fracOf(a.
 let MYM=null;
 function mesFluxo(ym,pid){
   const t=today(),ini=ymAdd(ym,-1),iniD=dayIn(ini,31),fim=dayIn(ym,31),d0=ym+'-01',cs=scopeContas(pid),ids=new Set(cs.map(a=>a.id));
-  const balHoje=realBal(pid,t),agAll=t<fim?agendaPessoal(pid,fim,t,{cv:1}):[];
+  const balHoje=realBal(pid,t),agAll=t<=fim?agendaPessoal(pid,fim,t,{cv:1}):[];/* no último dia do mês também conta o que vence hoje e o que está em atraso */
   const projAt=d=>d<t?realBal(pid,d):balHoje+sum(agAll.filter(x=>x.d<=d),x=>x.v);
   const inicial=iniD<t?realBal(pid,iniD):projAt(iniD);
   /* realizado no mês */
@@ -3693,6 +3694,7 @@ const acxRow=x=>`<button type="button" class="acxr ${x.cor}" ${x.a}><span class=
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-ntfon]');if(!b)return;try{let p=Notification.permission;if(p!=='granted')p=await Notification.requestPermission();
   if(p!=='granted'){LSset('pt-ntfask','x');toast('Sem permissão: dá para ligar depois em Ajustes › Lembretes');renderView();return}const n=NTF();n.on=true;LSset('pt-ntf',JSON.stringify(n));await ntfSync(true);toast('Avisos ligados');renderView()}catch(err){toast('Não deu para ligar os avisos aqui')}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-acfat]');if(!b)return;const [cid,ym]=b.dataset.acfat.split('|'),c=card(cid);if(c&&ym)openPagFat(c,ym)});
+let HYM=null;
 function iniHero(X){
   const {me,t,ym,saldo}=X,ents=agendaPessoal(me,dayIn(ymAdd(ym,2),31)).filter(x=>(x.k==='rec'||x.k==='pendr'||(x.k==='agd'&&x.v>0))&&x.d>t),E=ents[0];
   const fimH=E?addD(E.d,-1):dayIn(ym,31),ag=agendaPessoal(me,fimH>=t?fimH:t).filter(x=>x.d<=fimH||x.d<t);
@@ -3712,14 +3714,17 @@ function iniHero(X){
       ${(()=>{const L=X.L;return `<button type="button" data-go="carteira"><small>${L.livre<0?'Vai faltar dinheiro':'Pode gastar sem faltar'}</small><b class="n ${L.livre<0?'neg':''}">${L.livre<0?'−':''}${brl0(Math.abs(L.livre))}</b><em>${L.livre<0?`o caixa fica negativo em ${fdate(L.ate).slice(0,5)}`:L.ate===t&&L.comp>.5?'próximos 30 dias · as entradas chegam antes das contas':`próximos 30 dias · mínimo em ${fdate(L.ate).slice(0,5)}`}</em></button>`})()}
       ${EH?`<button type="button" class="hnx" data-hnx="${esc(EN.length===1?EN[0].nav||'':'')}"><span><small>Próxima entrada · ${EH.e===t?(enAtr.length===EN.length?'atrasada desde '+fdate(enAtr.map(x=>x.d).sort()[0]).slice(0,5):'hoje'):fdate(EH.e).slice(0,5)+(diffD(t,EH.e)===1?' · amanhã':` · em ${diffD(t,EH.e)} dias`)}</small><em>${EN.map(x=>esc(x.t)).join(' · ')}${EN.some(x=>x.k==='pendr')?' · a receber':EN.some(x=>x.k==='rec')?' · prevista':''}</em></span><b class="n">+${brl0(enV)}</b></button>`:''}
     </div>
-    ${(()=>{const F=X.F,nm=MES[+ymAdd(ym,1).slice(5)-1],dv=F.final-F.inicial;return foldH('hmes',`<span class="hmk"><small>O mês · vira para ${nm}</small><b class="n">${brl0(F.final)} <span class="${dv>=0?'up':'dn'}">${dv>=0?'↑':'↓'} ${brl0(Math.abs(dv))}</span></b></span>`,(()=>{const F=X.F,pm=MES[+ymAdd(ym,-1).slice(5)-1],nm=MES[+ymAdd(ym,1).slice(5)-1],dv=F.final-F.inicial;return `<div class="hflow">
+    ${(()=>{const hy=HYM&&HYM!==ym?HYM:ym,F=hy===ym?X.F:mesFluxo(hy,me),cur=hy===ym,pm=MES[+ymAdd(hy,-1).slice(5)-1],nm=MES[+ymAdd(hy,1).slice(5)-1],dv=F.final-F.inicial;
+      const lab=cur?'O mês':MESL[+hy.slice(5)-1]+(hy.slice(0,4)!==ym.slice(0,4)?' '+hy.slice(0,4):'');
+      return foldH('hmes',`<span class="hmk"><small>${lab} · vira para ${nm}</small><b class="n">${brl0(F.final)} <span class="${dv>=0?'up':'dn'}">${dv>=0?'↑':'↓'} ${brl0(Math.abs(dv))}</span></b></span>`,`<div class="hflow" id="hflow">
+      <div class="mnav hmnav"><button class="navb" type="button" data-hym="-1" aria-label="Mês anterior">‹</button><div style="text-align:center"><b>${MESL[+hy.slice(5)-1]} ${hy.slice(0,4)}</b><div class="sub">${cur?'em andamento':F.past?'fechado':'previsão'}${cur?'':` · <button type="button" class="lk" data-hym="0">voltar para hoje</button>`}</div></div><button class="navb" type="button" data-hym="1" aria-label="Próximo mês">›</button></div>
       <span class="hfc"><small>Veio de ${pm}</small><b class="n ${F.inicial<0?'neg':''}">${brl0(F.inicial)}</b></span><span class="hfa">›</span>
-      <span class="hfc"><small>Hoje</small><b class="n ${saldo<0?'neg':''}">${brl0(saldo)}</b></span><span class="hfa">›</span>
-      <span class="hfc hfe"><small>Vira para ${nm}</small><b class="n ${F.final<0?'neg':''}">${brl0(F.final)}</b></span>
+      ${cur?`<span class="hfc"><small>Hoje</small><b class="n ${saldo<0?'neg':''}">${brl0(saldo)}</b></span>`:`<span class="hfc"><small>${F.past?'Resultado':'Resultado previsto'}</small><b class="n ${dv<0?'neg':'pos'}">${dv>=0?'+':'−'}${brl0(Math.abs(dv))}</b></span>`}<span class="hfa">›</span>
+      <span class="hfc hfe"><small>${F.past?'Virou para':'Vira para'} ${nm}</small><b class="n ${F.final<0?'neg':''}">${brl0(F.final)}</b></span>
       <span class="hper" role="group" aria-label="Período do gráfico">${[['m','Mês'],['3m','3M'],['6m','6M'],['1a','1A']].map(([k,l])=>`<button type="button" data-hper="${k}" aria-pressed="${HPER===k}">${l}</button>`).join('')}</span>
-      ${HPER==='m'?`<span class="hfs">${heroChart(F,ym)}${(()=>{try{return barsSaidas(me,dayIn(ym,1),dayIn(ym,31),(i,n)=>3+i*314/Math.max(n-1,1))}catch(e){return ''}})()}</span>
-      <span class="hfn"><span class="${dv>=0?'up':'dn'}">${dv>=0?'↑':'↓'} ${brl0(Math.abs(dv))} no mês</span> · projeção com tudo que entra e sai até ${lastDay(ym)}/${ym.slice(5)}</span>`:heroPeriodo(me)}
-      ${heroComp(F,me,ym)}</div>`})(),true,'hmes')})()}
+      ${HPER==='m'?`<span class="hfs">${heroChart(F,hy)}${(()=>{try{return barsSaidas(me,dayIn(hy,1),dayIn(hy,31),(i,n)=>3+i*314/Math.max(n-1,1))}catch(e){return ''}})()}</span>
+      <span class="hfn"><span class="${dv>=0?'up':'dn'}">${dv>=0?'↑':'↓'} ${brl0(Math.abs(dv))} no mês</span> · ${F.past?`fechou em ${lastDay(hy)}/${hy.slice(5)}`:`projeção com tudo que entra e sai até ${lastDay(hy)}/${hy.slice(5)}`}</span>`:heroPeriodo(me)}
+      ${heroComp(F,me,hy)}</div>`,true,'hmes')})()}
   </section>`;
 }
 function iniContas(X){
@@ -5330,6 +5335,10 @@ function vInicio(){
   el.querySelectorAll('[data-wcat]').forEach(b=>b.onclick=()=>openCatFicha(b.dataset.wcat));
   wireBars(el);
   el.querySelectorAll('[data-hper]').forEach(b=>b.onclick=e=>{e.stopPropagation();HPER=b.dataset.hper;LSset('pt-hper',HPER);vInicio()});
+  {const cur=today().slice(0,7),go=d=>{const base=HYM||cur;HYM=d===0?null:ymAdd(base,d);if(HYM===cur)HYM=null;if(HYM&&(mdiff(cur,HYM)>24||mdiff(HYM,cur)>36))return;vInicio();const h=$('#hflow');if(h&&!RMO)h.animate([{opacity:.4,transform:`translateX(${d>0?14:d<0?-14:0}px)`},{opacity:1,transform:'none'}],{duration:200,easing:'cubic-bezier(.2,.8,.2,1)'})};
+    el.querySelectorAll('[data-hym]').forEach(b=>b.onclick=e=>{e.stopPropagation();go(+b.dataset.hym)});
+    const h=el.querySelector('#hflow');if(h){let x0=null,y0=0;h.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
+      h.addEventListener('touchend',e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1)},{passive:true})}}
   wireScrub(el);
   el.querySelectorAll('[data-catv]').forEach(b=>b.onclick=()=>{CATV=b.dataset.catv;LSset('pt-catv',CATV);vInicio()});
   el.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{const v=b.dataset.tk,[k,a]=v.split(/:(.*)/s);if(k==='go')go(a);else if(k==='plano')openPlano();else if(k==='ind'){RP='patrimonio';go('relatorios')}else if(k==='cat'){CATV='mapa';LSset('pt-catv','mapa');vInicio()}else if(k==='nav'){const [kk,vv]=a.split(/:(.*)/s);if(kk==='fat'){const [c,y]=vv.split('|');openPagFat(card(c),y)}}});
@@ -6481,7 +6490,7 @@ function perDados(a,b,me){const caixa=RREG==='caixa',dOf=i=>caixa?(i.src==='card
   const vari=r2(sum(its.filter(ehVar),v));
   return {its,ent,sai,res:r2(ent-sai),cats,vari,dOf,v}}
 function relPeriodo(me){const R=PRK==='pers'?{a:PRA||addD(today(),-29),b:PRB||today(),lab:'',sub:'dias'}:perRange(PRK,PRO);
-  const dias=diffD(R.a,R.b)+1,Pa=PRK==='pers'?{a:addD(R.a,-dias),b:addD(R.a,-1)}:perRange(PRK,PRO-1),tt=today(),parc=R.a<=tt&&R.b>tt,el0=parc?diffD(R.a,tt)+1:0,Pb=parc?[addD(Pa.a,el0-1),Pa.b].sort()[0]:Pa.b,D=perDados(R.a,parc?tt:R.b,me),E=perDados(Pa.a,Pb,me),FU=parc?(()=>{/* regime de caixa: o previsto vem da agenda (contas fixas, faturas, parcelas, receitas a receber, dívidas) */
+  const dias=diffD(R.a,R.b)+1,Pa=PRK==='pers'?{a:addD(R.a,-dias),b:addD(R.a,-1)}:perRange(PRK,PRO-1),tt=today(),parc=R.a<=tt&&R.b>=tt,el0=parc?diffD(R.a,tt)+1:0,Pb=parc?[addD(Pa.a,el0-1),Pa.b].sort()[0]:Pa.b,D=perDados(R.a,parc?tt:R.b,me),E=perDados(Pa.a,Pb,me),FU=parc?(()=>{/* regime de caixa: o previsto vem da agenda (contas fixas, faturas, parcelas, receitas a receber, dívidas) */
     const ag=aRealizar(me,R.b);return {ag,ent:r2(sum(ag.filter(x=>x.v>0),x=>x.v)),sai:r2(-sum(ag.filter(x=>x.v<0),x=>x.v))}})():null;
   const cmpOk=Pa.a>=histIni();const dl=(a,b,inv)=>{if(!b||!cmpOk)return '<small class="rsd mu">sem comparação</small>';const x=a-b,good=inv?x<=0:x>=0,pc=Math.abs(x/b);return `<small class="rsd ${Math.abs(x)<1?'mu':good?'ok':'crit'}">${x>=0?'▲':'▼'} ${brl0(Math.abs(x))}${pc<=9.99?` (${pctf(pc)})`:''}</small>`};
   /* barras por subperíodo */
