@@ -7314,7 +7314,8 @@ function vCards(){
 /* =================== FECHAMENTO DO MÊS =================== */
 const FECH=()=>((S.cfg||{}).fech)||{};
 async function fechSave(ym,patch){const all=Object.assign({},FECH());all[ym]=patch===null?undefined:Object.assign({},all[ym]||{},patch);if(patch===null)delete all[ym];
-  try{await S.db.doc('config/app').set(Object.assign({},S.cfg||{},{fech:all}))}catch(e){toast(writeErr(e))}}
+  /* aplica na hora: toques seguidos partem do estado mais novo, sem um desfazer o outro */S.cfg=Object.assign({},S.cfg||{},{fech:all});
+  try{await S.db.doc('config/app').set(Object.assign({},S.cfg))}catch(e){toast(writeErr(e))}}
 function fechCheck(ym){
   const me=ME(),eom=dayIn(ym,31),out=[];
   const pend=S.lanc.filter(l=>l.pend&&(l.venc||l.data||'')<=eom);
@@ -7337,7 +7338,7 @@ function fechCheck(ym){
 }
 /* =================== ROTINAS: a tarefa certa na hora certa =================== */
 const ROT=()=>((S.cfg||{}).rot)||{};
-async function rotSave(k,patch){const all=Object.assign({},ROT());all[k]=Object.assign({},all[k]||{},patch);try{await S.db.doc('config/app').set(Object.assign({},S.cfg||{},{rot:all}))}catch(e){toast(writeErr(e))}}
+async function rotSave(k,patch){const all=Object.assign({},ROT());all[k]=Object.assign({},all[k]||{},patch);S.cfg=Object.assign({},S.cfg||{},{rot:all});try{await S.db.doc('config/app').set(Object.assign({},S.cfg))}catch(e){toast(writeErr(e))}}
 const segDe=d=>{const w=new Date(d+'T12:00:00').getDay();return addD(d,-((w+6)%7))};
 /* semana revisada = a última semana completa (seg a dom); no domingo, a própria semana */
 function semRev(){const t=today(),s=new Date(t+'T12:00:00').getDay()===0?segDe(t):addD(segDe(t),-7);return {k:'w:'+s,ini:s,fim:addD(s,6)}}

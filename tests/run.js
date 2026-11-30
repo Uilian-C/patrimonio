@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const { fixture } = require('./fixture');
 
 const ROOT = path.join(__dirname, '..');
-const EXPOR = ('S ME today credGab openConferir contaPadrao gabId uiApply uiPush openMercado mktCalc mktLoad repFunnel repRun repRange repDef repTrf repChart acertoS0 acertoCaminho acertoLedger vRel openMenu toastOk delLancUndo fbWrap openRepDet rdCmp rdItems openLancView openCardDet closeAll confirmRec repararOrfaos openLanFiltros recV recVI lembDe openPrefs openLembretes ymAdd addD dayIn lastDay realBal saldoConta scopeContas fracOf mesFluxo agendaPessoal patrimonio balanco dividasAll ' +
+const EXPOR = ('S ME today openFechamento fechSave credGab openConferir contaPadrao gabId uiApply uiPush openMercado mktCalc mktLoad repFunnel repRun repRange repDef repTrf repChart acertoS0 acertoCaminho acertoLedger vRel openMenu toastOk delLancUndo fbWrap openRepDet rdCmp rdItems openLancView openCardDet closeAll confirmRec repararOrfaos openLanFiltros recV recVI lembDe openPrefs openLembretes ymAdd addD dayIn lastDay realBal saldoConta scopeContas fracOf mesFluxo agendaPessoal patrimonio balanco dividasAll ' +
   'acerto acertoLedger credGab gabId candlesCaixa saidasDia margemCalc planoCalc mesCalc catWatch catMesMap contaMov isCaixa movs ' +
   'parseFrase rvCalc rvIR divSim divLista ORD metaCalc cenBase cenProj baseMes casaCalc pjMes filhoCalc progRet retroCalc semRev ' +
   'openRV openRVIR openCenarios openDividasPlano openCasa openPJ openPontos openFilhos openRetro openPrefs openFrase openSimCompra ' +
@@ -268,6 +268,11 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
           return { dupOk, liq, hit, net, abl, volta: Math.abs(T.saldoConta(a) - s0) < .005 } });
         ok(ab.pula || (ab.liq === 1321.62 && ab.hit.length === 2 && ab.hit.every(x => /TstAntes/.test(x)) && /924,74/.test(ab.net) && ab.abl && ab.volta && ab.dupOk),
           'repasse com abatimento: conta sai o líquido (itens − abatimento), a conferência mostra o abatimento e acha itens pagos duas vezes', JSON.stringify(ab)) }
+      { const fc = await p.evaluate(async () => { const T = window.__T, ym = T.today().slice(0, 7), db = T.S.db, cfg0 = T.S.cfg;
+          T.S.db = Object.assign({}, db, { doc: () => ({ set: () => new Promise(() => { }) }) });
+          T.fechSave(ym, { conf: { tA: true } }); T.fechSave(ym, { conf: Object.assign({}, ((T.S.cfg.fech || {})[ym] || {}).conf, { tB: true }) });
+          const c = ((T.S.cfg.fech || {})[ym] || {}).conf || {}; T.S.db = db; T.S.cfg = cfg0; return { a: !!c.tA, b: !!c.tB } });
+        ok(fc.a && fc.b, 'fechamento: marcar contas em sequência não desmarca a anterior (vale antes de o banco responder)', JSON.stringify(fc)) }
       { const us = await p.evaluate(async () => { const T = window.__T, w = ms => new Promise(r => setTimeout(r, ms)), me = T.ME();
           localStorage.setItem('pt-apm', '1234'); await w(1300); const sub = ((T.S.ui || {})[me] || {})['pt-apm'];
           await T.S.db0.doc('config/ui').set({ [me]: { 'pt-apm': { v: '4321', t: Date.now() + 5000 } } }); await w(300);
