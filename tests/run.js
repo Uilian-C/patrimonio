@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const { fixture } = require('./fixture');
 
 const ROOT = path.join(__dirname, '..');
-const EXPOR = ('S ME today openFechamento fechSave credGab openConferir contaPadrao gabId uiApply uiPush openMercado mktCalc mktLoad repFunnel repRun repRange repDef repTrf repChart acertoS0 acertoCaminho acertoLedger vRel openMenu toastOk delLancUndo fbWrap openRepDet rdCmp rdItems openLancView openCardDet closeAll confirmRec repararOrfaos openLanFiltros recV recVI lembDe openPrefs openLembretes ymAdd addD dayIn lastDay realBal saldoConta scopeContas fracOf mesFluxo agendaPessoal patrimonio balanco dividasAll ' +
+const EXPOR = ('S ME today lst lancItems lstPanel openFechamento fechSave credGab openConferir contaPadrao gabId uiApply uiPush openMercado mktCalc mktLoad repFunnel repRun repRange repDef repTrf repChart acertoS0 acertoCaminho acertoLedger vRel openMenu toastOk delLancUndo fbWrap openRepDet rdCmp rdItems openLancView openCardDet closeAll confirmRec repararOrfaos openLanFiltros recV recVI lembDe openPrefs openLembretes ymAdd addD dayIn lastDay realBal saldoConta scopeContas fracOf mesFluxo agendaPessoal patrimonio balanco dividasAll ' +
   'acerto acertoLedger credGab gabId candlesCaixa saidasDia margemCalc planoCalc mesCalc catWatch catMesMap contaMov isCaixa movs ' +
   'parseFrase rvCalc rvIR divSim divLista ORD metaCalc cenBase cenProj baseMes casaCalc pjMes filhoCalc progRet retroCalc semRev ' +
   'openRV openRVIR openCenarios openDividasPlano openCasa openPJ openPontos openFilhos openRetro openPrefs openFrase openSimCompra ' +
@@ -108,7 +108,7 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
         const n0 = sh.querySelectorAll('#cd-ext .cdi').length, chip = sh.querySelector('[data-lk="parc"]'); if (chip) chip.click(); await new Promise(r => setTimeout(r, 200));
         const n1 = document.querySelectorAll('.sheet #cd-ext .cdi').length; T.closeSheet();
         location.hash = 'inicio'; await new Promise(r => setTimeout(r, 300)); location.hash = 'cartoes'; await new Promise(r => setTimeout(r, 500)); const as = document.querySelector('#c-assin');
-        return { soma: Math.abs(k.parc + k.fix + k.avu - T.fatTot(c, ym)) < .01, rows, rec, n0, n1, chip: !!chip, as: as ? as.innerText : '' } });
+        return { soma: Math.abs(k.parc + k.fix + k.avu - T.fatTot(c, ym)) < .01, rows, rec, n0, n1, chip: !!chip, as: as ? as.textContent : '' } });
       ok(cp.soma, 'cartão: parcelas + fixos + avulsos = total lançado da fatura', JSON.stringify(cp));
       const hx = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); location.hash = 'lanc'; await w(300); location.hash = 'inicio'; await w(600);
         const h = document.querySelector('#v-inicio .hnx'), ag = (document.querySelector('#v-inicio') || {}).innerText || ''; return { h: h ? h.innerText.replace(/\s+/g, ' ') : '', ag: /A receber teste/.test(ag.replace(h ? h.innerText : '', '')) } });
@@ -268,6 +268,12 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
           return { dupOk, liq, hit, net, abl, volta: Math.abs(T.saldoConta(a) - s0) < .005 } });
         ok(ab.pula || (ab.liq === 1321.62 && ab.hit.length === 2 && ab.hit.every(x => /TstAntes/.test(x)) && /924,74/.test(ab.net) && ab.abl && ab.volta && ab.dupOk),
           'repasse com abatimento: conta sai o líquido (itens − abatimento), a conferência mostra o abatimento e acha itens pagos duas vezes', JSON.stringify(ab)) }
+      { const ls = await p.evaluate(() => { const T = window.__T, t = T.today(), its = T.lancItems('extrato'), D = its.filter(x => x.kind === 'despesa' && T.lst(x));
+          const bad = its.filter(x => { const s = T.lst(x); if (!s) return false; if (s.k === 'ok') return !!(x.pend || x.prev || x.proj) && !x.isC; const due = x.isC ? x.i.due : x.d; return s.k === 'late' ? !(due < t) : s.k === 'today' ? due !== t : s.k === 'soon' ? !(due > t && T.addD(t, 7) >= due) : !(due > T.addD(t, 7)) });
+          const tot = D.reduce((a, x) => a + Math.abs(x.v), 0), box = document.createElement('div'); box.innerHTML = T.lstPanel(its);
+          const val = k => { const b = box.querySelector('.pgst.' + k + ' b'); return b && b.textContent !== '—' ? +b.textContent.replace(/[^\d,]/g, '').replace(',', '.') : 0 };
+          return { bad: bad.map(x => x.l.desc), soma: Math.abs(val('ok') + val('open') - Math.round(tot)) <= 1, n: D.length } });
+        ok(!ls.bad.length && ls.soma, 'lançamentos: situação (pago, vencido, hoje, 7 dias, aberto) bate com a data e Pago + Em aberto = total das saídas', JSON.stringify(ls)) }
       { const fc = await p.evaluate(async () => { const T = window.__T, ym = T.today().slice(0, 7), db = T.S.db, cfg0 = T.S.cfg;
           T.S.db = Object.assign({}, db, { doc: () => ({ set: () => new Promise(() => { }) }) });
           T.fechSave(ym, { conf: { tA: true } }); T.fechSave(ym, { conf: Object.assign({}, ((T.S.cfg.fech || {})[ym] || {}).conf, { tB: true }) });
@@ -374,12 +380,12 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
       ok(fe.a === '2026-12' && fe.b === '2026-11' && fe.x === '2026-11' && fe.y === '2026-12', 'cartão: compra no dia do fechamento segue a opção do cartão', JSON.stringify(fe));
       const cx = await p.evaluate(async () => { const T = window.__T, me = T.ME(), d = T.dayIn(T.ymAdd(T.today().slice(0, 7), 1), 10), c = T.caixaNoDia(d, [me])[0];
         const F = T.mesFluxo(d.slice(0, 7), me); location.hash = 'inicio'; await new Promise(r => setTimeout(r, 300)); location.hash = 'cartoes'; await new Promise(r => setTimeout(r, 500));
-        const el = document.querySelector('#v-cartoes'); return { c, alt: T.realBal(me, T.today()) + T.aRealizar(me, d).reduce((s, x) => s + x.v, 0), ag: [...el.querySelectorAll('.agd')].map(x => x.innerText.replace(/\s+/g, ' ')), kp: el.querySelector('.cc .kpis') ? el.querySelector('.cc .kpis').innerText.replace(/\s+/g, ' ') : '', lib: !!el.querySelector('.plib'), rv: (el.querySelector('#c-assin .rvh') || {}).innerText || '', sub: [...el.querySelectorAll('.ccr .sub')].map(x => x.innerText.replace(/\s+/g, ' ')) } });
+        const el = document.querySelector('#v-cartoes'); return { c, alt: T.realBal(me, T.today()) + T.aRealizar(me, d).reduce((s, x) => s + x.v, 0), ag: [...el.querySelectorAll('.agd')].map(x => x.innerText.replace(/\s+/g, ' ')), kp: el.querySelector('.cc .kpis') ? el.querySelector('.cc .kpis').innerText.replace(/\s+/g, ' ') : '', lib: !!el.querySelector('.plib'), rv: (el.querySelector('#c-assin .rvh') || {}).innerText || '', sub: [...el.querySelectorAll('.ccr .sub')].map(x => x.innerText.replace(/\s+/g, ' ')), nrev: T.assinRevisar(me), fix0: !T.fatRecs(T.card('roxo'), T.today().slice(0, 7)).length } });
       ok(cx.c && Math.abs(cx.c.v - cx.alt) < .01, 'cartões: caixa no vencimento = saldo de hoje + a realizar', JSON.stringify(cx.c) + ' ' + cx.alt);
       ok(cx.ag.length && cx.ag.every(x => /caixa cobre|faltam/.test(x)), 'cartões: cada vencimento diz se o caixa cobre', JSON.stringify(cx.ag));
       ok(/Vence em/.test(cx.kp) && /Parcelas a vencer/.test(cx.kp) && /Assinaturas/.test(cx.kp) && cx.lib, 'cartões: indicadores novos e liberação do limite', cx.kp);
-      ok(/para revisar/.test(cx.rv), 'cartões: assinatura não lançada aparece para revisar', cx.rv);
-      ok(cx.sub.some(x => /com fixos/.test(x)) && cx.sub.some(x => /vs média/.test(x)), 'cartões: linha do cartão com fixos previstos e comparação com a média', JSON.stringify(cx.sub));
+      ok(cx.nrev ? /para revisar/.test(cx.rv) : !/para revisar/.test(cx.rv), 'cartões: assinatura para revisar aparece quando há (e só quando há)', cx.rv + ' ' + cx.nrev);
+      ok((cx.fix0 || cx.sub.some(x => /com fixos/.test(x))) && cx.sub.some(x => /vs média/.test(x)), 'cartões: linha do cartão com fixos previstos e comparação com a média', JSON.stringify(cx.sub));
       ok(cp.rows === 3 && cp.rec.filter(x => /Streaming/.test(x)).length === 1, 'cartão: composição com 3 linhas e cada assinatura listada uma só vez', JSON.stringify(cp));
       ok(cp.chip && cp.n1 > 0 && cp.n1 < cp.n0, 'cartão: filtro Parcelas na lista da fatura', JSON.stringify(cp));
       ok(/Streaming/.test(cp.as) && /Assinatura teste/.test(cp.as) && /\/mês/.test(cp.as), 'Cartões: painel de assinaturas nos cartões', cp.as.slice(0, 120));
