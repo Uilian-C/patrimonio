@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const { fixture } = require('./fixture');
 
 const ROOT = path.join(__dirname, '..');
-const EXPOR = ('S ME today lst lancItems lstPanel openFechamento fechSave credGab openConferir contaPadrao gabId uiApply uiPush openMercado mktCalc mktLoad repFunnel repRun repRange repDef repTrf repChart acertoS0 acertoCaminho acertoLedger vRel openMenu toastOk delLancUndo fbWrap openRepDet rdCmp rdItems openLancView openCardDet closeAll confirmRec repararOrfaos openLanFiltros recV recVI lembDe openPrefs openLembretes ymAdd addD dayIn lastDay realBal saldoConta scopeContas fracOf mesFluxo agendaPessoal patrimonio balanco dividasAll ' +
+const EXPOR = ('S ME today openContaDet openContaDet fpaCalc rendInfer rcf rendAuto rendEst lst lancItems lstPanel openFechamento fechSave credGab openConferir contaPadrao gabId uiApply uiPush openMercado mktCalc mktLoad repFunnel repRun repRange repDef repTrf repChart acertoS0 acertoCaminho acertoLedger vRel openMenu toastOk delLancUndo fbWrap openRepDet rdCmp rdItems openLancView openCardDet closeAll confirmRec repararOrfaos openLanFiltros recV recVI lembDe openPrefs openLembretes ymAdd addD dayIn lastDay realBal saldoConta scopeContas fracOf mesFluxo agendaPessoal patrimonio balanco dividasAll ' +
   'acerto acertoLedger credGab gabId candlesCaixa saidasDia margemCalc planoCalc mesCalc catWatch catMesMap contaMov isCaixa movs ' +
   'parseFrase rvCalc rvIR divSim divLista ORD metaCalc cenBase cenProj baseMes casaCalc pjMes filhoCalc progRet retroCalc semRev ' +
   'openRV openRVIR openCenarios openDividasPlano openCasa openPJ openPontos openFilhos openRetro openPrefs openFrase openSimCompra ' +
@@ -274,6 +274,21 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
           const val = k => { const b = box.querySelector('.pgst.' + k + ' b'); return b && b.textContent !== '—' ? +b.textContent.replace(/[^\d,]/g, '').replace(',', '.') : 0 };
           return { bad: bad.map(x => x.l.desc), soma: Math.abs(val('ok') + val('open') - Math.round(tot)) <= 1, n: D.length } });
         ok(!ls.bad.length && ls.soma, 'lançamentos: situação (pago, vencido, hoje, 7 dias, aberto) bate com a data e Pago + Em aberto = total das saídas', JSON.stringify(ls)) }
+      { const iv = await p.evaluate(async () => { const T = window.__T, w = ms => new Promise(r => setTimeout(r, ms)), t = T.today(), pm = T.ymAdd(t.slice(0, 7), -1);
+          const inf = [['BB CDB DI', 'cdi', 100], ['LCI 95% do CDI', 'cdi', 95], ['Tesouro Selic 2029', 'cdi', 100], ['CDB CDI + 1,5', 'cdimais', 1.5], ['Ações', undefined, undefined]].map(([n, tp, tx]) => { const r = T.rcf({ tipo: 'investimento', nome: n }); return r.tipo === tp && (tx == null || r.taxa === tx) });
+          const off = !T.rcf({ tipo: 'investimento', nome: 'BB CDB DI', rend: { tipo: 'nao' } }).tipo, corr = !T.rcf({ tipo: 'corrente', nome: 'Conta DI' }).tipo;
+          const ref = await T.S.db.collection('contas').add({ nome: 'Teste CDB DI', tipo: 'investimento', dono: T.ME(), saldoIni: 10000, dataIni: T.addD(T.dayIn(pm, 1), -1), ativo: true, rend: { tipo: 'cdi', taxa: 100, auto: true } }); await w(200);
+          const id = ref.id || T.S.contas.find(a => a.nome === 'Teste CDB DI').id; await T.rendAuto(); await w(200); await T.rendAuto(); await w(200);
+          const L = T.S.lanc.filter(l => l.conta === id && l.rendAuto), a = T.S.contas.find(x => x.id === id), est = T.rendEst(a);
+          for (const l of L) await T.S.db.doc('lanc/' + l.id).delete(); await T.S.db.doc('contas/' + id).delete(); await w(200);
+          return { inf, off, corr, n: L.length, v: L[0] && L[0].valor, d: L[0] && L[0].data, ld: T.dayIn(pm, 31), est: est && est.desde } });
+        ok(iv.inf.every(Boolean) && iv.off && iv.corr, 'investimento: taxa deduzida pelo nome (CDB DI, % do CDI, Selic, CDI +) e respeita "Não calcular"', JSON.stringify(iv));
+        ok(iv.n === 1 && iv.v > 50 && iv.v < 200 && iv.d === iv.ld && iv.est === iv.ld, 'investimento: rendimento do mês fechado lançado sozinho, uma vez só, e a estimativa recomeça dali', JSON.stringify(iv)) }
+      { const fp = await p.evaluate(() => { const T = window.__T, me = T.ME(), ym = T.today().slice(0, 7), out = [];
+          for (const m of [T.ymAdd(ym, -1), ym]) { const F = T.fpaCalc(me, m); out.push({ m, soma: Math.abs(F.desp - F.fixo - F.varF) < .02 && Math.abs(F.sobra - (F.renda - F.desp)) < .02, ord: F.D.every((d, i) => !i || F.D[i - 1].imp >= d.imp), nan: /NaN|undefined/.test(JSON.stringify(F.D)) }) }
+          location.hash = 'relatorios'; return out });
+        await p.evaluate(() => { localStorage.setItem('pt-rp', 'decisoes') }); await p.waitForTimeout(100);
+        ok(fp.every(x => x.soma && x.ord && !x.nan), 'decisões: despesa = fixos + variáveis, sobra = renda − despesa, ações ordenadas por impacto', JSON.stringify(fp)) }
       { const fc = await p.evaluate(async () => { const T = window.__T, ym = T.today().slice(0, 7), db = T.S.db, cfg0 = T.S.cfg;
           T.S.db = Object.assign({}, db, { doc: () => ({ set: () => new Promise(() => { }) }) });
           T.fechSave(ym, { conf: { tA: true } }); T.fechSave(ym, { conf: Object.assign({}, ((T.S.cfg.fech || {})[ym] || {}).conf, { tB: true }) });
