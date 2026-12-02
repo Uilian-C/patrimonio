@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const { fixture } = require('./fixture');
 
 const ROOT = path.join(__dirname, '..');
-const EXPOR = ('S ME today openContaDet openContaDet fpaCalc rendInfer rcf rendAuto rendEst lst lancItems lstPanel openFechamento fechSave credGab openConferir contaPadrao gabId uiApply uiPush openMercado mktCalc mktLoad repFunnel repRun repRange repDef repTrf repChart acertoS0 acertoCaminho acertoLedger vRel openMenu toastOk delLancUndo fbWrap openRepDet rdCmp rdItems openLancView openCardDet closeAll confirmRec repararOrfaos openLanFiltros recV recVI lembDe openPrefs openLembretes ymAdd addD dayIn lastDay realBal saldoConta scopeContas fracOf mesFluxo agendaPessoal patrimonio balanco dividasAll ' +
+const EXPOR = ('S ME today brl openFechamento openContaDet openContaDet fpaCalc rendInfer rcf rendAuto rendEst lst lancItems lstPanel openFechamento fechSave credGab openConferir contaPadrao gabId uiApply uiPush openMercado mktCalc mktLoad repFunnel repRun repRange repDef repTrf repChart acertoS0 acertoCaminho acertoLedger vRel openMenu toastOk delLancUndo fbWrap openRepDet rdCmp rdItems openLancView openCardDet closeAll confirmRec repararOrfaos openLanFiltros recV recVI lembDe openPrefs openLembretes ymAdd addD dayIn lastDay realBal saldoConta scopeContas fracOf mesFluxo agendaPessoal patrimonio balanco dividasAll ' +
   'acerto acertoLedger credGab gabId candlesCaixa saidasDia margemCalc planoCalc mesCalc catWatch catMesMap contaMov isCaixa movs ' +
   'parseFrase rvCalc rvIR divSim divLista ORD metaCalc cenBase cenProj baseMes casaCalc pjMes filhoCalc progRet retroCalc semRev ' +
   'openRV openRVIR openCenarios openDividasPlano openCasa openPJ openPontos openFilhos openRetro openPrefs openFrase openSimCompra ' +
@@ -20,7 +20,7 @@ function montar(dados) {
   const cols = { contas: 'contas', cartoes: 'cartoes', lanc: 'lancamentos', dividas: 'dividas', recorrentes: 'recorrentes', acertos: 'acertos', relatorios: 'relatorios' };
   for (const [c, k] of Object.entries(cols)) { D[c] = {}; (dados[k] || []).forEach((x, i) => { const o = Object.assign({}, x); delete o.id; D[c][x.id || String(i)] = o }) }
   D['config/app'] = dados.config; if (dados.rv) D.config = { rv: dados.rv };
-  const mock = `<script>(function(){const D=${JSON.stringify(D)};const L={};let n=0;const fire=k=>(L[k]||[]).forEach(f=>f());
+  const mock = `<script>(function(){const D=${JSON.stringify(D)};const L={};let n=0;const fire=k=>{const go=()=>(L[k]||[]).forEach(f=>f());window.__echoMs?setTimeout(go,window.__echoMs):go()};
 const get=p=>{const [c,id]=p.split('/');return p==='config/app'?D[p]:(D[c]||{})[id]};
 const db={collection:c=>({onSnapshot:cb=>{const f=()=>cb({docs:Object.entries(D[c]||{}).map(([id,v])=>({id,data:()=>v}))});(L[c]=L[c]||[]).push(f);setTimeout(f,0)},add:async x=>{const id='m'+(++n);(D[c]=D[c]||{})[id]=JSON.parse(JSON.stringify(x));fire(c);return {id}}}),
 doc:p=>{const [c,id]=p.split('/');return {onSnapshot:cb=>{const f=()=>{const v=get(p);cb({exists:!!v,data:()=>v})};(L[p]=L[p]||[]).push(f);setTimeout(f,0)},get:async()=>{const v=get(p);return {exists:!!v,data:()=>v}},
@@ -289,6 +289,25 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
           location.hash = 'relatorios'; return out });
         await p.evaluate(() => { localStorage.setItem('pt-rp', 'decisoes') }); await p.waitForTimeout(100);
         ok(fp.every(x => x.soma && x.ord && !x.nan), 'decisões: despesa = fixos + variáveis, sobra = renda − despesa, ações ordenadas por impacto', JSON.stringify(fp)) }
+      { const lv = await p.evaluate(async () => { const T = window.__T, w = ms => new Promise(r => setTimeout(r, ms)), g = () => document.dispatchEvent(new Event('pointerdown'));
+          window.__echoMs = 900; const a = T.S.contas.find(x => x.tipo === 'corrente' && x.ativo !== false), s0 = T.saldoConta(a), ini = a.saldoIni;
+          T.openContaDet(a); await w(150); const txt = () => document.querySelector('#overlay').innerText;
+          g(); const d = Object.assign({}, a, { saldoIni: (+ini || 0) + 1000 }); delete d.id; await T.S.db.doc('contas/' + a.id).set(d); await w(120);
+          const conta = Math.abs(T.saldoConta(a) - s0 - 1000) < .01, folha = txt().includes(T.brl(s0 + 1000).replace(/\s/g, ' ')) || txt().replace(/\s/g, ' ').includes(T.brl(s0 + 1000).replace(/\s/g, ' '));
+          T.closeAll(); const ym = T.today().slice(0, 7); T.openFechamento(ym); await w(150); const bs = () => [...document.querySelectorAll('#overlay [data-cf]')];
+          for (let i = 0; i < Math.min(3, bs().length); i++) { g(); bs()[i].click(); await w(60) } await w(120);
+          const fech = bs().slice(0, 3).every(b => b.getAttribute('aria-pressed') === 'true'); T.closeAll();
+          window.__echoMs = 0; d.saldoIni = ini; await T.S.db.doc('contas/' + a.id).set(d); const F = Object.assign({}, T.S.cfg.fech || {}); delete F[ym]; T.S.cfg = Object.assign({}, T.S.cfg, { fech: F }); await T.S.db.doc('config/app').set(T.S.cfg); await w(1200);
+          return { conta, folha, fech } });
+        ok(lv.conta && lv.folha && lv.fech, 'salvar: valor aparece na hora (conta, folha aberta e fechamento), mesmo com o banco demorando a confirmar', JSON.stringify(lv)) }
+      { const rt = await p.evaluate(async () => { const T = window.__T, w = ms => new Promise(r => setTimeout(r, ms)), g = () => document.dispatchEvent(new Event('pointerdown')); window.__echoMs = 900; T.openSemana(); await w(150);
+          for (let i = 0; i < 3; i++) { const b = document.querySelector('#overlay [data-sv]'); if (!b) break; g(); b.click(); await w(80) }
+          for (const id of [...document.querySelectorAll('#overlay [data-cf]')].slice(0, 2).map(b => b.dataset.cf)) { g(); document.querySelector(`#overlay [data-cf="${id}"]`).click(); await w(60) }
+          await w(150); const vis = document.querySelectorAll('#overlay [data-sv]').length, pr = [...document.querySelectorAll('#overlay [data-cf]')].slice(0, 2).every(b => b.getAttribute('aria-pressed') === 'true');
+          document.querySelector('#overlay [data-back]').click(); await w(150); const fechou = document.querySelector('#overlay').hidden; window.__echoMs = 0;
+          const k = Object.keys(T.S.cfg.rot || {}).sort().pop(), rot = Object.assign({}, T.S.cfg.rot); delete rot[k]; T.S.cfg = Object.assign({}, T.S.cfg, { rot }); await T.S.db.doc('config/app').set(T.S.cfg); await w(1100);
+          return { vis, pr, fechou } });
+        ok(rt.vis === 0 && rt.pr && rt.fechou, 'rotina: marcar itens atualiza na hora e não empilha cópias da tela (voltar fecha de uma vez)', JSON.stringify(rt)) }
       { const fc = await p.evaluate(async () => { const T = window.__T, ym = T.today().slice(0, 7), db = T.S.db, cfg0 = T.S.cfg;
           T.S.db = Object.assign({}, db, { doc: () => ({ set: () => new Promise(() => { }) }) });
           T.fechSave(ym, { conf: { tA: true } }); T.fechSave(ym, { conf: Object.assign({}, ((T.S.cfg.fech || {})[ym] || {}).conf, { tB: true }) });
