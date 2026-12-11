@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const { fixture } = require('./fixture');
 
 const ROOT = path.join(__dirname, '..');
-const EXPOR = ('S ME today brl openFechamento openContaDet openContaDet fpaCalc rendInfer rcf rendAuto rendEst lst lancItems lstPanel openFechamento fechSave credGab openConferir contaPadrao gabId uiApply uiPush openMercado mktCalc mktLoad repFunnel repRun repRange repDef repTrf repChart acertoS0 acertoCaminho acertoLedger vRel openMenu toastOk delLancUndo fbWrap openRepDet rdCmp rdItems openLancView openCardDet closeAll confirmRec repararOrfaos openLanFiltros recV recVI lembDe openPrefs openLembretes ymAdd addD dayIn lastDay realBal saldoConta scopeContas fracOf mesFluxo agendaPessoal patrimonio balanco dividasAll ' +
+const EXPOR = ('S ME today sdData openSaldoDet brl openFechamento openContaDet openContaDet fpaCalc rendInfer rcf rendAuto rendEst lst lancItems lstPanel openFechamento fechSave credGab openConferir contaPadrao gabId uiApply uiPush openMercado mktCalc mktLoad repFunnel repRun repRange repDef repTrf repChart acertoS0 acertoCaminho acertoLedger vRel openMenu toastOk delLancUndo fbWrap openRepDet rdCmp rdItems openLancView openCardDet closeAll confirmRec repararOrfaos openLanFiltros recV recVI lembDe openPrefs openLembretes ymAdd addD dayIn lastDay realBal saldoConta scopeContas fracOf mesFluxo agendaPessoal patrimonio balanco dividasAll ' +
   'acerto acertoLedger credGab gabId candlesCaixa saidasDia margemCalc planoCalc mesCalc catWatch catMesMap contaMov isCaixa movs ' +
   'parseFrase rvCalc rvIR divSim divLista ORD metaCalc cenBase cenProj baseMes casaCalc pjMes filhoCalc progRet retroCalc semRev ' +
   'openRV openRVIR openCenarios openDividasPlano openCasa openPJ openPontos openFilhos openRetro openPrefs openFrase openSimCompra ' +
@@ -308,6 +308,13 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
           const k = Object.keys(T.S.cfg.rot || {}).sort().pop(), rot = Object.assign({}, T.S.cfg.rot); delete rot[k]; T.S.cfg = Object.assign({}, T.S.cfg, { rot }); await T.S.db.doc('config/app').set(T.S.cfg); await w(1100);
           return { vis, pr, fechou } });
         ok(rt.vis === 0 && rt.pr && rt.fechou, 'rotina: marcar itens atualiza na hora e não empilha cópias da tela (voltar fecha de uma vez)', JSON.stringify(rt)) }
+      { const sd = await p.evaluate(async () => { const T = window.__T, w = ms => new Promise(r => setTimeout(r, ms)), me = T.ME(), ym = T.today().slice(0, 7), out = [];
+          for (const m of [T.ymAdd(ym, -1), ym, T.ymAdd(ym, 1)]) { const D = T.sdData(m, me), F = D.F, sR = Object.values(D.RG).reduce((a, g) => a + g.v, 0), sP = Object.values(D.PG).reduce((a, g) => a + g.v, 0), base = F.fut ? F.inicial : D.hoje;
+            out.push({ m, hoje: Math.abs(F.inicial + sR - D.hoje) < .01, fim: F.past || Math.abs(base + sP - F.final) < .01, resid: Math.max(Math.abs(D.RG.out.v), Math.abs(D.PG.out.v)) < 1, conta: Math.abs(D.porIni.reduce((a, x) => a + x.v, 0) - F.inicial) < .01 || F.fut }) }
+          location.hash = 'inicio'; await w(300); const b = document.querySelector('#v-inicio [data-sdet="fim"]'); if (b) { b.click(); await w(250) }
+          const ov = document.querySelector('#overlay'), txt = ov.hidden ? '' : ov.innerText; T.closeAll();
+          return { out, abre: /Detalhamento do saldo/.test(txt) && /Vira para/.test(txt) } });
+        ok(sd.abre && sd.out.every(x => x.hoje && x.fim && x.resid && x.conta), 'detalhamento do saldo: veio de + realizado = hoje, hoje + previsto = vira para, por conta = veio de (mês passado, atual e próximo)', JSON.stringify(sd)) }
       { const fc = await p.evaluate(async () => { const T = window.__T, ym = T.today().slice(0, 7), db = T.S.db, cfg0 = T.S.cfg;
           T.S.db = Object.assign({}, db, { doc: () => ({ set: () => new Promise(() => { }) }) });
           T.fechSave(ym, { conf: { tA: true } }); T.fechSave(ym, { conf: Object.assign({}, ((T.S.cfg.fech || {})[ym] || {}).conf, { tB: true }) });
