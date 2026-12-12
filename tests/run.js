@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const { fixture } = require('./fixture');
 
 const ROOT = path.join(__dirname, '..');
-const EXPOR = ('S ME today livreDatas saudeData openLivre caixaLivre aPagar atrasos sdData openSaldoDet brl openFechamento openContaDet openContaDet fpaCalc rendInfer rcf rendAuto rendEst lst lancItems lstPanel openFechamento fechSave credGab openConferir contaPadrao gabId uiApply uiPush openMercado mktCalc mktLoad repFunnel repRun repRange repDef repTrf repChart acertoS0 acertoCaminho acertoLedger vRel openMenu toastOk delLancUndo fbWrap openRepDet rdCmp rdItems openLancView openCardDet closeAll confirmRec repararOrfaos openLanFiltros recV recVI lembDe openPrefs openLembretes ymAdd addD dayIn lastDay realBal saldoConta scopeContas fracOf mesFluxo agendaPessoal patrimonio balanco dividasAll ' +
+const EXPOR = ('S ME today naReserva reservaVal kpiVal livreDatas saudeData openLivre caixaLivre aPagar atrasos sdData openSaldoDet brl openFechamento openContaDet openContaDet fpaCalc rendInfer rcf rendAuto rendEst lst lancItems lstPanel openFechamento fechSave credGab openConferir contaPadrao gabId uiApply uiPush openMercado mktCalc mktLoad repFunnel repRun repRange repDef repTrf repChart acertoS0 acertoCaminho acertoLedger vRel openMenu toastOk delLancUndo fbWrap openRepDet rdCmp rdItems openLancView openCardDet closeAll confirmRec repararOrfaos openLanFiltros recV recVI lembDe openPrefs openLembretes ymAdd addD dayIn lastDay realBal saldoConta scopeContas fracOf mesFluxo agendaPessoal patrimonio balanco dividasAll ' +
   'acerto acertoLedger credGab gabId candlesCaixa saidasDia margemCalc planoCalc mesCalc catWatch catMesMap contaMov isCaixa movs ' +
   'parseFrase rvCalc rvIR divSim divLista ORD metaCalc cenBase cenProj baseMes casaCalc pjMes filhoCalc progRet retroCalc semRev ' +
   'openRV openRVIR openCenarios openDividasPlano openCasa openPJ openPontos openFilhos openRetro openPrefs openFrase openSimCompra ' +
@@ -342,6 +342,10 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
           const D = T.saudeData(me); location.hash = 'carteira'; await w(400); const sk = document.querySelectorAll('#v-carteira .skc .ski').length; location.hash = 'inicio'; await w(200);
           return { mono, hoje, abre, lado, sk, serie: D.serie.length, tx: D.tx } });
         ok(lv.mono && lv.hoje && lv.abre && lv.lado && lv.sk === 4 && lv.serie >= 2, 'livre por data (hoje = Livre para gastar), resultado × livre lado a lado em Decisões e saúde em 4 números na Carteira', JSON.stringify(lv)) }
+      { const rs = await p.evaluate(() => { const T = window.__T, me = T.ME(), c = (o) => T.naReserva(Object.assign({ ativo: true }, o));
+          const cls = [c({ tipo: 'investimento', nome: 'BB CDB DI' }), c({ tipo: 'investimento', nome: 'Caixinha Nubank' }), !c({ tipo: 'investimento', nome: 'Ações BB' }), !c({ tipo: 'investimento', nome: 'CDB 2029 IPCA' }), c({ tipo: 'reserva', nome: 'Reserva' }), !c({ tipo: 'investimento', nome: 'BB CDB DI', reserva: false }), c({ tipo: 'investimento', nome: 'Tesouro', reserva: true }), !c({ tipo: 'corrente', nome: 'Conta DI' })];
+          const K = T.kpiVal(me), S2 = T.saudeData(me); return { cls, igual: Math.abs((K.v.res || 0) - (S2.meses || 0)) < .001, inv: K.v.inv != null, pas: K.v.pas != null } });
+        ok(rs.cls.every(Boolean) && rs.igual && rs.inv && rs.pas, 'reserva por liquidez (CDB DI e caixinha entram; ações e vencimento não; marcação manual vale) e a mesma no Painel e na Carteira; taxa de investimento e renda passiva calculadas', JSON.stringify(rs)) }
       { const fc = await p.evaluate(async () => { const T = window.__T, ym = T.today().slice(0, 7), db = T.S.db, cfg0 = T.S.cfg;
           T.S.db = Object.assign({}, db, { doc: () => ({ set: () => new Promise(() => { }) }) });
           T.fechSave(ym, { conf: { tA: true } }); T.fechSave(ym, { conf: Object.assign({}, ((T.S.cfg.fech || {})[ym] || {}).conf, { tB: true }) });

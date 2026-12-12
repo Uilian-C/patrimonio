@@ -2884,6 +2884,7 @@ div.sbdr{cursor:default}.sbdf{font-weight:650}.sbdf b{font-size:17px}.sbds .sbdr
 .skg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ski{display:grid;gap:1px;align-content:start;padding:10px 12px;border-radius:14px;background:var(--sunk);border:0;color:var(--ink);font:inherit;text-align:left;min-width:0}
 button.ski{cursor:pointer}.ski small{font-size:11.5px;color:var(--muted)}.ski b{font-size:18px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ski em{font-style:normal;font-size:11px;color:var(--muted);line-height:1.35}
 .ski .pos{color:var(--good)}.ski .warn{color:var(--warn)}.ski .neg{color:var(--crit)}.skp{width:100%;height:26px;margin:2px 0}
+.pnt.nt{border-color:var(--hair)}.sdot.nt{background:var(--inv)}
 </style>
 <div id="fbgate" hidden><div class="bx"><svg class="lg" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="139 90 228 332"><g transform="translate(-5 0)"><rect x="186" y="100" width="12" height="312" rx="6" fill="currentColor" opacity=".55"/><rect x="164" y="150" width="56" height="210" rx="16" fill="currentColor"/><path d="M244 150h38a70 70 0 0 1 0 140h-38z" fill="#E2BA6E"/></g></svg><h1>Patrimônio</h1><p id="fbmsg">Entre com a sua conta Google para ver as finanças da casa.</p><button type="button" id="fblogin">Entrar com Google</button></div></div>
 <script type="module">
@@ -3103,6 +3104,18 @@ const DVX=()=>S.dividas.filter(d=>d.status!=='aguardando');
 function histIni(){const c=cfg().histIni;if(c)return c;const ds=S.contas.filter(a=>a.ativo!==false&&a.dataIni&&['corrente','dinheiro'].includes(a.tipo||'corrente')).map(a=>a.dataIni).sort();return ds[0]||(S.lanc.map(l=>l.data).filter(Boolean).sort()[0])||today()}
 const mesOk=ym=>histIni()<=ym+'-01';
 /* despesa média dos últimos 3 meses com histórico (mesma base no Início e nos Indicadores) */
+/* reserva de emergência = dinheiro que sai em 1–2 dias sem perda: contas de reserva e investimentos de liquidez diária (CDI/Selic/caixinha).
+   Cada investimento pode ser marcado à mão; ações, FIIs e aplicações com vencimento ficam de fora. */
+function naReserva(a){if(!a||a.ativo===false)return false;if(a.reserva===true)return true;if(a.reserva===false)return false;if(a.tipo==='reserva')return true;
+  if(a.tipo!=='investimento')return false;const s=((a.nome||'')+' '+(a.instituicao||'')).toLowerCase();if(/a[cç][oõ]es|fii|previd|pgbl|vgbl|ipca|prefix|venc|20[3-9]\d|cripto|bitcoin/.test(s))return false;
+  return rcf(a).tipo==='cdi'||/liquidez|caixinha|cofrinho|porquinho|selic|\bdi\b|cdi/.test(s)}
+function reservaVal(me,d){return r2(sum(S.contas.filter(a=>naReserva(a)&&fracOf(a.dono,me)>0),a=>saldoConta(a,d)*fracOf(a.dono,me)))}
+const RES_IDEAL=6;
+/* aportes líquidos (entrou em investimento/reserva − resgatou) e rendimento mensal estimado */
+function aportesMes(me,ym){const inv=a=>a&&(a.tipo==='investimento'||a.tipo==='reserva');let v=0;
+  S.lanc.forEach(l=>{if(l.tipo!=='transf'||l.pend||(l.data||'').slice(0,7)!==ym)return;const o=conta(l.conta),dd=conta(l.destino),x=+l.valor||0;
+    if(inv(dd)&&!inv(o))v+=x*fracOf(dd.dono,me);else if(inv(o)&&!inv(dd))v-=x*fracOf(o.dono,me)});return r2(v)}
+function rendaPassiva(me){try{return r2(sum(invCarteira(me),x=>x.v*x.i))}catch(e){return 0}}
 const despMedia=(ym,me)=>{const ms=mesesOk(ym,3);return ms.length?sum(ms,m=>mesCalc(m,me).desp)/ms.length:mesCalc(ym,me).desp};
 const mesesOk=(ym,n)=>[...Array(n)].map((_,k)=>ymAdd(ym,-(k+1))).filter(mesOk);
 const histDesde=()=>{const h=histIni(),ym=h.slice(8)==='01'?h.slice(0,7):ymAdd(h.slice(0,7),1);return ym};
@@ -3670,20 +3683,20 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* ===== Saúde em 4 números: poupança, reserva em meses, patrimônio em 12 meses, dívida mais cara ===== */
 function saudeData(me){const t=today(),cm=t.slice(0,7),ok=mesesOk(cm,3);
   const txs=ok.map(m=>{try{const F=fpaCalc(me,m);return F.renda>0?F.sobra/F.renda:null}catch(e){return null}}).filter(x=>x!=null),tx=txs.length?txs[0]:null,txM=txs.length?sum(txs,x=>x)/txs.length:null;
-  const Pt=patrimonio(me,null),res=r2(Pt.res||0),custo=ok.length?r2(mediana(ok.map(m=>orcCalc(m,me).prev))):0,meses=custo>0?res/custo:null;
+  const Pt=patrimonio(me,null),res=reservaVal(me),custo=r2(despMedia(cm,me)),meses=custo>0?res/custo:null,ap=sum(ok,m=>aportesMes(me,m)),rc=sum(ok,m=>mesCalc(m,me).rec),txI=rc?ap/rc:null,pas=custo>0?rendaPassiva(me)/custo:null;
   const serie=[];for(let k=12;k>=0;k--){const m=ymAdd(cm,-k),d=k?dayIn(m,31):t;try{const Q=k?patrimonio(me,d):Pt;serie.push({m,v:r2(Q.liq)})}catch(e){}}
   const pl=Pt.liq,p0=serie.length?serie[0].v:pl;
   const dv=[];(S.dividas||[]).filter(d=>d.status!=='quitada'&&d.status!=='aguardando').forEach(d=>{const s=sched(d),pt=((d.parte||{})[me]??100)/100,sal=r2(s.saldo*pt);if(sal>.5)dv.push({nome:d.nome,tx:+d.taxaAm||0,v:sal,id:d.id})});
   let atrC=[];try{atrC=atrasos(me).pag.filter(x=>x.k==='fat')}catch(e){}
   dv.sort((a,b)=>b.tx-a.tx||b.v-a.v);
-  return {tx,txM,res,custo,meses,serie,pl,var12:r2(pl-p0),dv,atrC,pm:ok[0]}}
+  return {tx,txM,res,custo,meses,serie,pl,var12:r2(pl-p0),dv,atrC,pm:ok[0],txI,pas}}
 function saudeKPI(me){const D=saudeData(me),sp=D.serie,mx=Math.max(...sp.map(x=>x.v),1),mn=Math.min(...sp.map(x=>x.v),0),W=120,H=34,x=i=>i*(W/(Math.max(sp.length-1,1))),y=v=>2+(mx-v)/((mx-mn)||1)*(H-4);
   const spk=sp.length>1?`<svg viewBox="0 0 ${W} ${H}" class="skp" aria-hidden="true"><polyline points="${sp.map((p,i)=>x(i)+','+y(p.v)).join(' ')}" fill="none" stroke="${D.var12>=0?'var(--good)':'var(--crit)'}" stroke-width="2" stroke-linejoin="round"/></svg>`:'';
   const cl=(v,bom,ok)=>v==null?'':v>=bom?'pos':v>=ok?'warn':'neg';
   const top=D.dv[0],k=[
-    ['Poupança',D.tx==null?'—':pctf(D.tx),D.tx==null?'sem mês fechado ainda':`${D.pm?MES[+D.pm.slice(5)-1]:''} · média 3m ${pctf(D.txM)} · meta 20%`,cl(D.tx,.2,.1),'decisoes'],
-    ['Reserva cobre',D.meses==null?'—':`${D.meses.toLocaleString('pt-BR',{maximumFractionDigits:1})} ${D.meses>=1.95||D.meses<1?'meses':'mês'}`,D.custo?`${brl0(D.res)} ÷ custo de ${brl0(D.custo)}/mês · meta 6`:'cadastre a reserva',cl(D.meses,6,3),''],
-    ['Patrimônio',brl0(D.pl),`${D.var12>=0?'+':'−'}${brl0(Math.abs(D.var12))} em 12 meses`,D.var12>=0?'pos':'neg','',spk],
+    ['Poupança',D.tx==null?'—':pctf(D.tx),D.tx==null?'sem mês fechado ainda':`sobrou · meta 20%${D.txI!=null?` · investiu ${pctf(D.txI)}`:''}`,cl(D.tx,.2,.1),'decisoes'],
+    ['Reserva cobre',D.meses==null?'—':`${D.meses.toLocaleString('pt-BR',{maximumFractionDigits:1})} ${D.meses>=1.95||D.meses<.95?'meses':'mês'}`,D.custo?`${brl0(D.res)} com liquidez diária · mín. ${resMinMeses()}, ideal ${RES_IDEAL}`:'cadastre a reserva',cl(D.meses,RES_IDEAL,resMinMeses()),''],
+    ['Patrimônio',brl0(D.pl),`${D.var12>=0?'+':'−'}${brl0(Math.abs(D.var12))} em 12 meses${D.pas>0?` · rendimentos pagam ${pctf(D.pas)} do custo`:''}`,D.var12>=0?'pos':'neg','',spk],
     ['Dívida mais cara',D.atrC.length?'Fatura atrasada':top?esc(top.nome):'Nenhuma',D.atrC.length?'rotativo ≈ 10–15% a.m. · pague primeiro':top?(top.tx>0?`${top.tx.toLocaleString('pt-BR',{maximumFractionDigits:2})}% a.m. · ${brl0(top.v)} · quite primeiro`:`${brl0(top.v)} · sem juros cadastrados`):'sem juros correndo',D.atrC.length?'neg':top&&top.tx>=2?'neg':top&&top.tx>0?'warn':'pos','dividas']];
   return `<div class="card skc"><div class="ch"><h2>Saúde em 4 números</h2><span class="aside">o que constrói patrimônio</span></div><div class="skg">${k.map(([l,v,s,c,go,ex])=>`<${go?`button type="button" ${go==='decisoes'?'data-go="relatorios" data-rp="decisoes"':'data-skd="1"'}`:'div'} class="ski"><small>${l}</small><b class="n ${c}">${v}</b>${ex||''}<em>${s}</em></${go?'button':'div'}>`).join('')}</div></div>`}
 function mesChart(F){
@@ -6655,30 +6668,32 @@ function openRepEdit(r){
 
 /* ===================== (onda 1) */
 /* ===================== ONDA 1 · Painel de comando ===================== */
-const KPID={pou:{n:'Taxa de poupança',m:.2,inv:1,f:'pct',d:'quanto do que entrou ficou (média de 3 meses)'},res:{n:'Reserva',m:6,inv:1,f:'mes',d:'despesas que a reserva cobre'},com:{n:'Renda comprometida',m:.5,f:'pct',d:'contas fixas e parcelas ÷ renda'},
+const KPID={pou:{n:'Taxa de poupança',m:.2,inv:1,f:'pct',d:'quanto do que entrou ficou (média de 3 meses)'},res:{n:'Reserva',m:3,inv:1,f:'mes',d:'meses de despesa cobertos pelo que sai em 1–2 dias · ideal 6'},inv:{n:'Taxa de investimento',m:.1,inv:1,f:'pct',d:'quanto da renda foi aplicado de fato (média de 3 meses)'},pas:{n:'Renda passiva',m:1,inv:1,f:'pct',d:'quanto do seu custo mensal os rendimentos já pagam · 100% = independência'},com:{n:'Renda comprometida',m:.5,f:'pct',d:'contas fixas e parcelas ÷ renda'},
   lim:{n:'Uso do limite',m:.3,f:'pct',d:'quanto do limite dos cartões está usado'},end:{n:'Endividamento',m:.5,f:'pct',d:'tudo que deve ÷ tudo que tem'},liq:{n:'Liquidez',m:1,inv:1,f:'x',d:'o que tem ÷ o que vence em 12 meses'},
   dia:{n:'Dia a dia',m:1,f:'pctm',d:'previsão do mês ÷ mediana'},ren:{n:'Rentabilidade',m:1,inv:1,f:'pctc',d:'seus investimentos em % do CDI (12 meses)'},cdv:{n:'Custo da dívida',m:.02,f:'pcta',d:'juros médios ao mês das dívidas'}};
 const KPM=()=>Object.assign({},...Object.entries(KPID).map(([k,v])=>({[k]:v.m})),cfg().metasKpi||{},{res:+(cfg().metasKpi||{}).res||resMinMeses()});
 function kpiVal(me){const t=today(),ym=t.slice(0,7),I=indicadores(me),M=KPM(),out={};
   const ms=mesesOk(ym,3).map(m=>mesCalc(m,me)),rec=sum(ms,m=>m.rec),dsp=sum(ms,m=>m.desp);out.pou=rec?(rec-dsp)/rec:null;
-  const rsv=sum(S.contas.filter(a=>a.ativo!==false&&a.tipo==='reserva'&&fracOf(a.dono,me)>0),a=>saldoConta(a)*fracOf(a.dono,me)),dm=despMedia(ym,me);out.res=dm?rsv/dm:null;
+  const rsv=reservaVal(me),dm=despMedia(ym,me);out.res=dm?rsv/dm:null;
+  {const ok=mesesOk(ym,3),ap=sum(ok,m=>aportesMes(me,m)),rc=sum(ok,m=>mesCalc(m,me).rec);out.inv=rc?ap/rc:null;out.pas=dm?rendaPassiva(me)/dm:null}
   out.com=I.comp;out.end=I.end;out.liq=I.liqC;out.ren=I.pctCDI!=null&&I.pctCDI<=3&&I.dias>=60?I.pctCDI:null;out.cdv=I.divT;
   const cs=S.cards.filter(c=>c.ativo!==false&&(c.dono||me)===me).map(c=>{try{return cardStats(c)}catch(e){return null}}).filter(x=>x&&x.lim);out.lim=cs.length?sum(cs,x=>Math.max(x.usado,0))/sum(cs,x=>x.lim):null;
   let V=null;try{V=varModel(me)}catch(e){}out.dia=V&&V.ok&&V.med>0?V.prev/V.med:null;
-  const st={};Object.keys(KPID).forEach(k=>{const v=out[k],m=M[k],inv=KPID[k].inv;st[k]=v==null?'nn':inv?(v>=m?'ok':v>=m*.6?'warn':'crit'):(v<=m?'ok':v<=m*1.4?'warn':'crit')});
+  const st={};Object.keys(KPID).forEach(k=>{const v=out[k],m=M[k],inv=KPID[k].inv;st[k]=v==null?'nn':k==='pas'?(v>=m?'ok':'nt'):inv?(v>=m?'ok':v>=m*.6?'warn':'crit'):(v<=m?'ok':v<=m*1.4?'warn':'crit')});
   return {v:out,st,M,I,V}}
 const kfmt=(k,v)=>v==null?'—':KPID[k].f==='mes'?v.toLocaleString('pt-BR',{maximumFractionDigits:1})+(v>=1.95||v<.95?' meses':' mês'):KPID[k].f==='x'?v.toLocaleString('pt-BR',{maximumFractionDigits:2})+'x':KPID[k].f==='pcta'?(v*100).toLocaleString('pt-BR',{maximumFractionDigits:2})+'% a.m.':KPID[k].f==='pctc'?Math.round(v*100)+'% CDI':Math.round(v*100)+'%';
 function kpiSerie(me,k,n){const ym=today().slice(0,7);return [...Array(n)].map((_,i)=>{const m=ymAdd(ym,i-n);if(!mesOk(m))return null;
   if(k==='pou'){const c=mesCalc(m,me);return c.rec?(c.rec-c.desp)/c.rec:null}
-  if(k==='res'){const rs=sum(S.contas.filter(a=>a.ativo!==false&&a.tipo==='reserva'&&fracOf(a.dono,me)>0),a=>saldoConta(a,dayIn(m,31))*fracOf(a.dono,me)),d=despMedia(m,me);return d?rs/d:null}
+  if(k==='res'){const rs=reservaVal(me,dayIn(m,31)),d=despMedia(m,me);return d?rs/d:null}
+  if(k==='inv'){const c=mesCalc(m,me);return c.rec?aportesMes(me,m)/c.rec:null}
   if(k==='pl')return patrimonio(me,dayIn(m,31)).liq;return null}).filter(v=>v!=null)}
 function vPainel(me){const K=kpiVal(me),I=K.I,Pt=I.Pt,ks=Object.keys(KPID).filter(k=>K.v[k]!=null),ok=ks.filter(k=>K.st[k]==='ok').length,nota=ks.length?Math.round((ok+.5*ks.filter(k=>K.st[k]==='warn').length)/ks.length*100):0;
   const pl=kpiSerie(me,'pl',12).concat([Pt.liq]),plS=pl.length>1?sparkL(pl,pl.at(-1)>=pl[0]?'var(--good)':'var(--crit)',120,34):'';
   let G=null;try{G=gastoLentes(me)}catch(e){}const V=K.V,folga=G&&V?r2(G.L.orc[1]-(V.restV||0)):null;
   const ring=(p,c)=>`<svg viewBox="0 0 44 44" class="pnr"><circle cx="22" cy="22" r="18" class="pnr0"/><circle cx="22" cy="22" r="18" class="pnr1" style="stroke:${c};stroke-dasharray:${p*113} 113"/><text x="22" y="26.5">${Math.round(p*100)}</text></svg>`;
-  const tile=k=>{const v=K.v[k],s=K.st[k],ser=k==='pou'||k==='res'?kpiSerie(me,k,6):[];return `<button type="button" class="pnt ${s}" data-kpi="${k}"><span class="pnh"><i class="sdot ${s}"></i>${KPID[k].n}</span><b class="n">${kfmt(k,v)}</b><small>meta ${KPID[k].inv?'≥':'≤'} ${kfmt(k,K.M[k])}</small>${ser.length>1?`<span class="pns">${sparkL(ser,'var(--muted)',80,18)}</span>`:''}</button>`};
+  const tile=k=>{const v=K.v[k],s=K.st[k],ser=k==='pou'||k==='res'||k==='inv'?kpiSerie(me,k,6):[];return `<button type="button" class="pnt ${s}" data-kpi="${k}"><span class="pnh"><i class="sdot ${s}"></i>${KPID[k].n}</span><b class="n">${kfmt(k,v)}</b><small>meta ${KPID[k].inv?'≥':'≤'} ${kfmt(k,K.M[k])}</small>${ser.length>1?`<span class="pns">${sparkL(ser,'var(--muted)',80,18)}</span>`:''}</button>`};
   const alert=ks.filter(k=>K.st[k]==='crit').concat(ks.filter(k=>K.st[k]==='warn')).slice(0,3);
-  const act={pou:['Ver período',"rp:periodo"],res:['Investir','go:decidir'],com:['Contas fixas','fn:rec'],lim:['Cartões','go:cartoes'],end:['Patrimônio','rp:patrimonio'],liq:['Patrimônio','rp:patrimonio'],dia:['Dia a dia','go:decidir'],ren:['Investimentos','fn:inv'],cdv:['Spread','fn:spread']};
+  const act={pou:['Ver período',"rp:periodo"],res:['Investir','go:decidir'],com:['Contas fixas','fn:rec'],lim:['Cartões','go:cartoes'],end:['Patrimônio','rp:patrimonio'],liq:['Patrimônio','rp:patrimonio'],dia:['Dia a dia','go:decidir'],ren:['Investimentos','fn:inv'],cdv:['Spread','fn:spread'],inv:['Investir','go:decidir'],pas:['Investimentos','fn:inv']};
   return `<div class="card pnc"><div class="pnhd"><div>${ring(nota/100,nota>=70?'var(--good)':nota>=45?'var(--warn,#C8913A)':'var(--crit,#E0705F)')}</div><div><span class="k">Saúde financeira</span><b>${ok} de ${ks.length} indicadores na meta</b><small>${nota>=70?'Estrutura sólida.':nota>=45?'No caminho, com pontos de atenção.':'Pede ajustes — veja os alertas abaixo.'}</small></div>
       <span class="mgca nosnap"><button class="icb" type="button" data-pnimg="1" aria-label="Exportar imagem">${ic('share')}</button><button class="lk" type="button" data-pnm="1">Metas ›</button></span></div>
     <div class="pnk"><div><small>Patrimônio líquido</small><b class="n ${Pt.liq<0?'neg':''}">${Pt.liq<0?'−':''}${brl0(Math.abs(Pt.liq))}</b><em class="${I.dPL>=0?'pos':'neg'}">${I.dPL>=0?'▲':'▼'} ${brl0(Math.abs(I.dPL))} no mês</em>${plS?`<span class="pns">${plS}</span>`:''}</div>
@@ -6712,8 +6727,10 @@ function kpiComp(k,me,K){const I=K.I,t=today(),ym=t.slice(0,7),f0=v=>brl(v),it=(
   const agIt=x=>it(x.t||x.desc||'—',fdate(x.e||x.d).slice(0,5)+(x.d<t?' · atrasado':''),f0(Math.abs(x.v)));
   if(k==='pou'){const ms=mesesOk(ym,3).map(m=>({m,c:mesCalc(m,me)}));if(!ms.length)return '';const rec=sum(ms,x=>x.c.rec),dsp=sum(ms,x=>x.c.desp);
     return eq(['entrou − saiu',brl0(rec-dsp)],'÷',['entrou',brl0(rec)],kfmt(k,K.v[k]))+grp('Mês a mês',`${ms.length} meses`,ms.map(x=>it(MESL[+x.m.slice(5)-1],`entrou ${brl0(x.c.rec)} · saiu ${brl0(x.c.desp)}`,x.c.rec?Math.round((x.c.rec-x.c.desp)/x.c.rec*100)+'%':'—',x.c.rec-x.c.desp<0?'neg':'')))}
-  if(k==='res'){const R=S.contas.filter(a=>a.ativo!==false&&a.tipo==='reserva'&&fracOf(a.dono,me)>0).map(a=>({a,v:saldoConta(a)*fracOf(a.dono,me)})),rv=sum(R,x=>x.v),ms=mesesOk(ym,3),dm=despMedia(ym,me);
-    return eq(['reservas',brl0(rv)],'÷',['despesa média',brl0(dm)],kfmt(k,K.v[k]))+grp('Reservas',brl(rv),R.map(x=>it(x.a.nome,'saldo de hoje',f0(x.v))))+grp('Despesa por mês',`média ${brl0(dm)}`,ms.map(m=>it(MESL[+m.slice(5)-1],'tudo o que saiu no mês',f0(mesCalc(m,me).desp))))+'<p class="sdm">Só contas do tipo Reserva entram aqui. Investimentos de longo prazo ficam de fora.</p>'}
+  if(k==='res'){const R=S.contas.filter(a=>naReserva(a)&&fracOf(a.dono,me)>0).map(a=>({a,v:saldoConta(a)*fracOf(a.dono,me)})),rv=sum(R,x=>x.v),ms=mesesOk(ym,3),dm=despMedia(ym,me);
+    return eq(['reservas',brl0(rv)],'÷',['despesa média',brl0(dm)],kfmt(k,K.v[k]))+grp('Reservas',brl(rv),R.map(x=>it(x.a.nome,'saldo de hoje',f0(x.v))))+grp('Despesa por mês',`média ${brl0(dm)}`,ms.map(m=>it(MESL[+m.slice(5)-1],'tudo o que saiu no mês',f0(mesCalc(m,me).desp))))+'<p class="sdm">Entram contas de reserva e investimentos de liquidez diária (CDI, Selic, caixinhas). Ações, FIIs e aplicações com vencimento ficam de fora; ajuste na edição de cada conta.</p>'}
+  if(k==='inv'){const ms=mesesOk(ym,3),ap=ms.map(m=>({m,a:aportesMes(me,m),r:mesCalc(m,me).rec}));return eq(['aplicado',brl0(sum(ap,x=>x.a))],'÷',['renda',brl0(sum(ap,x=>x.r))],kfmt(k,K.v[k]))+grp('Por mês','',ap.map(x=>it(MESL[+x.m.slice(5)-1],`renda ${brl0(x.r)}`,f0(x.a))))+'<p class="sdm">Transferências para contas de investimento e reserva, menos os resgates.</p>'}
+  if(k==='pas'){const C=invCarteira(me),dm=despMedia(ym,me),rp=rendaPassiva(me);return eq(['rendimento/mês',brl0(rp)],'÷',['custo/mês',brl0(dm)],kfmt(k,K.v[k]))+grp('Rendimento estimado',brl(rp),C.filter(x=>x.v*x.i>.5).map(x=>it(x.a.nome,`${brl0(x.v)} · ${(x.i*100).toLocaleString('pt-BR',{maximumFractionDigits:2})}% a.m.`,f0(x.v*x.i))))}
   if(k==='com'){const J=projecao(me),r=J.rows[0];if(!r||!r.det)return '';const D=r.det,fx=r.fix,pc=r.parc;
     return `<p class="sdm">Período: de hoje até ${fdate(dayIn(ym,31)).slice(0,5)} (o que ainda entra e sai no mês).</p>`+eq(['fixos + parcelas',brl0(fx+pc)],'÷',['renda',brl0(r.rec)],kfmt(k,K.v[k]))+grp('Renda que entra',brl(r.rec),D.rec.map(agIt))+grp('Contas fixas',brl(fx),D.fix.map(agIt))+grp('Parcelas',brl(pc),D.parc.map(agIt))+'<p class="sdm">Faturas de cartão não entram aqui: as parcelas de compras no cartão aparecem em Uso do limite.</p>'}
   if(k==='lim'){const cs=S.cards.filter(c=>c.ativo!==false&&(c.dono||me)===me).map(c=>{try{return cardStats(c)}catch(e){return null}}).filter(x=>x&&x.lim);const u=sum(cs,x=>Math.max(x.usado,0)),l=sum(cs,x=>x.lim);
@@ -6732,11 +6749,11 @@ function kpiComp(k,me,K){const I=K.I,t=today(),ym=t.slice(0,7),f0=v=>brl(v),it=(
   if(k==='cdv'){if(!I.tx.length)return '';const tv=sum(I.tx,x=>x.v);
     return eq(['juros × saldo',brl0(sum(I.tx,x=>x.t*x.v))],'÷',['saldo devedor',brl0(tv)],kfmt(k,K.v[k]))+grp('Dívidas com juros',brl(tv),I.tx.sort((a,b)=>b.t-a.t).map(x=>it(x.n,`${(x.t*100).toLocaleString('pt-BR',{maximumFractionDigits:2})}% a.m. · peso ${pctf(x.v/tv)}`,f0(x.v))))}
   return ''}
-function openKpi(k){const me=ME(),K=kpiVal(me),d=KPID[k],ser=k==='pou'||k==='res'?kpiSerie(me,k,12):[];
+function openKpi(k){const me=ME(),K=kpiVal(me),d=KPID[k],ser=k==='pou'||k==='res'||k==='inv'?kpiSerie(me,k,12):[];
   openSheet(`<h2>${d.n}</h2><div class="pnbig"><b class="n">${kfmt(k,K.v[k])}</b><span class="tg ${K.st[k]==='ok'?'ok':K.st[k]==='warn'?'warn':''}">meta ${d.inv?'≥':'≤'} ${kfmt(k,K.M[k])}</span></div><p class="note">${d.d}.</p>
     ${(()=>{let c='';try{c=kpiComp(k,me,K)}catch(e){console.error('kpiComp',e)}return c?`<div class="kpcw"><h3>Como chegamos nesse número</h3>${c}</div>`:''})()}
     ${ser.length>1?`<div class="cfs">${sparkL(ser,'var(--accent)',320,70)}</div><p class="sdm">últimos ${ser.length} meses completos</p>`:''}
-    <p class="note">${{pou:'Recomendação comum: guardar pelo menos 20% do que entra.',res:'Reserva de emergência: de 3 a 12 meses de despesas, conforme a estabilidade da renda.',com:'Acima de 50% da renda em fixos e parcelas, qualquer imprevisto aperta.',lim:'Usar até 30% do limite mantém folga e ajuda no score de crédito.',end:'Passivo acima de metade do ativo indica estrutura alavancada.',liq:'Abaixo de 1x, o que vence em 12 meses é maior do que o que você tem.',dia:'Acima de 100%: o mês caminha para gastar mais que o normal no dia a dia.',ren:'Abaixo de 100% do CDI, o dinheiro rende menos que a referência sem risco.',cdv:'Dívida acima do rendimento das aplicações: antecipar tende a compensar.'}[k]}</p>
+    <p class="note">${{pou:'Recomendação comum: guardar pelo menos 20% do que entra.',res:'Reserva de emergência: mínimo 3 e ideal 6 meses de despesas (até 12 com renda instável). Só conta o que sai em 1–2 dias sem perda; marque cada investimento na edição da conta.',inv:'Taxa de investimento: quanto da renda virou aplicação. Sobra parada na conta não conta. Referência: 10% a 20%.',pas:'Renda passiva: rendimento mensal estimado dos investimentos ÷ seu custo mensal. 100% é independência financeira.',com:'Acima de 50% da renda em fixos e parcelas, qualquer imprevisto aperta.',lim:'Usar até 30% do limite mantém folga e ajuda no score de crédito.',end:'Passivo acima de metade do ativo indica estrutura alavancada.',liq:'Abaixo de 1x, o que vence em 12 meses é maior do que o que você tem.',dia:'Acima de 100%: o mês caminha para gastar mais que o normal no dia a dia.',ren:'Abaixo de 100% do CDI, o dinheiro rende menos que a referência sem risco.',cdv:'Dívida acima do rendimento das aplicações: antecipar tende a compensar.'}[k]}</p>
     <div class="btnrow"><button class="btn" type="button" id="kp-m">Ajustar metas</button></div>`,sh=>{sh.querySelector('#kp-m').onclick=openMetasKpi})}
 function wirePainel(el){el.querySelectorAll('[data-relm]').forEach(b=>b.onclick=()=>openRelMes());el.querySelectorAll('[data-kpi]').forEach(b=>b.onclick=()=>openKpi(b.dataset.kpi));el.querySelectorAll('[data-pnm]').forEach(b=>b.onclick=openMetasKpi);
   el.querySelectorAll('[data-pnimg]').forEach(b=>b.onclick=()=>snapExport(b.closest('.pnc'),'Painel de comando','painel-'+today(),b));
@@ -8488,7 +8505,8 @@ function openConta(a){
     <p class="note">Use Instituição para a operadora (Alelo, Pluxee, VR, Ticket, Caju, Flash…).</p></div>
     <div class="f2" id="a-cm" ${a.tipo==='beneficio'?'hidden':''}><div class="field"><label for="a-ce">Cheque especial (R$)</label><input id="a-ce" type="number" inputmode="decimal" step="0.01" value="${a.chequeEspecial||''}" placeholder="Opcional"></div><div class="field" id="a-mw"><label for="a-m">Meta (R$)</label><input id="a-m" type="number" inputmode="decimal" step="0.01" value="${a.meta||''}" placeholder="Opcional"></div></div>
     <div id="a-rd2" ${a.tipo==='investimento'||a.tipo==='reserva'?'':'hidden'}><div class="f2"><div class="field"><label for="a-rt">Rendimento automático</label><select id="a-rt">${opts(RTIPOS,rcf(a).tipo||'')}</select></div><div class="field"><label for="a-rx">Taxa (%)</label><input id="a-rx" type="text" inputmode="decimal" value="${rcf(a).taxa?String(rcf(a).taxa).replace('.',','):''}" placeholder="Ex.: 120"></div></div>
-    <div class="f2"><div class="field"><label for="a-cdi">CDI de reserva (% a.a.)</label><input id="a-cdi" type="text" inputmode="decimal" value="${String(cdiAA()).replace('.',',')}"></div><p class="note" style="align-self:end">Usado só se o app não conseguir buscar o CDI no Banco Central.</p></div></div>
+    <div class="f2"><div class="field"><label for="a-cdi">CDI de reserva (% a.a.)</label><input id="a-cdi" type="text" inputmode="decimal" value="${String(cdiAA()).replace('.',',')}"></div><p class="note" style="align-self:end">Usado só se o app não conseguir buscar o CDI no Banco Central.</p></div>
+    <div class="field"><label for="a-rsv">Faz parte da reserva de emergência?</label><select id="a-rsv">${opts([['','Automático (liquidez diária entra)'],['s','Sim'],['n','Não']],a.reserva===true?'s':a.reserva===false?'n':'')}</select></div></div>
     ${corPick(a.cor)}
     <label class="chk"><input type="checkbox" id="a-pd" ${!isNew&&PADR().conta===a.id?'checked':''}> Conta padrão (receitas, transferências e pagamentos)</label>
     <label class="chk"><input type="checkbox" id="a-pdd" ${!isNew&&PADR().conta===a.id&&PADR().desp==='conta'?'checked':''}> Padrão também para despesas</label><p class="note">Ligado, o lançamento de despesa já abre nesta conta${card(PADR().cartao)?` em vez do cartão ${esc(card(PADR().cartao).nome)}`:''}.</p>
@@ -8499,7 +8517,7 @@ function openConta(a){
     sh.querySelector('#fa').onsubmit=async e=>{e.preventDefault();const nome=sh.querySelector('#a-n').value.trim();if(!nome){toast('Dê um nome');return}
       let d={nome,tipo:sh.querySelector('#a-t').value,instituicao:sh.querySelector('#a-i').value.trim(),dono:sh.querySelector('#a-d').value,dataIni:sh.querySelector('#a-dt').value,saldoIni:r2(parseFloat(sh.querySelector('#a-s').value)||0),meta:r2(parseFloat(sh.querySelector('#a-m').value)||0),chequeEspecial:r2(parseFloat(sh.querySelector('#a-ce').value)||0),cor:o.cor,ativo:sh.querySelector('#a-a').checked};
       if(d.tipo==='beneficio'){Object.assign(d,{modalidade:sh.querySelector('#a-mo').value,recarga:r2(parseFloat(sh.querySelector('#a-rv').value)||0),diaRecarga:Math.min(Math.max(parseInt(sh.querySelector('#a-rd').value)||1,1),31),auto:sh.querySelector('#a-au').checked,final:(sh.querySelector('#a-fn').value.match(/\d/g)||[]).join('').slice(-4),chequeEspecial:0,meta:0})}
-      if(d.tipo==='investimento'||d.tipo==='reserva'){const rt=sh.querySelector('#a-rt').value,rx=brNum(sh.querySelector('#a-rx').value);d.rend=rt&&rx>0?{tipo:rt,taxa:rx,auto:(a.rend||{}).auto!==false}:{tipo:'nao'};
+      if(d.tipo==='investimento'||d.tipo==='reserva'){const rv0=(sh.querySelector('#a-rsv')||{}).value;if(rv0==='s')d.reserva=true;else if(rv0==='n')d.reserva=false;else delete d.reserva;const rt=sh.querySelector('#a-rt').value,rx=brNum(sh.querySelector('#a-rx').value);d.rend=rt&&rx>0?{tipo:rt,taxa:rx,auto:(a.rend||{}).auto!==false}:{tipo:'nao'};
         const cv=brNum(sh.querySelector('#a-cdi').value);if(cv>0&&Math.abs(cv-cdiAA())>.001){try{await S.db.doc('config/app').set(Object.assign({},S.cfg||{},{cdiAA:cv}))}catch(e){}}}
       if(!isNew){const cur=S.contas.find(x=>x.id===a.id);if(cur){const keep=Object.assign({},cur);delete keep.id;d=Object.assign(keep,d)}}
       try{const r=await save('contas',isNew?null:a.id,d);const id=isNew?(r&&r.id):a.id,pdd=sh.querySelector('#a-pdd').checked,pd=sh.querySelector('#a-pd').checked||pdd,P0=PADR(),P1=Object.assign({},P0);if(id){if(pd)P1.conta=id;else if(P0.conta===id)P1.conta='';if(pdd)P1.desp='conta';else if(P0.desp==='conta'&&P0.conta===id)P1.desp='';if(JSON.stringify(P1)!==JSON.stringify(P0))await S.db.doc('config/app').set(Object.assign({},S.cfg||{},{padrao:P1}))}closeSheet();toast('Salvo')}catch(err){toast(writeErr(err))}};
