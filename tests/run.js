@@ -325,6 +325,9 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
           location.hash = 'inicio'; await w(200);
           return { CL: Math.round(CL), vI, vD, AP: Math.round(AP.tot), vP, atr: Math.round(ATR.tp), vL, vC, apAtr: Math.round(AP.atrV) } });
         ok(un.vI === un.CL && un.vD === un.CL && un.vP === un.AP && un.vL === un.atr && un.apAtr === un.atr && un.vC >= 0, 'números únicos: Livre para gastar igual no Início e no Decidir, A pagar e Vencido com a mesma regra, limite livre nunca negativo', JSON.stringify(un)) }
+      { const ag = await p.evaluate(async () => { location.hash = 'inicio'; await new Promise(r => setTimeout(r, 300)); const v = document.querySelector('#v-inicio');
+          return { rot: v.querySelectorAll('.rtcard').length, agora: /Agora/.test((v.querySelector('.rsv2 .ch h2') || {}).textContent || ''), rotDentro: !!v.querySelector('.rsv2 [data-rall]'), ticker: !!v.querySelector('.tkr, .ticker, [data-sec="ticker"] .tk') } });
+        ok(ag.rot === 0 && ag.agora && ag.rotDentro, 'início enxuto: rotina dentro do cartão Agora, sem bloco separado', JSON.stringify(ag)) }
       { const fc = await p.evaluate(async () => { const T = window.__T, ym = T.today().slice(0, 7), db = T.S.db, cfg0 = T.S.cfg;
           T.S.db = Object.assign({}, db, { doc: () => ({ set: () => new Promise(() => { }) }) });
           T.fechSave(ym, { conf: { tA: true } }); T.fechSave(ym, { conf: Object.assign({}, ((T.S.cfg.fech || {})[ym] || {}).conf, { tB: true }) });
