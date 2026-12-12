@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const { fixture } = require('./fixture');
 
 const ROOT = path.join(__dirname, '..');
-const EXPOR = ('S ME today sdData openSaldoDet brl openFechamento openContaDet openContaDet fpaCalc rendInfer rcf rendAuto rendEst lst lancItems lstPanel openFechamento fechSave credGab openConferir contaPadrao gabId uiApply uiPush openMercado mktCalc mktLoad repFunnel repRun repRange repDef repTrf repChart acertoS0 acertoCaminho acertoLedger vRel openMenu toastOk delLancUndo fbWrap openRepDet rdCmp rdItems openLancView openCardDet closeAll confirmRec repararOrfaos openLanFiltros recV recVI lembDe openPrefs openLembretes ymAdd addD dayIn lastDay realBal saldoConta scopeContas fracOf mesFluxo agendaPessoal patrimonio balanco dividasAll ' +
+const EXPOR = ('S ME today caixaLivre aPagar atrasos sdData openSaldoDet brl openFechamento openContaDet openContaDet fpaCalc rendInfer rcf rendAuto rendEst lst lancItems lstPanel openFechamento fechSave credGab openConferir contaPadrao gabId uiApply uiPush openMercado mktCalc mktLoad repFunnel repRun repRange repDef repTrf repChart acertoS0 acertoCaminho acertoLedger vRel openMenu toastOk delLancUndo fbWrap openRepDet rdCmp rdItems openLancView openCardDet closeAll confirmRec repararOrfaos openLanFiltros recV recVI lembDe openPrefs openLembretes ymAdd addD dayIn lastDay realBal saldoConta scopeContas fracOf mesFluxo agendaPessoal patrimonio balanco dividasAll ' +
   'acerto acertoLedger credGab gabId candlesCaixa saidasDia margemCalc planoCalc mesCalc catWatch catMesMap contaMov isCaixa movs ' +
   'parseFrase rvCalc rvIR divSim divLista ORD metaCalc cenBase cenProj baseMes casaCalc pjMes filhoCalc progRet retroCalc semRev ' +
   'openRV openRVIR openCenarios openDividasPlano openCasa openPJ openPontos openFilhos openRetro openPrefs openFrase openSimCompra ' +
@@ -135,7 +135,7 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
       ok(Math.abs(gd.g1 - gd.g0 - 100) < .01, 'guardar: a transferência conta no guardado do mês', JSON.stringify(gd));
       ok(gd.naoDec && /Guardado em/.test(gd.card) && /Últimos 6 meses/.test(gd.card) && gd.s0.meta > 0, 'carteira: Guardar mora na Carteira, com meta, progresso e histórico', gd.card);
       const cl = await p.evaluate(async () => { const T = window.__T, w = ms => new Promise(r => setTimeout(r, ms)); location.hash = 'lanc'; await w(200); location.hash = 'inicio'; await w(600);
-        const b = [...document.querySelectorAll('#v-inicio .hsplit > *')].find(d => /Pode gastar sem faltar|Vai faltar/.test(d.innerText)), v = b ? (b.querySelector('b').classList.contains('neg') ? '−' : '') + b.querySelector('b').innerText : ''; return { v, cl: T.caixaLivre(T.ME()).livre } });
+        const b = [...document.querySelectorAll('#v-inicio .hsplit > *')].find(d => /Livre para gastar|Vai faltar/.test(d.innerText)), v = b ? (b.querySelector('b').classList.contains('neg') ? '−' : '') + b.querySelector('b').innerText : ''; return { v, cl: T.caixaLivre(T.ME()).livre } });
       ok(cl.v && Math.abs(parseFloat(cl.v.replace(/[^\d,−-]/g, '').replace(/\./g, '').replace(',', '.').replace('−', '-')) - Math.round(cl.cl)) <= 1, 'início: pode gastar do resumo = caixa livre (regra única)', JSON.stringify(cl));
       const mk = await p.evaluate(async () => { const T = window.__T, w = ms => new Promise(r => setTimeout(r, ms)); const m0 = T.KPM().pou; T.openMetasKpi(); await w(400);
         const row = document.querySelector('.kmtr[data-mk="pou"]'); row.querySelector('[data-mkd="1"]').click(); await w(100); const v1 = row.querySelector('input').value;
@@ -315,6 +315,16 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
           const ov = document.querySelector('#overlay'), txt = ov.hidden ? '' : ov.innerText, graf = !!ov.querySelector('.sbwf'); const tb = ov.querySelector('[data-sbf="ini"]'); if (tb) { tb.click(); await w(200) } const ini = /terminou/.test(ov.innerText), um = ov.querySelector('[data-back]').getAttribute('aria-label'); ov.querySelector('[data-sdall]').click(); await w(250); const lista = /Detalhamento do saldo/.test(ov.innerText); T.closeAll();
           return { out, abre: /Fecha/.test(txt) && /Vira para/.test(txt) && graf && ini && um === 'Fechar' && lista } });
         ok(sd.abre && sd.out.every(x => x.hoje && x.fim && x.resid && x.conta), 'detalhamento do saldo: veio de + realizado = hoje, hoje + previsto = vira para, por conta = veio de (mês passado, atual e próximo)', JSON.stringify(sd)) }
+      { const un = await p.evaluate(async () => { const T = window.__T, w = ms => new Promise(r => setTimeout(r, ms)), me = T.ME(), num = s => s ? +s.replace(/[^\d,−-]/g, '').replace('−', '-').replace(',', '.') : NaN;
+          const CL = T.caixaLivre(me).livre, AP = T.aPagar(me, 7), ATR = T.atrasos(me);
+          location.hash = 'inicio'; await w(300); const hs = [...document.querySelectorAll('#v-inicio .hsplit > *')], hl = hs.find(d => /Livre para gastar/.test(d.innerText)), hp = hs.find(d => /A pagar em 7 dias/.test(d.innerText));
+          const vI = hl && num(hl.querySelector('b').textContent), vP = hp && num(hp.querySelector('b').textContent);
+          location.hash = 'decidir'; await w(400); const md = document.querySelector('#v-decidir .mglv b'), vD = md && num(md.textContent);
+          location.hash = 'lanc'; await w(300); const lt = document.querySelector('#v-lanc .pgst.late b'), vL = lt && lt.textContent !== '—' ? num(lt.textContent) : 0;
+          location.hash = 'cartoes'; await w(300); const cc = document.querySelector('#v-cartoes .cc-h .big'), vC = cc && num(cc.textContent);
+          location.hash = 'inicio'; await w(200);
+          return { CL: Math.round(CL), vI, vD, AP: Math.round(AP.tot), vP, atr: Math.round(ATR.tp), vL, vC, apAtr: Math.round(AP.atrV) } });
+        ok(un.vI === un.CL && un.vD === un.CL && un.vP === un.AP && un.vL === un.atr && un.apAtr === un.atr && un.vC >= 0, 'números únicos: Livre para gastar igual no Início e no Decidir, A pagar e Vencido com a mesma regra, limite livre nunca negativo', JSON.stringify(un)) }
       { const fc = await p.evaluate(async () => { const T = window.__T, ym = T.today().slice(0, 7), db = T.S.db, cfg0 = T.S.cfg;
           T.S.db = Object.assign({}, db, { doc: () => ({ set: () => new Promise(() => { }) }) });
           T.fechSave(ym, { conf: { tA: true } }); T.fechSave(ym, { conf: Object.assign({}, ((T.S.cfg.fech || {})[ym] || {}).conf, { tB: true }) });
@@ -543,7 +553,7 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
     ok(await p.evaluate(() => document.querySelectorAll('#v-inicio .card.acx').length) === 0, 'início: sem card separado de "Para fazer agora"');
     /* herói: camada 1 com caixa, a pagar, pode gastar e próxima entrada; o mês abre no lugar */
     const h1 = await p.evaluate(() => { const h = document.querySelector('.hero'); return [h.innerText, !!h.querySelector('.hmes'), h.querySelector('.hmes .fob').hidden] });
-    ok(/Em caixa hoje/.test(h1[0]) && /Pode gastar sem faltar|Vai faltar/.test(h1[0]) && /A pagar/.test(h1[0]) && h1[1] && !h1[2], 'início: herói com o gráfico do mês já aberto', JSON.stringify(h1.slice(1)));
+    ok(/Em caixa hoje/.test(h1[0]) && /Livre para gastar|Vai faltar/.test(h1[0]) && /A pagar/.test(h1[0]) && h1[1] && !h1[2], 'início: herói com o gráfico do mês já aberto', JSON.stringify(h1.slice(1)));
     await p.evaluate(() => document.querySelector('.hmes>.foh').click()); await p.waitForTimeout(400);
     ok(await p.evaluate(() => document.querySelector('.hmes .fob').hidden && JSON.parse(localStorage.getItem('pt-fo') || '{}').hmes === 0), 'início: o mês recolhe e fica lembrado');
     await p.evaluate(() => document.querySelector('.hmes>.foh').click()); await p.waitForTimeout(400);
@@ -561,7 +571,7 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
     const gm = await p.evaluate(() => { const c = document.querySelector('.card.gmc'); if (!c) return null; const s = c.querySelector('.colsum'); return [c.classList.contains('colp'), s && s.offsetParent ? s.innerText : '', c.querySelector('.ch>h2').getAttribute('aria-expanded'), c.querySelector('.ch>h2').tabIndex] });
     ok(gm && gm[0] && /R\$/.test(gm[1]) && gm[2] === 'false' && gm[3] === 0, 'início: "quanto posso gastar" recolhido com resumo', JSON.stringify(gm));
     if (gm) { await p.focus('.card.gmc>.ch>h2'); await p.keyboard.press('Enter'); await p.waitForTimeout(350);
-      ok(await p.evaluate(() => { const c = document.querySelector('.card.gmc'); return !c.classList.contains('colp') && c.querySelectorAll('.gmi').length === 3 && [...c.querySelectorAll('.gmi')].every(x => x.offsetParent) }), 'início: abre pelo teclado com as três visões');
+      ok(await p.evaluate(() => { const c = document.querySelector('.card.gmc'); return !c.classList.contains('colp') && c.querySelectorAll('.gm1').length === 1 && c.querySelector('.gm1').offsetParent }), 'início: orçamento do mês abre pelo teclado, com um número só');
       await p.evaluate(() => document.querySelector('.card.gmc>.ch>h2').click()); await p.waitForTimeout(300) }
     /* Carteira: cada área é uma linha com o número-chave; o detalhe completo está dentro */
     await p.evaluate(() => location.hash = 'carteira'); await p.waitForTimeout(600);

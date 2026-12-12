@@ -2839,6 +2839,13 @@ div.sbdr{cursor:default}.sbdf{font-weight:650}.sbdf b{font-size:17px}.sbds .sbdr
 @keyframes sbgrow{from{transform:scaleY(.05);opacity:.2}to{transform:none;opacity:1}}
 .sbin{animation:sbfade .25s ease-out both}@keyframes sbfade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.sbwf .sbr,.sbin{animation:none}}
+
+/* etapa 1: números únicos */
+.mglv{display:grid;gap:1px;padding:12px 14px;border-radius:14px;background:var(--accent-soft);margin:4px 0 12px}.mglv small{font-size:12px;color:var(--muted)}.mglv b{font-size:26px;letter-spacing:-.02em}.mglv em{font-style:normal;font-size:12px;color:var(--muted)}
+.mgsub{display:grid;font-weight:600;font-size:14px;margin:0 0 6px}.mgsub small{font-weight:400;font-size:12px;color:var(--muted)}
+.gm1{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:4px 0}
+.gm1 .gmg{width:84px}.gm1>span:last-child{display:grid}.gm1 small{font-size:12px;color:var(--muted)}.gm1 b{font-size:22px;letter-spacing:-.02em}.gm1 em{font-style:normal;font-size:12px;color:var(--muted)}
+.ccpr{display:block;margin-top:4px}.ccpr.warn b{color:var(--warn)}.ccpr.crit b{color:var(--crit)}
 </style>
 <div id="fbgate" hidden><div class="bx"><svg class="lg" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="139 90 228 332"><g transform="translate(-5 0)"><rect x="186" y="100" width="12" height="312" rx="6" fill="currentColor" opacity=".55"/><rect x="164" y="150" width="56" height="210" rx="16" fill="currentColor"/><path d="M244 150h38a70 70 0 0 1 0 140h-38z" fill="#E2BA6E"/></g></svg><h1>Patrimônio</h1><p id="fbmsg">Entre com a sua conta Google para ver as finanças da casa.</p><button type="button" id="fblogin">Entrar com Google</button></div></div>
 <script type="module">
@@ -3556,7 +3563,7 @@ function openSaldoDet(ym,foco){const me=ME(),D=sdData(ym||today().slice(0,7),me)
   /* a resposta, em uma frase */
   let head='',sub='',fact=[];const gv=k=>{const c=all.find(x=>x.k===k);return c?-c.v:0},meta=+((planoOf(D.ym)||{}).guardar)||0;
   /* atraso abre a tela: é juro correndo */
-  const atr=F.past?[]:P.prev.flatMap(c=>c.L).filter(x=>x.v<0&&x.d<t&&x.g!=='cv').sort((a,b)=>a.v-b.v),atrV=-sum(atr,x=>x.v);
+  const AP0=F.cur?aPagar(me,1):null,atr=AP0?AP0.atr.slice().sort((a,b)=>a.v-b.v):[],atrV=AP0?AP0.atrV:0;
   const alerta=atr.length&&foco!=='ini'?`<button type="button" class="sbal" ${atr[0].nav?`data-sdn="${esc(atr[0].nav)}"`:''}>${ic('alert')}<span><b>${brl0(atrV)} em atraso</b><small>${esc(atr[0].t)} venceu em ${dd(atr[0].d)}${atr.length>1?` · e mais ${atr.length-1}`:''} · resolver agora</small></span><span class="go">›</span></button>`:'';
   if(foco==='ini'){const Fp=mesFluxo(ymAdd(D.ym,-1),me),d=r2(F.inicial-Fp.inicial),Dp=sdData(ymAdd(D.ym,-1),me),gp=-sum(Dp.RG.res.it.filter(x=>x.v<0),x=>x.v);
     const ev=sum(S.lanc.filter(l=>(l.tipo==='receita')&&!l.pend&&!l.rec&&(l.data||'').slice(0,7)===ymAdd(D.ym,-1)&&scopeContas(me).some(a=>a.id===l.conta)&&!/sal[aá]rio|adiantamento|pro.?labore/i.test(l.desc||'')),l=>(+l.valor||0)*fracOf((conta(l.conta)||{}).dono,me));
@@ -3577,7 +3584,7 @@ function openSaldoDet(ym,foco){const me=ME(),D=sdData(ym||today().slice(0,7),me)
     sub=aperto?`o aperto é em <b>${dd(mn.d)}</b>, com ${brl0(mn.v)}${(()=>{const b=mx(out.filter(x=>x.d<=mn.d),x=>true);return b?` — ${esc(b.t)}`:''})()}`:`sem aperto no caminho: o saldo não desce abaixo de ${brl0(Math.min(F.final,mn?mn.v:F.final))}`;
     if(meta>0){const g=gv('rg')+gv('pg');sub+=` · guardar: <b class="${g>=meta-1?'pos':'neg'}">${brl0(g)}</b> de ${brl0(meta)} planejados`}
     const est=r2(-sum(P.prev.filter(c=>c.k==='pc'),c=>c.v)+sum(P.prev.flatMap(c=>c.L).filter(x=>x.v>0&&/prevista|a receber|estimad/.test(x.s||'')),x=>x.v));
-    fact.push(['Livre de verdade',brl0(livre),cmV>.5?`${MES[+ny.slice(5)-1]} já deve ${brl0(cmV)}`:'nada comprometido em '+MES[+ny.slice(5)-1],livre<0?'neg':''],['Falta pagar',brl0(-sum(out,x=>x.v)),out.length+' ite'+(out.length===1?'m':'ns')],aperto?['Mínimo do mês',brl0(mn.v),'em '+dd(mn.d),mn.v<0?'neg':'']:['É estimativa',est>.5?brl0(est):'—','dia a dia e a confirmar'])}
+    const CL=F.cur?caixaLivre(me):null;fact.push(CL?['Livre para gastar',brl0(CL.livre),`o mesmo do Início · ${MES[+ny.slice(5)-1]} já deve ${brl0(cmV)}`,CL.livre<0?'neg':'']:['Comprometido em '+MES[+ny.slice(5)-1],brl0(cmV),'antes da 1ª entrada'],['Falta pagar',brl0(-sum(out,x=>x.v)),out.length+' ite'+(out.length===1?'m':'ns')],aperto?['Mínimo do mês',brl0(mn.v),'em '+dd(mn.d),mn.v<0?'neg':'']:['É estimativa',est>.5?brl0(est):'—','dia a dia e a confirmar'])}
   /* e se a maior entrada que falta atrasar? */
   let ese='';if(foco==='fim'&&!F.past){const inc=P.prev.flatMap(c=>c.L).filter(x=>x.v>0&&x.d>=t).sort((a,b)=>b.v-a.v)[0];
     if(inc){const S2=F.serie.filter(x=>x.d>=t).map(x=>({d:x.d,v:x.v-(x.d>=inc.d?inc.v:0)})),m2=S2.reduce((m,x)=>x.v<m.v?x:m,S2[0]);
@@ -3721,10 +3728,7 @@ const myBens=me=>S.contas.filter(a=>a.ativo!==false&&isBen(a)&&fracOf(a.dono,me)
 /* ---------- início v4: ações rápidas e "para resolver" ---------- */
 let ANLO=LS('pt-anl','0')==='1',RVH=+LS('pt-rvh','7')||7,RVT=LS('pt-rvt','pagar')==='receber'?'receber':'pagar';
 function iniResolver(X){
-  const {me,t,F}=X,lim=addD(t,RVH),rows=[],seen=new Set(),AG=agendaPessoal(me,lim);
-  AG.filter(x=>x.v<0).forEach(x=>{seen.add(x.nav+x.d);rows.push(x)});
-  F.venc.forEach(x=>{if(!seen.has(x.nav+x.d))rows.push(x)});
-  const pend=rows.filter(x=>!(x.k==='pend'&&isGab(S.lanc.find(l=>'l:'+l.id===x.nav)||{})));
+  const {me,t,F}=X,AP=aPagar(me,RVH),pend=AP.rows.slice(),lim=addD(t,RVH),AG=agendaPessoal(me,lim);
   pend.sort((a,b)=>a.d.localeCompare(b.d)||a.v-b.v);
   const tot=sum(pend,x=>-x.v),atr=pend.filter(x=>x.d<t);
   /* a receber: receitas previstas e pendentes no horizonte + previstas deste mês que passaram sem confirmação */
@@ -3784,6 +3788,11 @@ function openAPagar(){const draw=sh=>{const me=ME(),t=today(),ym=t.slice(0,7),en
 /* tudo o que ainda vai mexer no caixa até 'ate' (premissa central): previstos, pendentes (inclusive atrasados), agendados, faturas, dívidas e DARF.
    'e' é a data em que entra na conta: o que já venceu e não foi pago entra hoje. Dia a dia estimado (cv) fica de fora. */
 function aRealizar(me,ate){const t=today();return agendaPessoal(me,ate).filter(x=>x.k!=='cv').map(x=>Object.assign({},x,{e:x.d<t?t:x.d,late:x.d<t}))}
+/* "a pagar" com o mesmo vocabulário em todo o app: vencido (atrasos) + o que vence nos próximos N dias */
+function aPagar(me,dias){const t=today(),A=atrasos(me),lim=addD(t,dias||7),seen=new Set(A.pag.map(x=>x.nav+x.d)),gab=x=>x.k==='pend'&&isGab(S.lanc.find(l=>'l:'+l.id===x.nav)||{});
+  const fut=agendaPessoal(me,lim).filter(x=>x.v<0&&x.d>=t&&x.d<=lim&&x.k!=='cv'&&!seen.has(x.nav+x.d));
+  const rows=A.pag.concat(fut).filter(x=>!gab(x)).sort((a,b)=>a.d.localeCompare(b.d)||a.v-b.v),atr=rows.filter(x=>x.d<t);
+  return {rows,tot:r2(-sum(rows,x=>x.v)),atr,atrV:r2(-sum(atr,x=>x.v)),A}}
 function atrasos(me){const t=today(),ym=t.slice(0,7),AG=agendaPessoal(me,t).filter(x=>x.d<t);
   const pag=AG.filter(x=>x.v<0),sp=new Set(pag.map(x=>x.nav+x.d));try{mesFluxo(ym,me).venc.forEach(x=>{if(x.d<t&&x.v<0&&!sp.has(x.nav+x.d)){sp.add(x.nav+x.d);pag.push(x)}})}catch(e){}
   pag.sort((a,b)=>a.d.localeCompare(b.d));
@@ -3924,8 +3933,8 @@ function iniHero(X){
     <div class="hval n ${saldo<0?'neg':''}" data-cu="hval" data-cuv="${r2(saldo)}">${brl(saldo)}</div>
     <span class="hs">Dinheiro nas suas contas agora. Nada sai daqui até você marcar como pago.</span>
     <div class="hsplit">
-      <button type="button" data-apagar="1"><small>A pagar ${E?'antes de '+fdate(E.d).slice(0,5):'até o fim do mês'}</small><b class="n">${brl0(comp)}</b><em>${out.length} ite${out.length===1?'m':'ns'}${cAtr>.5?` · <span class="atr">${brl0(cAtr)} em atraso</span>`:''}</em></button>
-      ${(()=>{const L=X.L;return `<button type="button" data-go="carteira"><small>${L.livre<0?'Vai faltar dinheiro':'Pode gastar sem faltar'}</small><b class="n ${L.livre<0?'neg':''}">${L.livre<0?'−':''}${brl0(Math.abs(L.livre))}</b><em>${L.livre<0?`o caixa fica negativo em ${fdate(L.ate).slice(0,5)}`:L.ate===t&&L.comp>.5?'próximos 30 dias · as entradas chegam antes das contas':`próximos 30 dias · mínimo em ${fdate(L.ate).slice(0,5)}`}</em></button>`})()}
+      ${(()=>{const AP=aPagar(me,7);return `<button type="button" data-apagar="1"><small>A pagar em 7 dias</small><b class="n">${brl0(AP.tot)}</b><em>${AP.rows.length} ite${AP.rows.length===1?'m':'ns'}${AP.atrV>.5?` · <span class="atr">${brl0(AP.atrV)} vencido</span>`:''}</em></button>`})()}
+      ${(()=>{const L=X.L;return `<button type="button" data-go="carteira"><small>${L.livre<0?'Vai faltar dinheiro':'Livre para gastar'}</small><b class="n ${L.livre<0?'neg':''}">${L.livre<0?'−':''}${brl0(Math.abs(L.livre))}</b><em>${L.livre<0?`o caixa fica negativo em ${fdate(L.ate).slice(0,5)}`:L.ate===t&&L.comp>.5?'próximos 30 dias · as entradas chegam antes das contas':`próximos 30 dias · mínimo em ${fdate(L.ate).slice(0,5)}`}</em></button>`})()}
       ${EH?`<button type="button" class="hnx" data-hnx="${esc(EN.length===1?EN[0].nav||'':'')}"><span><small>Próxima entrada · ${EH.e===t?(enAtr.length===EN.length?'atrasada desde '+fdate(enAtr.map(x=>x.d).sort()[0]).slice(0,5):'hoje'):fdate(EH.e).slice(0,5)+(diffD(t,EH.e)===1?' · amanhã':` · em ${diffD(t,EH.e)} dias`)}</small><em>${EN.map(x=>esc(x.t)).join(' · ')}${EN.some(x=>x.k==='pendr')?' · a receber':EN.some(x=>x.k==='rec')?' · prevista':''}</em></span><b class="n">+${brl0(enV)}</b></button>`:''}
     </div>
     ${(()=>{const hy=HYM&&HYM!==ym?HYM:ym,F=hy===ym?X.F:mesFluxo(hy,me),cur=hy===ym,pm=MES[+ymAdd(hy,-1).slice(5)-1],nm=MES[+ymAdd(hy,1).slice(5)-1],dv=F.final-F.inicial;
@@ -4051,8 +4060,8 @@ function gaugeSVG(uso,ritmo,st){const R=46,cx=60,cy=56,a=v=>Math.PI*(1-Math.max(
     <line x1="${rx}" y1="${ry}" x2="${cx+(rx-cx)*.82}" y2="${cy+(ry-cy)*.82}" class="grt"/><line x1="${cx}" y1="${cy}" x2="${cx+(nx-cx)*nl}" y2="${cy+(ny-cy)*nl}" class="gnd"/><circle cx="${cx}" cy="${cy}" r="3.6" class="gnc"/></svg>`}
 const MGT={ok:['Ok','ok'],atencao:['Acima do ritmo','warn'],stop:['Passou do livre','crit'],sem:['Sem livre','crit'],caixa:['Caixa apertado','crit']};
 /* ===================== Quanto posso gastar: três visões × projetado/só o que entrou ===================== */
-let MGL=LS('pt-mgl','sobra'),MGP=LS('pt-mgp','1')!=='0',MGV=0;
-const MGLAB={orc:'Livre',sobra:'Livre + sobra',caixa:'Disponível'};
+let MGL='orc',MGP=LS('pt-mgp','1')!=='0',MGV=0;
+const MGLAB={orc:'Orçamento do mês',sobra:'Orçamento + sobra',caixa:'Pelo caixa'};
 function gastoLentes(me,ym){ym=ym||today().slice(0,7);const t=today(),fim=dayIn(ym,31),P=planoCalc(ym,me),cz=r2((P.renda||0)*colchaoPct()),usado=r2(P.varT||0);
   const recJa=r2(sum(movs().filter(i=>i.ym===ym&&i.src==='conta'&&i.tipo==='receita'&&!i.ben&&!(i.l&&i.l.pend)&&(i.l.data||'')<=t),i=>share(i,me)));
   /* sobra útil: saldo com que o mês começou, menos as faturas deste mês de compras feitas antes (já contadas no orçamento do mês da compra) */
@@ -4089,9 +4098,9 @@ function iniMargem(X){let G;try{G=gastoLentes(X.me,X.ym)}catch(e){return ''}if(!
   const vis=MGL!=='caixa'?`<div class="mgg">${gaugeSVG(uso,G.ritmo,st==='stop'?'stop':st)}<b class="n">${lv>0?Math.round(uso*100)+'%':'—'}</b><small class="${tc}">● ${tt}</small></div>`
     :`<div class="mgg mgcx"><small>Saldo hoje</small><b class="n">${brl0(G.bal0)}</b><small>vira o mês com</small><b class="n ${C.fim<0?'neg':''}">${brl0(C.fim)}</b></div>`;
   return `<div class="card mgc"><div class="ch"><h2>Quanto posso gastar <button class="gq nosnap" type="button" data-gq="glossário" aria-label="O que significa cada termo">?</button></h2><span class="mgca nosnap"><button class="icb" type="button" data-mgimg="1" aria-label="Exportar imagem">${ic('share')}</button><button class="lk" type="button" data-colch="1">Colchão ${Math.round(colchaoPct()*100)}% ›</button></span></div>
-    <div class="seg mgseg" role="tablist">${Object.keys(MGLAB).map(k=>`<button type="button" data-mgk="${k}" aria-pressed="${MGL===k}">${MGLAB[k]}</button>`).join('')}</div>
-    <div class="mgb">${vis}<div class="mgk"><div><span>Pode gastar em ${MES[+X.ym.slice(5)-1].toLowerCase()}</span><b class="n ${v<0?'neg':''}">${v<0?'−'+brl0(-v):brl0(v)}</b><small>${v>0?`≈ ${brl0(v/G.dr)} por dia até o fim do mês`:v<0?'acima do disponível nesta visão':''}</small>${(()=>{let V=null;try{V=varModel(X.me,X.ym)}catch(e){}if(!V||!(V.restV>1))return '';const r=MGL==='caixa'?r2(V.restV*(1-V.pc)):V.restV,f=r2(v-r);return `<small class="mgvr">dia a dia previsto até o fim do mês ≈ ${brl0(r)}${MGL==='caixa'&&V.pc>0?' (no débito/Pix)':''} → folga <b class="n ${f<0?'neg':'pos'}">${f<0?'−':''}${brl0(Math.abs(f))}</b></small>`})()}${MGL!=='caixa'&&v>0&&G.L.caixa[p]<v?`<small class="warn mgw">no caixa, até ${fdate(C.md).slice(0,5)}, cabem só ${G.L.caixa[p]>0?brl0(G.L.caixa[p]):'R$ 0'} — o resto depende do que entra depois</small>`:''}</div>
-      <div class="mgk2">${Object.keys(MGLAB).filter(k=>k!==MGL).map(k=>`<span>${MGLAB[k]} <b class="n ${G.L[k][p]<0?'neg':''}">${G.L[k][p]<0?'−'+brl0(-G.L[k][p]):brl0(G.L[k][p])}</b></span>`).join('')}</div></div></div>
+    ${(()=>{let CL=null;try{CL=caixaLivre(X.me)}catch(e){}return CL?`<div class="mglv"><small>Livre para gastar</small><b class="n ${CL.livre<0?'neg':''}">${CL.livre<0?'−':''}${brl0(Math.abs(CL.livre))}</b><em>${CL.livre<0?`o caixa fica negativo em ${fdate(CL.ate).slice(0,5)}`:`o menor saldo dos próximos 30 dias${CL.ate!==today()?' · em '+fdate(CL.ate).slice(0,5):''} · o mesmo do Início`}</em></div><div class="mgsub">Orçamento do mês<small>o que o plano permite no dia a dia</small></div>`:''})()}
+    <div class="mgb">${vis}<div class="mgk"><div><span>Resta do orçamento de ${MES[+X.ym.slice(5)-1].toLowerCase()}</span><b class="n ${v<0?'neg':''}">${v<0?'−'+brl0(-v):brl0(v)}</b><small>${v>0?`≈ ${brl0(v/G.dr)} por dia até o fim do mês`:v<0?'acima do disponível nesta visão':''}</small>${(()=>{let V=null;try{V=varModel(X.me,X.ym)}catch(e){}if(!V||!(V.restV>1))return '';const r=MGL==='caixa'?r2(V.restV*(1-V.pc)):V.restV,f=r2(v-r);return `<small class="mgvr">dia a dia previsto até o fim do mês ≈ ${brl0(r)}${MGL==='caixa'&&V.pc>0?' (no débito/Pix)':''} → folga <b class="n ${f<0?'neg':'pos'}">${f<0?'−':''}${brl0(Math.abs(f))}</b></small>`})()}${MGL!=='caixa'&&v>0&&G.L.caixa[p]<v?`<small class="warn mgw">no caixa, até ${fdate(C.md).slice(0,5)}, cabem só ${G.L.caixa[p]>0?brl0(G.L.caixa[p]):'R$ 0'} — o resto depende do que entra depois</small>`:''}</div>
+      ${G.sobra>.5?`<div class="mgk2"><span>com a sobra de ${pm} <b class="n">+${brl0(G.sobra)}</b></span></div>`:''}</div></div>
     <div class="mgpj"><button type="button" class="mgtg nosnap" data-mgp="1" aria-pressed="${MGP}"><i></i>Contar o que ainda vai entrar</button><small>${p?`inclui ${brl0(r2(G.renda-G.recJa))} previstos no mês`:`só o que já caiu: ${brl0(G.recJa)}`}</small></div>
     <p class="mgn">${sub}.</p>
     <button type="button" class="dcbig mgpc nosnap" data-mgsim="1"><span class="bk bk-g">${ic('spark')}</span><span><b>Posso comprar?</b><small>digite o valor: o app compara Pix e cada cartão, diz se cabe agora ou parcelado e qual forma pesa menos</small></span><span class="go">›</span></button></div>`}
@@ -5018,9 +5027,10 @@ function iniGastoMini(X){let G;try{G=gastoLentes(X.me,X.ym)}catch(e){return ''}i
   const one=k=>{const v=G.L[k][p];let uso,st;if(k==='caixa'){const lv=r2(G.bal0-G.cz);uso=lv>0?Math.max(0,1-Math.max(G.C[p].min-G.cz,0)/lv):(v<0?9:0)}else{const lv=r2(G.livre(p)+(k==='sobra'?G.sobra:0));uso=lv>0?G.usado/lv:(G.usado>0?9:0)}
     st=v<0?'stop':k!=='caixa'&&uso>G.ritmo*1.1&&uso>.5?'atencao':'ok';
     return `<button type="button" class="gmi ${MGL===k?'on':''}" data-gmk="${k}"><span class="gmg">${gaugeSVG(Math.min(uso,1.3),k==='caixa'?0:G.ritmo,st)}</span><small>${MGLAB[k]}</small><b class="n ${v<0?'neg':''}">${v<0?'−'+brl0(-v):brl0(v)}</b></button>`};
-  return `<div class="card gmc" data-fc="1" data-sum="${esc(MGLAB[MGL]||'')}|${(v=>v<0?'−'+brl0(-v):brl0(v))((G.L[MGL]||G.L.sobra)[p])}"><div class="ch"><h2>Quanto posso gastar <button class="gq" type="button" data-gq="glossário" aria-label="O que significa cada termo">?</button></h2><button class="lk" type="button" data-go="decidir">Decidir ›</button></div>
-    <div class="gmr">${Object.keys(MGLAB).map(one).join('')}</div>
-    <p class="mgn">${MGP?'Contando o que ainda vai entrar no mês':'Só com o que já entrou'} · toque para simular um gasto e ver a melhor forma de pagar.</p></div>`}
+  const v=G.L.orc[p],lv=r2(G.livre(p)),uso=lv>0?G.usado/lv:(G.usado>0?9:0),st=v<0?'stop':uso>G.ritmo*1.1&&uso>.5?'atencao':'ok';
+  return `<div class="card gmc" data-fc="1" data-sum="Resta do orçamento|${v<0?'−'+brl0(-v):brl0(v)}"><div class="ch"><h2>Orçamento do mês <button class="gq" type="button" data-gq="glossário" aria-label="O que significa">?</button></h2><button class="lk" type="button" data-go="decidir">Decidir ›</button></div>
+    <button type="button" class="gm1" data-gmk="orc"><span class="gmg">${gaugeSVG(Math.min(uso,1.3),G.ritmo,st)}</span><span><small>Resta do orçamento</small><b class="n ${v<0?'neg':''}">${v<0?'−'+brl0(-v):brl0(v)}</b><em>${lv>0?Math.round(uso*100)+'% usado · ':''}${Math.round(G.ritmo*100)}% do mês passou</em></span></button>
+    <p class="mgn">Renda do mês − contas fixas − colchão − o que já gastou. Para saber se um gasto cabe no caixa, use o <b>Livre para gastar</b> do topo ou o “Posso comprar?”.</p></div>`}
 function vDecidir(){
   const el=$('#v-decidir');if(!ready()){el.innerHTML=loading();return}
   const me=ME(),t=today(),ym=t.slice(0,7),X={me,t,ym,saldo:realBal(me,t),M:mesCalc(ym,me),F:mesFluxo(ym,me)};
@@ -6077,8 +6087,8 @@ function creditoDash(compact){
   const dd=d=>{const x=new Date(d+'T12:00:00');return `<b>${pad(x.getDate())}</b><span>${MES[x.getMonth()]}</span>`};
   const dIn=d=>Math.round((new Date(d+'T12:00:00')-new Date(today()+'T12:00:00'))/864e5);
   return `<div class="card cc">
-    <div class="cc-h"><div><span class="k">Crédito disponível</span><div class="big n" style="color:${disp<0?'var(--crit)':'var(--ink)'}">${brl0(disp)}</div><span class="k">de ${brl0(lim)} · ${cs.length} cartões</span></div>
-      <div class="cc-g" role="img" aria-label="${pctf(pu)} do limite usado"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="32" fill="none" stroke="var(--sunk)" stroke-width="9"/><circle cx="40" cy="40" r="32" fill="none" stroke="${pu>=.7?'var(--crit)':'var(--accent)'}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${Math.min(pu,1)*201} 201" transform="rotate(-90 40 40)"/></svg><b class="n">${pctf(pu)}</b><small>usado</small></div></div>
+    <div class="cc-h"><div><span class="k">Limite livre</span><div class="big n" style="color:${disp<=0?'var(--crit)':'var(--ink)'}">${brl0(Math.max(disp,0))}</div><span class="k">${disp<0?`<b class="neg">passou ${brl0(-disp)} do limite</b> · `:''}de ${brl0(lim)} · ${cs.length} cart${cs.length===1?'ão':'ões'}</span>${(()=>{try{const me=ME(),ys=[1,2,3,4,5,6].map(k=>ymAdd(cm,k)),pm=sum(pf.filter(i=>ys.includes(i.ym)),i=>share(i,me))/6,rd=planoCalc(cm,me).renda||0;if(!(pm>.5&&rd>0))return '';const q=pm/rd;return `<span class="k ccpr ${q>.3?'crit':q>.15?'warn':''}">parcelas levam <b>${pctf(q)}</b> da sua renda nos próximos 6 meses (${brl0(pm)}/mês)</span>`}catch(e){return ''}})()}</div>
+      <div class="cc-g" role="img" aria-label="${pctf(pu)} do limite usado"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="32" fill="none" stroke="var(--sunk)" stroke-width="9"/><circle cx="40" cy="40" r="32" fill="none" stroke="${pu>=.7?'var(--crit)':'var(--accent)'}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${Math.min(pu,1)*201} 201" transform="rotate(-90 40 40)"/></svg><b class="n">${pu>1?'100%+':pctf(pu)}</b><small>usado</small></div></div>
     ${b0?`<div class="best"><span class="bi">${ic('spark')}</span><span class="bm"><small>Melhor cartão para comprar hoje</small><strong><span class="cdot" style="background:${esc(b0.c.cor||'var(--accent)')}"></span>${esc(b0.c.nome)}</strong><small>paga só em ${fdate(b0.bdue).slice(0,5)} · ${b0.dias} dias · ${brl0(b0.disp)} livres</small></span>
       ${best.length>1?`<span class="bn">${best.slice(1,3).map(x=>`<span><i class="cdot" style="background:${esc(x.c.cor||'var(--accent)')}"></i>${esc(x.c.nome)} <b class="n">${x.dias}d</b></span>`).join('')}</span>`:''}</div>`:''}
     <div class="agw"><div class="agh"><span class="k">Próximos vencimentos</span>${ag.length?`<span class="k n">${brl0(sum(ag,x=>x.tot))} em 45 dias</span>`:''}</div>
@@ -6090,7 +6100,7 @@ function creditoDash(compact){
       ${marcos.length?`<p class="plib">${ic('clock')}<span>As parcelas ocupam <b class="n">${brl0(pT)}</b> do limite e liberam ${marcos.map((m,j)=>j===marcos.length-1?`tudo até ${ymS(m.y)}`:`<b class="n">${brl0(m.v)}</b> até ${ymS(m.y)}`).join(' · ')}.</span></p>`:''}
       <div class="cclist">${ord.map(x=>`<button class="ccr" type="button" data-cd="${esc(x.c.id)}">
         <span class="nm">${cardGlyph(x.c)}${esc(x.c.nome)}${PADR().cartao===x.c.id?' <span class="cst pd">padrão</span>':''}${x.ym?` <span class="cst ${x.fechada?'warn':'acc'}">${x.fechada?'fechada':'aberta'}</span>`:''}</span>
-        <span class="v"><b class="n">${brl0(x.disp)}</b><small>livre de ${brl0(x.lim)}</small></span>
+        <span class="v"><b class="n ${x.disp<0?'neg':''}">${brl0(Math.max(x.disp,0))}</b><small>${x.disp<0?`passou ${brl0(-x.disp)} de `:'livre de '}${brl0(x.lim)}</small></span>
         ${x.lim?`<span class="lb"><i class="${lvl(x.pct)}" style="width:${Math.min(x.pct,1)*100}%;background:${lvl(x.pct)?'':esc(x.c.cor||'var(--accent)')}"></i></span><span class="pc n ${lvl(x.pct)}">${pctf(x.pct)}</span>`:''}
         <span class="sub">fecha ${x.c.fechamento} · vence ${x.c.vencimento}${x.ym||x.prev?` · fatura ${brl0(x.atual)}${x.prev>.005?` (≈ ${brl0(x.atual+x.prev)} com fixos)`:''}`:''}${x.ym||x.fut>0?`<br>`:''}${[x.fut>0?`futuras ${brl0(x.fut)}`:'',x.atual>.005&&x.parteF<x.atual-.005?`sua parte ${brl0(x.parteF)}`:''].filter(Boolean).join(' · ')}${tend(x)}${ben(x)}</span></button>`).join('')}</div>
       ${compact?'<button class="lk" type="button" data-go="cartoes">Abrir Cartões ›</button>':''}
@@ -6132,13 +6142,13 @@ function lst(x){if(!x||x.kind==='outros')return null;const t=today(),rc=x.kind==
   const due=x.d,dd=diffD(t,due),vb=ag?'Agendado':rc?'Entra':'Vence';
   return {k:dd<0?'late':dd===0?'today':dd<=7?'soon':'open',due,t:dd<0?(rc?`Atrasado ${-dd}d`:`Vencido há ${-dd}d`):dd===0?`${vb} hoje`:dd===1?`${vb} amanhã`:dd<=7?`${vb} em ${dd} dias`:`${ag?'Agendado':rc?'Previsto':'Vence'} ${fdate(due).slice(0,5)}`}}
 /* painel de situação das saídas do recorte: barra pago/7 dias/aberto/vencido + atalhos de filtro */
-function lstPanel(its){const D=its.filter(x=>x.kind==='despesa').map(x=>({x,s:lst(x),v:Math.abs(x.v)})).filter(z=>z.s);if(!D.length)return '';
+function lstPanel(its,ATR){const D=its.filter(x=>x.kind==='despesa').map(x=>({x,s:lst(x),v:Math.abs(x.v)})).filter(z=>z.s);if(!D.length)return '';
   const b={ok:0,soon:0,open:0,late:0},n={ok:0,soon:0,open:0,late:0};D.forEach(z=>{const k=z.s.k==='today'?'soon':z.s.k;b[k]+=z.v;n[k]++});
   const tot=b.ok+b.soon+b.open+b.late,pc=k=>tot?(b[k]/tot*100).toFixed(2)+'%':'0',ab=b.soon+b.open+b.late,na=n.soon+n.open+n.late;
   const tile=(k,sit,lab,v,c,dis)=>`<button type="button" class="pgst ${k}" data-sit="${sit}" aria-pressed="${LF.sit===sit}" ${dis?'disabled':''}><small>${lab}</small><b class="n">${dis?'—':brl0(v)}</b><em>${dis?'nada':c+(c===1?' item':' itens')}</em></button>`;
   return `<div class="pgsx"><div class="pgsh"><span>Situação das saídas · <b>${tot?Math.round(b.ok/tot*100):0}% pago</b></span><span>valor cheio · compras pela data</span></div>
     <div class="pgsb" role="img" aria-label="Pago ${brl0(b.ok)}, até 7 dias ${brl0(b.soon)}, em aberto ${brl0(b.open)}, vencido ${brl0(b.late)}"><i class="ok" style="width:${pc('ok')}"></i><i class="soon" style="width:${pc('soon')}"></i><i class="open" style="width:${pc('open')}"></i><i class="late" style="width:${pc('late')}"></i></div>
-    <div class="pgsg">${tile('late','late','Vencido',b.late,n.late,!n.late)}${tile('soon','prox','Até 7 dias',b.soon,n.soon,!n.soon)}${tile('open','pend','Em aberto',ab,na,!na)}${tile('ok','pago','Pago',b.ok,n.ok,!n.ok)}</div></div>`}
+    <div class="pgsg">${ATR?tile('late','atr','Vencido',ATR.tp,ATR.pag.length,!ATR.pag.length):tile('late','late','Vencido',b.late,n.late,!n.late)}${tile('soon','prox','Até 7 dias',b.soon,n.soon,!n.soon)}${tile('open','pend','Em aberto',ab,na,!na)}${tile('ok','pago','Pago',b.ok,n.ok,!n.ok)}</div></div>`}
 function lrow(x,showD){
   const l=x.l,O={transf:['swap','Transferência'],pagfat:['receipt','Pagamento de fatura'],ajuste:['coin','Ajuste de saldo']}[l.tipo];
   const ico=O?`<span class="lxi">${ic(O[0])}</span>`:catBubble(l.categoria||'Outros');
@@ -6167,8 +6177,8 @@ function vLanc(){
     ${af.length?`<div class="lxa">${af.map(([k,t])=>`<button type="button" class="chip on" data-rmf="${k}">${esc(t)} ×</button>`).join('')}<button type="button" class="lk" data-rmf="all">Limpar</button></div>`:''}
   </div>`;
   const ATR=atrasos(ME());
-  if(LF.sit!=='atr'){const sv=LF.sit;LF.sit='';const all=lancItems(view);LF.sit=sv;h+=lstPanel(all)}
-  if(LF.sit!=='atr'&&ATR.pag.length+ATR.rec.length)h+=`<button type="button" class="lxatr" data-atrv="1">${ic('alert')}<span><b>${ATR.pag.length?`${ATR.pag.length} vencido${ATR.pag.length>1?'s':''} · ${brl0(ATR.tp)}`:''}${ATR.pag.length&&ATR.rec.length?' · ':''}${ATR.rec.length?`${ATR.rec.length} a receber sem confirmar`:''}</b><small>${ATR.pag.length?`todos os meses · o mais antigo venceu em ${fdate(ATR.pag[0].d).slice(0,5)}`:'confirme o que já entrou'} · dar baixa em um toque</small></span><span class="go">›</span></button>`;
+  if(LF.sit!=='atr'){const sv=LF.sit;LF.sit='';const all=lancItems(view);LF.sit=sv;h+=lstPanel(all,ATR)}
+  if(LF.sit!=='atr'&&ATR.rec.length)h+=`<button type="button" class="lxatr" data-atrv="1">${ic('alert')}<span><b>${ATR.rec.length} a receber sem confirmar</b><small>confirme o que já entrou · dar baixa em um toque</small></span><span class="go">›</span></button>`;
   if(LF.sit==='atr')h+=lancAtrasoView(ME());else
   if(!its.length)h+=`<div class="card emp">${ic('list')}<strong>${af.length||LF.q?'Nada com esses filtros':'Nada neste mês'}</strong><small>${af.length||LF.q?'Ajuste ou limpe os filtros.':'Toque no + para lançar ou importar uma fatura.'}</small></div>`;
   else if(view==='extrato'&&['vmaior','vmenor','nome'].includes(LF.ord)){
@@ -7830,9 +7840,9 @@ const mesFechado=l=>{const ym=(l.fatura&&l.cartao?l.fatura:(l.data||'')).slice(0
 /* ---------- ajuda e dúvidas (FAQ) ---------- */
 const FAQ=[
  ['Glossário',[
-  ['Livre','O que sobra da renda do mês depois dos compromissos (contas fixas, parcelas, faturas), do colchão e do que você já gastou. É o seu orçamento do mês.'],
-  ['Livre + sobra','O Livre somado ao que sobrou do mês anterior, já descontadas as faturas de compras antigas que vencem agora.'],
-  ['Disponível','O dinheiro que existe de fato na conta: o menor saldo previsto até o fim do mês, menos o colchão. Garante que nenhum dia fique negativo.'],
+  ['Livre para gastar','O número único de “quanto posso gastar”: o menor saldo previsto nos próximos 30 dias, com tudo o que está registrado para entrar e sair (vencidos saem hoje). Gastar até esse valor não deixa nenhum dia negativo. É o mesmo no Início, na Carteira, no Decidir e no detalhamento do saldo.'],
+  ['Orçamento do mês','Quanto o seu plano permite gastar no dia a dia neste mês: renda do mês − contas fixas e parcelas − colchão − o que você já gastou. Mede disciplina; o Livre para gastar mede o caixa.'],
+  ['A pagar','Sempre no mesmo vocabulário: <b>vencido</b> (passou da data e não foi pago), <b>próximos 7 dias</b> e <b>até o fim do mês</b>.'],
   ['Folga','O que sobra depois do gasto do dia a dia que ainda deve acontecer até o fim do mês (estimado pelo seu histórico). É o número mais realista para decidir um gasto extra.'],
   ['Colchão','Parte da renda (10% por padrão) que fica sempre guardada. Sai do Livre e nenhuma simulação encosta nela.','colchao','Ajustar o colchão'],
   ['Stop','Limite do mês para uma categoria, como um stop na bolsa. O app avisa perto do limite e quando o ritmo indica que vai passar.'],
@@ -7930,7 +7940,7 @@ function openPremissas(){
     ['A realizar (regra única)','Tudo o que ainda vai mexer na conta, numa lista só, usada por todas as telas (Início, fluxo do mês, projeção, período, resumo da conta, A pagar, Quanto posso gastar, “caixa cobre” dos cartões): contas fixas e salários previstos, pendentes e “a receber”, agendados, faturas, parcelas de dívidas e DARF. O que venceu e não foi pago entra como hoje.'],
     ['Guardar','Meta do mês: o “Guardar” do plano do mês; sem plano, a meta da taxa de poupança × renda do mês. Guardado: transferências para reservas e investimentos menos resgates, até hoje. Seguro para guardar: “pode gastar sem faltar” menos o colchão.'],
     ['Despesas do ano','Contas fixas que caem só em alguns meses (IPVA, IPTU, seguro, presentes) e entradas do ano (13º, férias). Entram pela data em todas as projeções. Separar por mês = valor do próximo bloco ÷ meses até ele; essa soma entra na meta de Guardar do mês.'],
-    ['Pode gastar sem faltar','Regra única de quanto dá para gastar: o menor saldo previsto nos próximos 30 dias, simulando o caixa dia a dia com tudo o que está registrado (vencidos e não pagos saem hoje). Mesmo número no Início, Carteira, Decidir, Guardar e “Posso comprar?”. Não inclui estimativa do dia a dia.'],
+    ['Livre para gastar','Regra única de quanto dá para gastar: o menor saldo previsto nos próximos 30 dias, simulando o caixa dia a dia com tudo o que está registrado (vencidos e não pagos saem hoje). Mesmo número no Início, Carteira, Decidir, Guardar e “Posso comprar?”. Não inclui estimativa do dia a dia.'],
     ['Previsto do mês','Saldo de hoje + tudo a realizar até o fim do mês. Cada tela mostra a mesma conta: inicial + realizado = hoje; hoje + a realizar = previsto.'],
     ['Caixa','O saldo em conta só muda quando o lançamento é efetivado. Itens pendentes ficam previstos até você marcar como pago, com data e conta.'],
     ['Resultado do mês','Receitas menos despesas do mês de referência. Compras no cartão contam no mês da fatura; parcelas, uma por mês.'],
@@ -8155,7 +8165,7 @@ function carteiraGeral(me){const t=today(),H=addD(t,30),S0=caixaSim(me,H),m0=min
   const cz=m0?causaMin(S0,m0):'',mD=m0?fdate(m0.d).slice(0,5):'';
   const topo=modo==='agora'
     ?`<small>Saldo em conta agora</small><b class="n ${bal<0?'neg':''}">${bal<0?'−':''}${brl(Math.abs(bal))}</b><em>o que dá para pagar neste momento${late.length?` · <span class="wrn">${late.length} conta${late.length===1?'':'s'} em atraso (${brl0(-sum(late,x=>x.v))})</span>`:''}${m0&&m0.v<bal-.5?` · nos próximos 30 dias chega a <b class="${m0.v<0?'neg':''}">${brl0(m0.v)}</b> em ${mD}`:''}</em>`
-    :`<small>${seguro<0?'Vai faltar dinheiro':'Pode gastar hoje sem faltar'}</small><b class="n ${seguro<0?'neg':''}">${seguro<0?'−':''}${brl(Math.abs(seguro))}</b><em>${seguro<0?`o caixa fica negativo em ${mD}${cz?` · depois de ${cz}`:''}`:m0&&m0.d===t&&tOut>.5?'o saldo de hoje é o ponto mais baixo: as entradas previstas chegam antes das contas maiores':`menor saldo previsto nos próximos 30 dias, em ${mD}${cz?` · depois de ${cz}`:''}`}</em>
+    :`<small>${seguro<0?'Vai faltar dinheiro':'Livre para gastar'}</small><b class="n ${seguro<0?'neg':''}">${seguro<0?'−':''}${brl(Math.abs(seguro))}</b><em>${seguro<0?`o caixa fica negativo em ${mD}${cz?` · depois de ${cz}`:''}`:m0&&m0.d===t&&tOut>.5?'o saldo de hoje é o ponto mais baixo: as entradas previstas chegam antes das contas maiores':`menor saldo previsto nos próximos 30 dias, em ${mD}${cz?` · depois de ${cz}`:''}`}</em>
       <details class="cgx" data-cgk="eq" ${CGO('eq')?'open':''}><summary>${ic('down','chev')}Ver a conta</summary><div class="cgeq"><span>Em conta hoje</span><b class="n">${brl0(bal)}</b><span>+ Entradas previstas</span><b class="n pos">${brl0(tIn)}</b><span>− Saídas previstas <small>contas, faturas, parcelas</small></span><b class="n neg">${brl0(tOut)}</b><span class="t">= Sobra em ${fdate(H).slice(0,5)}</span><b class="n t">${brl0(bal+tIn-tOut)}</b></div></details>
       <p class="cgdep ${bal-tOut<0?'wrn':''}">${bal-tOut<0?`${ic('alert')}<span>Só com o saldo de hoje faltariam <b>${brl0(tOut-bal)}</b> para as saídas: você depende das entradas previstas.</span>`:`${ic('check')}<span>O saldo de hoje já cobre todas as saídas dos 30 dias.</span>`}</p>`;
   /* crédito: poder de compra, não dinheiro. Seguro = menor caixa previsto a partir do vencimento da fatura em que a compra cai */
