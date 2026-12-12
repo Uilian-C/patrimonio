@@ -1636,6 +1636,7 @@ html:has(#overlay:not([hidden])),html:has(#overlay:not([hidden])) body{overflow:
 .rcard{box-shadow:none!important}
 .chips.rp .chip{padding:6px 12px}
 
+.fxcv{font-style:normal;color:var(--muted)}
 .fxl{display:grid}.fxr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--hair)}.fxl .fxr:first-child{border-top:0}
 .fxr>span{display:grid}.fxr strong{font-size:14px;font-weight:550}.fxr small{font-size:11.5px;color:var(--muted)}.fxr small .pos{color:var(--good)}.fxr small .neg{color:var(--crit)}
 .fxr>b{font-size:16px;font-weight:600;letter-spacing:-.02em}.fxr.hd span{color:var(--muted);font-size:13px}
@@ -3337,7 +3338,7 @@ function divPerfil(Pt,B){const ym0=today().slice(0,7),M={},add=(k,v)=>{if(!(v>0)
   add(ym0,B.pc.ac);const n=Object.keys(M).length?Math.max(...Object.keys(M).map(Number))+1:0,mes=Array.from({length:n},(_,i)=>r2(M[i]||0)),tot=r2(sum(mes,v=>v)),c12=r2(sum(mes.slice(0,12),v=>v));
   return {mes,tot,c12,l:r2(tot-c12),pct:tot?c12/tot:0,fim:n?ymAdd(ym0,n-1):'',med:r2(c12/12),pico:mes.slice(0,12).reduce((a,v,i)=>v>a.v?{v,i}:a,{v:0,i:0})}}
 /* cobertura: a sobra recorrente (renda − custo de vida − fixos) paga parcelas e faturas? o caixa de hoje cobre os meses que não fecham? */
-function divCob(me){const R=projecao(me).rows.slice(0,12);if(!R.length)return null;
+function divCob(me){const R=projecao(me,{cv:1}).rows.slice(0,12);if(!R.length)return null;
   const M=R.map(r=>({ym:r.ym,s:r2(r.sobra),d:r2(r.parc+r.fat),cash:r.cash})),S_=r2(sum(M,x=>x.s)),D_=r2(sum(M,x=>x.d));if(!(D_>.5))return null;
   const mn=M.reduce((a,x)=>x.cash<a.cash?x:a,M[0]),fal=M.filter(x=>x.s<x.d-.5);
   return {M,S:S_,D:D_,cov:D_?Math.max(S_/D_,0):null,mS:r2(S_/M.length),mD:r2(D_/M.length),mn,fal}}
@@ -3440,7 +3441,7 @@ function custoVida(pid){
   if(!(c>0)&&V&&(V.ok||V.porDia>0))return {v:V.ok?V.med:r2(V.porDia*30),est:true,dias,base:r2(g),pc:V.pc,dia,mod:true};
   return {v:c>0?c:r2(dias>0?g/dias*30:0),est:!(c>0),dias,base:r2(g),pc,dia};
 }
-function projecao(pid){
+function projecao(pid,op){/* o.cv: conta o dia a dia estimado (custo de vida) mesmo sem a opção global */
   const t=today(),cur=t.slice(0,7),o=PATM;PATM='comp';const Pt=patrimonio(pid);PATM=o;
   /* passivos como fluxos mensais (fatura, parcelas, dívidas), cada um com sua taxa: o saldo de um mês é o valor presente do que vem depois */
   const F=[];
@@ -3449,7 +3450,7 @@ function projecao(pid){
   Pt.divs.filter(x=>x.v>0).forEach(x=>{const s=sched(x.d),pt=((x.d.parte||{})[pid]??100)/100;s.rows.filter(r=>!r.pg).forEach((r,k)=>F.push({ym:r.date?(r.date.slice(0,7)<cur?cur:r.date.slice(0,7)):ymAdd(cur,k+1),v:r.amort*pt,i:0}))});
   const passApos=ym=>sum(F.filter(f=>f.ym>ym),f=>f.v/Math.pow(1+f.i,mdiff(ym,f.ym)));
   const fimD=F.length?F.map(f=>f.ym).sort().pop():cur,H=ymAdd(cur,Math.min(Math.max(mdiff(cur,fimD)+1,5),24));
-  const ag=agendaPessoal(pid,dayIn(H,31),t,{cv:1}),CV=custoVida(pid),outros=Pt.ben+Pt.res+Pt.inv;
+  const ag=agendaPessoal(pid,dayIn(H,31),t,{cv:1,force:op&&op.cv?true:undefined}),CV=custoVida(pid),outros=Pt.ben+Pt.res+Pt.inv;
   const isParc=x=>{if(x.k==='div'||x.k==='pend')return true;if(x.k!=='fix')return false;const r=S.recs.find(z=>'rec:'+z.id===String(x.nav||'').split('|')[0]);return !!(r&&+r.parcelas>0)};
   let cash=realBal(pid,t),min={d:t,v:cash};const rows=[];
   /* dia a dia, para achar o ponto mais baixo do caixa */
@@ -3459,7 +3460,7 @@ function projecao(pid){
     const cvm=-sum(its.filter(x=>x.k==='cv'),x=>x.v);
     for(let d=d0;d<=end;d=addD(d,1)){cash+=(byD[d]||0);if(cash<min.v)min={d,v:cash}}
     const S_=k=>sum(its.filter(k),x=>x.v);
-    const rec=S_(x=>x.k==='rec'||x.k==='pendr'||(x.k==='agd'&&x.v>0&&x.tp!=='transf')),fix=-S_(x=>(x.k==='fix'&&!isParc(x))||x.k==='darf'||(x.k==='agd'&&x.v<0&&x.tp!=='transf')),parc=-S_(x=>isParc(x)),fat=-S_(x=>x.k==='fat'),gab=-S_(x=>x.k==='gab'),ac=S_(x=>x.k==='ac'),res=S_(x=>x.k==='agd'&&x.tp==='transf');
+    const rec=S_(x=>x.k==='rec'||x.k==='pendr'||(x.k==='agd'&&x.v>0&&x.tp!=='transf')),fix=-S_(x=>(x.k==='fix'&&!isParc(x))||x.k==='darf'||(x.k==='agd'&&x.v<0&&x.tp!=='transf')),parc=-S_(x=>isParc(x)),fat=-S_(x=>x.k==='fat'),gab=-S_(x=>x.k==='gab'),ac=S_(x=>x.k==='ac'||x.k==='abt'),res=S_(x=>x.k==='agd'&&x.tp==='transf');
     /* res: transferências agendadas (guardar/resgatar) mexem no caixa, mas não são renda nem conta fixa */
     const sobra=rec-cvm-fix,livre=sobra-parc-fat-gab+ac+res,pass=passApos(m);
     rows.push({ym:m,parcial:m===cur,rec,cvm,fix,sobra,parc,fat,gab,ac,res,livre,cash:r2(cash),pass:r2(pass),pl:r2(cash+outros-pass),det:m===cur?{rec:its.filter(x=>x.k==='rec'||x.k==='pendr'||(x.k==='agd'&&x.v>0&&x.tp!=='transf')),fix:its.filter(x=>(x.k==='fix'&&!isParc(x))||x.k==='darf'||(x.k==='agd'&&x.v<0&&x.tp!=='transf')),parc:its.filter(isParc),d0}:null});
@@ -3491,7 +3492,7 @@ function solvBlock(J){
     <div><span>Caixa mais apertado</span><b class="n ${m.v<0?'neg':''}">${m.v<0?'−':''}${brl0(Math.abs(m.v))}</b><small>${fdate(m.d).slice(0,5)}${m.v<0?' · faltaria dinheiro':' · sem faltar'}</small></div>
     <div><span>Compromissos / renda</span><b class="n ${c>.35?'neg':''}">${c==null?'—':pctf(c)}</b><small>${J.nx?MES[+J.nx.ym.slice(5)-1]:''} · referência até 35%</small></div>
     <div><span>Livre de dívidas</span><b class="n">${ymS(J.fim)}</b><small>última parcela</small></div></div>`;
-  if(cfg().projCV)h+=`<button class="cvr" type="button" id="cvb"><span><strong>Custo de vida</strong><small>${cv.est?`estimado pelos últimos ${cv.dias} dias · toque para ajustar`:'informado por você'}</small></span><b class="n">${brl0(cv.v)}/mês</b>${ic('chev','chev')}</button>`;
+  if(cfg().projCV!==false)h+=`<button class="cvr" type="button" id="cvb"><span><strong>Custo de vida</strong><small>${cv.est?`estimado pelos últimos ${cv.dias} dias · toque para ajustar`:'informado por você'}</small></span><b class="n">${brl0(cv.v)}/mês</b>${ic('chev','chev')}</button>`;
   if(J.semTx.length)h+=`<p class="pcn">${ic('info')}<span>${J.semTx.map(x=>`<button class="lk" type="button" data-rtx="${esc(x.r.id)}">${esc(x.nome)}</button>`).join(', ')} ${J.semTx.length>1?'estão':'está'} pelo valor das parcelas. Informe os juros ao mês para contar só o saldo devedor.</span></p>`;
   else if(J.juros>1)h+=`<p class="pcn">${ic('info')}<span>${brl0(J.juros)} de juros futuros ficam fora da dívida de hoje: só entram quando o tempo passa.</span></p>`;
   return h;
@@ -3550,7 +3551,7 @@ function agendaPessoal0(pid,ate,de,o){
   const t=de||today(),out=[];
   /* a partir de hoje: o que venceu neste mês e não foi pago (conta fixa, fatura, parcela) entra também, como em atraso */
   const lo=(!de||de===today())?t.slice(0,7)+'-01':t;
-  if(o&&o.cv&&(o.force||cfg().projCV)&&o.force!==false){const CV=custoVida(pid);if(CV.v>0){
+  if(o&&o.cv&&(o.force||cfg().projCV!==false)&&o.force!==false)/* dia a dia estimado entra em toda projeção (premissa única) */{const CV=custoVida(pid);if(CV.v>0){
     for(let d=t;d<=ate;d=addD(d,1))out.push({k:'cv',d,t:'Dia a dia',s:'estimado',v:-CV.v*(1-CV.pc)/lastDay(d.slice(0,7))});
     for(let m=t.slice(0,7);m<=ate.slice(0,7);m=ymAdd(m,1)){const nd=lastDay(m),fr=m===t.slice(0,7)?(nd-+t.slice(8)+1)/nd:1,d=dayIn(ymAdd(m,1),CV.dia);if(d<=ate&&CV.pc>0)out.push({k:'cv',card:1,d,t:'Dia a dia no cartão',s:'estimado',v:-CV.v*CV.pc*fr})}}}
   const fats={};movs().filter(i=>i.src==='card'&&i.dono===pid&&i.due>=lo&&i.due<=ate&&!fatPaga(i.c.id,i.ym)).forEach(i=>{const k=i.c.id+'|'+i.ym;fats[k]=fats[k]||{d:i.due,c:i.c,ym:i.ym,v:0};fats[k].v+=i.tipo==='receita'?-i.valor:i.valor});
@@ -5765,7 +5766,7 @@ function iniKpis(X){
   return `<div class="kpg">
     ${T('Recebido no mês',brl0(rRe),`<small class="kd0">+ ${brl0(rPr)} a receber · previsto ${brl0(c.r)}</small>`,'var(--good)',S6.map(x=>x.r),'data-go="relatorios" data-rp="resumo"')}
     ${T('Pago no mês',brl0(dPg),`<small class="kd0">+ ${brl0(dAb)} a pagar${dAb>.5?'':''}</small>${dl(c.d,p.d,true)}`,'var(--crit)',S6.map(x=>x.d),`data-dd="${ym}"`)}
-    ${T('Caixa do mês',(cx<0?'−':'')+brl0(Math.abs(cx)),`<small class="kd0">recebido − pago · previsto ${c.s<0?'−':''}${brl0(Math.abs(c.s))}</small>`,'var(--accent)',S6.map(x=>x.s),'data-go="relatorios" data-rp="fluxo"',cx<0?'neg':'')}
+    ${(()=>{let sb=c.s;try{sb=fpaCalc(me,ym).sobra}catch(e){}return T('Sobra prevista',(sb<0?'−':'+')+brl0(Math.abs(sb)),`<small class="kd0">renda − despesas do mês</small>`,'var(--accent)',S6.map((x,i)=>i===5?sb:x.s),'data-go="relatorios" data-rp="decisoes"',sb<0?'neg':'')})()}
     <button type="button" class="kpi" data-dd="${ym}"><span class="kl">Fixas x variáveis</span><span class="fxv"><span class="ring" style="--p:${fx/tt*100}"><b class="n">${pctf(fx/tt)}</b></span><span><small><i style="background:var(--accent)"></i>Fixas e parcelas <b class="n">${brl0(fx)}</b></small><small><i style="background:var(--warn)"></i>Variáveis <b class="n">${brl0(tt-fx>0&&tt>1?tt-fx:0)}</b></small></span></span></button>
   </div>`;
 }
@@ -7070,12 +7071,12 @@ function vRel(){document.querySelectorAll('body>.acsel').forEach(x=>x.remove());
       <div class="card"><div class="ch"><h2>Projeção até quitar</h2></div>${solvBlock(J)}</div>
       <div class="card"><div class="ch"><h2>Resultado mês a mês</h2></div>${dreBlock(J)}</div>
       <div class="card"><div class="ch"><h2>Balanço patrimonial</h2></div>${patComp(Pt,me)}</div>
-      <p class="note">Linha cheia: meses já registrados. Tracejado: projeção só com o que está registrado (receitas fixas, parcelas, faturas já compradas). Salário futuro não entra no patrimônio de hoje; ele aparece na projeção, mês a mês.</p>`;
+      <p class="note">Linha cheia: meses já registrados. Tracejado: projeção com o que está registrado e o dia a dia estimado. Salário futuro não entra no patrimônio de hoje; ele aparece na projeção, mês a mês.</p>`;
   }else if(RP==='fluxo'){
-    const J=projecao(me),rs=J.rows.slice(0,7),ent=r=>r.rec,sai=r=>r.cvm+r.fix+r.parc+r.fat+r.gab-r.ac-(r.res||0);
+    const J=projecao(me,{cv:1}),rs=J.rows.slice(0,7),ent=r=>r.rec,sai=r=>r.cvm+r.fix+r.parc+r.fat+r.gab-r.ac-(r.res||0),cvM=custoVida(me).v;
     h+=`<div class="card"><div class="ch"><h2>Fluxo de caixa projetado</h2></div><div class="fxl"><div class="fxr hd"><span>Hoje</span><b class="n">${brl0(realBal(me,today()))}</b></div>
-      ${rs.map(r=>`<div class="fxr"><span><strong>${ymL(r.ym)}</strong><small><span class="pos">+${brl0(ent(r))}</span> · <span class="neg">−${brl0(sai(r))}</span></small></span><b class="n ${r.cash<0?'neg':''}">${brl0(r.cash)}</b></div>`).join('')}</div>
-      <details class="fxn"><summary>Como é calculado</summary><p class="note">Caixa no fim = caixa anterior + entradas − saídas. Saídas já líquidas do acerto do casal (compensação, não receita). Mesma conta do Início e do Resultado mês a mês do Patrimônio. Só entra o que está no app: receitas fixas, contas fixas, parcelas, faturas já compradas e pendentes. Cada item sai na data de vencimento; se você paga antes, vale a data do pagamento.</p></details></div>`;
+      ${rs.map(r=>`<div class="fxr"><span><strong>${ymL(r.ym)}</strong><small><span class="pos">+${brl0(ent(r))}</span> · <span class="neg">−${brl0(sai(r))}</span>${r.cvm>.5?` <em class="fxcv">(${brl0(r.cvm)} dia a dia)</em>`:''}</small></span><b class="n ${r.cash<0?'neg':''}">${brl0(r.cash)}</b></div>`).join('')}</div>
+      <details class="fxn"><summary>Como é calculado</summary><p class="note">Caixa no fim = caixa anterior + entradas − saídas. Saídas: contas fixas, parcelas, faturas já compradas e o dia a dia estimado (≈ ${brl0(cvM)}/mês, mediana dos seus gastos variáveis). Cada item conta na data de vencimento.</p></details></div>`;
     h+=mesCard(me);
     h+=pvConfirmar(me);
   }else if(RP==='acertos'){h+=acertosHTML()}
