@@ -312,8 +312,8 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
           for (const m of [T.ymAdd(ym, -1), ym, T.ymAdd(ym, 1)]) { const D = T.sdData(m, me), F = D.F, sR = Object.values(D.RG).reduce((a, g) => a + g.v, 0), sP = Object.values(D.PG).reduce((a, g) => a + g.v, 0), base = F.fut ? F.inicial : D.hoje;
             out.push({ m, hoje: Math.abs(F.inicial + sR - D.hoje) < .01, fim: F.past || Math.abs(base + sP - F.final) < .01, resid: Math.max(Math.abs(D.RG.out.v), Math.abs(D.PG.out.v)) < 1, conta: Math.abs(D.porIni.reduce((a, x) => a + x.v, 0) - F.inicial) < .01 || F.fut }) }
           location.hash = 'inicio'; await w(300); const b = document.querySelector('#v-inicio [data-sdet="fim"]'); if (b) { b.click(); await w(250) }
-          const ov = document.querySelector('#overlay'), txt = ov.hidden ? '' : ov.innerText; T.closeAll();
-          return { out, abre: /Detalhamento do saldo/.test(txt) && /Vira para/.test(txt) } });
+          const ov = document.querySelector('#overlay'), txt = ov.hidden ? '' : ov.innerText, graf = !!ov.querySelector('.sbwf'); const tb = ov.querySelector('[data-sbf="ini"]'); if (tb) { tb.click(); await w(200) } const ini = /fechou com/.test(ov.innerText), um = ov.querySelector('[data-back]').getAttribute('aria-label'); ov.querySelector('[data-sdall]').click(); await w(250); const lista = /Detalhamento do saldo/.test(ov.innerText); T.closeAll();
+          return { out, abre: /Vai fechar/.test(txt) && /Vira para/.test(txt) && graf && ini && um === 'Fechar' && lista } });
         ok(sd.abre && sd.out.every(x => x.hoje && x.fim && x.resid && x.conta), 'detalhamento do saldo: veio de + realizado = hoje, hoje + previsto = vira para, por conta = veio de (mês passado, atual e próximo)', JSON.stringify(sd)) }
       { const fc = await p.evaluate(async () => { const T = window.__T, ym = T.today().slice(0, 7), db = T.S.db, cfg0 = T.S.cfg;
           T.S.db = Object.assign({}, db, { doc: () => ({ set: () => new Promise(() => { }) }) });
