@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const { fixture } = require('./fixture');
 
 const ROOT = path.join(__dirname, '..');
-const EXPOR = ('S ME today caixaLivre aPagar atrasos sdData openSaldoDet brl openFechamento openContaDet openContaDet fpaCalc rendInfer rcf rendAuto rendEst lst lancItems lstPanel openFechamento fechSave credGab openConferir contaPadrao gabId uiApply uiPush openMercado mktCalc mktLoad repFunnel repRun repRange repDef repTrf repChart acertoS0 acertoCaminho acertoLedger vRel openMenu toastOk delLancUndo fbWrap openRepDet rdCmp rdItems openLancView openCardDet closeAll confirmRec repararOrfaos openLanFiltros recV recVI lembDe openPrefs openLembretes ymAdd addD dayIn lastDay realBal saldoConta scopeContas fracOf mesFluxo agendaPessoal patrimonio balanco dividasAll ' +
+const EXPOR = ('S ME today livreDatas saudeData openLivre caixaLivre aPagar atrasos sdData openSaldoDet brl openFechamento openContaDet openContaDet fpaCalc rendInfer rcf rendAuto rendEst lst lancItems lstPanel openFechamento fechSave credGab openConferir contaPadrao gabId uiApply uiPush openMercado mktCalc mktLoad repFunnel repRun repRange repDef repTrf repChart acertoS0 acertoCaminho acertoLedger vRel openMenu toastOk delLancUndo fbWrap openRepDet rdCmp rdItems openLancView openCardDet closeAll confirmRec repararOrfaos openLanFiltros recV recVI lembDe openPrefs openLembretes ymAdd addD dayIn lastDay realBal saldoConta scopeContas fracOf mesFluxo agendaPessoal patrimonio balanco dividasAll ' +
   'acerto acertoLedger credGab gabId candlesCaixa saidasDia margemCalc planoCalc mesCalc catWatch catMesMap contaMov isCaixa movs ' +
   'parseFrase rvCalc rvIR divSim divLista ORD metaCalc cenBase cenProj baseMes casaCalc pjMes filhoCalc progRet retroCalc semRev ' +
   'openRV openRVIR openCenarios openDividasPlano openCasa openPJ openPontos openFilhos openRetro openPrefs openFrase openSimCompra ' +
@@ -335,6 +335,13 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
           const volta = location.hash === '#relatorios' && !!document.querySelector('#v-relatorios .fpa'), topo = !!document.querySelector('.topd:not([hidden])'); location.hash = 'inicio'; await w(200);
           return { nav: nav.includes('Planejar'), tabs: tabs.slice(0, 3), dec, cur: cur.trim(), volta, topo } });
         ok(pj.nav && pj.tabs[0] === 'Decisões' && pj.tabs[1] === 'Gastar e metas' && pj.dec && pj.cur === 'Planejar' && pj.volta && !pj.topo, 'navegação: Planejar junta Decisões, Gastar e metas e Relatórios; sem botão Decidir no topo', JSON.stringify(pj)) }
+      { const lv = await p.evaluate(async () => { const T = window.__T, w = ms => new Promise(r => setTimeout(r, ms)), me = T.ME(), L = T.livreDatas(me), CL = T.caixaLivre(me);
+          const mono = L.pts.every((x, i) => !i || x.d > L.pts[i - 1].d), hoje = Math.abs(L.hoje - CL.livre) < .01;
+          location.hash = 'inicio'; await w(300); const b = document.querySelector('#v-inicio [data-livre]'); b && b.click(); await w(300); const ov = document.querySelector('#overlay'), abre = !ov.hidden && /Livre para gastar/.test(ov.innerText) && !!ov.querySelector('.lvc'); T.closeAll();
+          location.hash = 'relatorios'; await w(400); const fp = document.querySelector('#v-relatorios .fpa2'), lado = !!fp && /Livre para gastar/.test(fp.innerText);
+          const D = T.saudeData(me); location.hash = 'carteira'; await w(400); const sk = document.querySelectorAll('#v-carteira .skc .ski').length; location.hash = 'inicio'; await w(200);
+          return { mono, hoje, abre, lado, sk, serie: D.serie.length, tx: D.tx } });
+        ok(lv.mono && lv.hoje && lv.abre && lv.lado && lv.sk === 4 && lv.serie >= 2, 'livre por data (hoje = Livre para gastar), resultado × livre lado a lado em Decisões e saúde em 4 números na Carteira', JSON.stringify(lv)) }
       { const fc = await p.evaluate(async () => { const T = window.__T, ym = T.today().slice(0, 7), db = T.S.db, cfg0 = T.S.cfg;
           T.S.db = Object.assign({}, db, { doc: () => ({ set: () => new Promise(() => { }) }) });
           T.fechSave(ym, { conf: { tA: true } }); T.fechSave(ym, { conf: Object.assign({}, ((T.S.cfg.fech || {})[ym] || {}).conf, { tB: true }) });
