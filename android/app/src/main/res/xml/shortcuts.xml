@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="despesa" android:enabled="true" android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/scDespesa" android:shortcutLongLabel="@string/scDespesa">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="br.app.patrimonio"
+            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:data="https://uilian-c.github.io/patrimonio/?novo=despesa" />
+    </shortcut>
+    <shortcut android:shortcutId="receita" android:enabled="true" android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/scReceita" android:shortcutLongLabel="@string/scReceita">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="br.app.patrimonio"
+            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:data="https://uilian-c.github.io/patrimonio/?novo=receita" />
+    </shortcut>
+    <shortcut android:shortcutId="livre" android:enabled="true" android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/scLivre" android:shortcutLongLabel="@string/scLivre">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="br.app.patrimonio"
+            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:data="https://uilian-c.github.io/patrimonio/?novo=livre" />
+    </shortcut>
+</shortcuts>

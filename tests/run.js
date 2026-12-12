@@ -362,6 +362,11 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
           res.push(await pw.evaluate(v => { const vis = [...document.querySelectorAll('main>.view')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.id); const n = document.querySelector('nav.tabs').getBoundingClientRect(); return { v, vis, nav: Math.round(n.width) + 'x' + Math.round(n.height), ov: document.documentElement.scrollWidth - innerWidth } }, v)) }
         await pw.close();
         ok(res.every(r => r.vis.length === 1 && r.vis[0] === 'v-' + r.v && r.nav.startsWith('236x') && r.ov <= 0), 'tablet/computador: menu lateral, uma seção por vez, sem rolagem lateral', JSON.stringify(res.filter(r => !(r.vis.length === 1 && r.vis[0] === 'v-' + r.v && r.nav.startsWith('236x') && r.ov <= 0)))) }
+      { const pw = await b.newPage({ viewport: { width: 390, height: 800 } }); await pw.addInitScript(() => { try { localStorage.setItem('pt-tour', '1') } catch (e) { } }); await pw.route(/fonts|gstatic|cdnjs|bcb\.gov|brapi/, r => r.abort()); const res = {};
+        for (const nv of ['despesa', 'receita', 'livre']) { await pw.goto('file://' + arq + '?novo=' + nv); await pw.waitForTimeout(1600);
+          res[nv] = await pw.evaluate(() => { const o = document.querySelector('#overlay'), v = o && o.querySelector('#l-v'), h = (document.querySelector('.sheet') || {}).innerText || '', tp = ((document.querySelector('.sheet [data-tp][aria-selected=true]') || {}).dataset || {}).tp || ''; return { foco: !!v && document.activeElement === v, h: h.replace(/\s+/g, ' ').slice(0, 60), tp, url: location.search } }) }
+        await pw.close();
+        ok(res.despesa.foco && res.despesa.tp === 'despesa' && res.receita.foco && res.receita.tp === 'receita' && /^Livre para gastar/.test(res.livre.h) && !res.despesa.url, 'widget/atalhos: ?novo= abre o lançamento com o valor em foco (ou o Livre) e limpa a URL', JSON.stringify(res)) }
       { const inv = await p.evaluate(() => { const T = window.__T, bad = [], eq = (a, b) => Math.abs(a - b) < .011;
           const cats = [...new Set(T.S.lanc.filter(l => l.tipo === 'despesa').map(l => l.categoria))];
           const defs = [{ per: 'meses', n: 15, ref: 'lanc', grp: 'subcategoria', vis: 'barras', trf: true, carry: true, cats: cats.slice(0, 2) },

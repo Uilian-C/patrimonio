@@ -9655,7 +9655,10 @@ function openOrg(){const el=$(ORGV[S.view]);const sc=orgScope();
 }
 
 let SHAREOK=false;
-function shareIn(){if(SHAREOK||!ready())return;SHAREOK=true;try{const q=new URLSearchParams(location.search),txt=[q.get('st'),q.get('sx'),q.get('su')].filter(Boolean).join(' ').trim();if(!txt)return;
+function shareIn(){if(SHAREOK||!ready())return;SHAREOK=true;try{const q=new URLSearchParams(location.search),nv=q.get('novo');
+  /* widget e atalhos do ícone: ?novo=despesa|receita|livre abre direto o formulário, com o teclado no valor */
+  if(nv){history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>{if(nv==='livre')return openLivre();openLanc({tipo:nv==='receita'?'receita':'despesa'});setTimeout(()=>{const v=document.querySelector('#overlay #l-v');if(v){v.focus();try{v.click()}catch(e){}}},250)},250);return}
+  const txt=[q.get('st'),q.get('sx'),q.get('su')].filter(Boolean).join(' ').trim();if(!txt)return;
   history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>openFrase(txt),300)}catch(e){}}
 function renderView(){EPO++;try{shareIn()}catch(e){}document.querySelectorAll('body>.acsel').forEach(x=>x.remove());try{roCheck()}catch(e){}try{ntfSync()}catch(e){}try{tourAuto()}catch(e){}const v=S.view;if(v==='inicio')vInicio();else if(v==='lanc')vLanc();else if(v==='relatorios')vRel();else if(v==='cartoes')vCards();else if(v==='decidir')vDecidir();else vCart();try{orgApply()}catch(e){console.error('org',e)}}
 let raf=0;const re=()=>{CACHE=null;cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{renderView();sheetLive()})};

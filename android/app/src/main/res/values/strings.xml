@@ -4,4 +4,8 @@
     <string name="launchUrl">https://uilian-c.github.io/patrimonio/</string>
     <string name="assetStatements" translatable="false">[{ \"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": { \"namespace\": \"web\", \"site\": \"https://uilian-c.github.io\" } }]</string>
     <string name="shareTarget" translatable="false">{\"action\": \"https://uilian-c.github.io/patrimonio/\", \"method\": \"GET\", \"params\": {\"title\": \"st\", \"text\": \"sx\", \"url\": \"su\"}}</string>
+    <string name="widgetDesc">Lançar despesa ou receita com um toque</string>
+    <string name="scDespesa">Nova despesa</string>
+    <string name="scReceita">Nova receita</string>
+    <string name="scLivre">Livre para gastar</string>
 </resources>
