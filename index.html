@@ -2396,7 +2396,31 @@ main{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px
 .kmtn{display:grid;gap:2px;min-width:0}.kmtn b{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600}.kmtn small{font-size:12px;color:var(--muted)}.kmtn .kmth{color:var(--ink);opacity:.75}
 .kmts{display:flex;align-items:center;gap:4px}.kmtb{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);font-size:18px;line-height:1;cursor:pointer}
 .kmti{display:flex;align-items:baseline;gap:3px;padding:0 4px}.kmti input{width:52px;height:34px;border:0;border-bottom:1.5px solid var(--line);border-radius:0;background:none;color:var(--ink);font:inherit;font-size:16px;font-weight:650;text-align:right;padding:0}.kmti input:focus{outline:none;border-bottom-color:var(--accent)}.kmti em{font-style:normal;font-size:11.5px;color:var(--muted);white-space:nowrap;min-width:42px}.kmti input{width:46px}#mk-rs,#mk-ok{flex:1}
-.kpcw{margin:6px 0 12px}.kpcw h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 8px}
+.kpcw{margin:6px 0 12px}
+.qvf{--qv:var(--accent);margin:0 0 16px;padding:14px;border-radius:16px;background:var(--sunk)}
+.qvf.warn{--qv:var(--warn)}.qvf.ok{--qv:var(--good)}
+.qvh{display:flex;align-items:center;gap:12px}
+.qvh span{display:grid;gap:0;flex:none}
+.qvh small,.qvts small{font-size:11px;color:var(--muted)}
+.qvh b{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.05;color:var(--qv)}
+.qvh em{font-style:normal;font-size:12.5px;line-height:1.35;color:var(--ink);opacity:.8}
+.qvbar{height:6px;border-radius:3px;background:var(--hair);margin:10px 0 12px;overflow:hidden}
+.qvbar i{display:block;height:100%;border-radius:3px;background:var(--qv);transform-origin:left;animation:qvg .7s cubic-bezier(.2,.8,.2,1)}
+.qvts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.qvts div{display:grid;gap:1px;min-width:0}
+.qvts b{font-size:14.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qvts em{font-style:normal;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qvsv{display:block;width:100%;height:auto;margin-top:12px;overflow:visible}
+.qvz{fill:var(--qv);opacity:.07}
+.qva{fill:var(--qv);opacity:.16}
+.qvl{fill:none;stroke:var(--qv);stroke-width:2;stroke-linejoin:round;stroke-dasharray:900;stroke-dashoffset:900;animation:qvd .9s ease-out forwards}
+.qvm{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3;opacity:.6}
+.qvc{fill:var(--surface);stroke:var(--qv);stroke-width:2}
+.qvv{font-size:10.5px;font-weight:650;fill:var(--ink);paint-order:stroke;stroke:var(--sunk);stroke-width:3px}
+.qvx{font-size:10px;fill:var(--muted)}.qvx.b{fill:var(--ink);font-weight:600}
+.qvn{margin:6px 0 0;font-size:11px;color:var(--muted)}
+@keyframes qvd{to{stroke-dashoffset:0}}@keyframes qvg{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.qvl{animation:none;stroke-dashoffset:0}.qvbar i{animation:none}}.kpcw h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 8px}.kpcw h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 8px}
 .kpceq{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center;padding:12px;border-radius:14px;background:var(--sunk);margin-bottom:12px}.kpceq span{display:grid;gap:2px;min-width:0}.kpceq small{font-size:11px;color:var(--muted);line-height:1.2}.kpceq b{font-size:15px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kpceq i{font-style:normal;color:var(--muted);font-size:16px}.kpceq .r b{color:var(--accent)}
 .kpcg{margin-bottom:12px}.kpcgh{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px;font-weight:600}.kpcgh b{font-weight:650}
 .kpci{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--hair)}.kpci span{display:grid;gap:1px;min-width:0}.kpci span b{font-weight:500;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kpci small{font-size:12px;color:var(--muted)}.kpci>b{font-size:14px;white-space:nowrap}
@@ -3300,6 +3324,27 @@ function balanco(Pt){
   const at={disp:r2(Pt.corr+Pt.ben),apl:r2(Pt.res+Pt.inv),rec:r2(Pt.acR||0)};
   return {at,pc,pl,AT:r2(at.disp+at.apl+at.rec),PC:r2(pc.fat+pc.parc+pc.div+pc.ac),PL:r2(pl.fat+pl.parc+pl.div),parcIt,divIt};
 }
+/* perfil da dívida: quanto do passivo sai em cada mês, somando exatamente o passivo do balanço (mesma premissa) */
+function divPerfil(Pt,B){const ym0=today().slice(0,7),M={},add=(k,v)=>{if(!(v>0))return;const i=Math.max(mdiff(ym0,k||ym0),0);M[i]=(M[i]||0)+v};
+  Pt.fatCards.forEach(x=>Object.entries(x.byYm).forEach(([k,v])=>add(k,v)));
+  B.parcIt.forEach(z=>{const x=z.x;if(!x.sch||!x.sch.length)return add(ym0,x.v);const w=k=>x.tx?1/Math.pow(1+x.tx,Math.max(mdiff(ym0,k),0)):1,W=sum(x.sch,w)||1;x.sch.forEach(k=>add(k,x.v*w(k)/W))});
+  B.divIt.forEach(z=>{const rs=sched(z.x.d).rows.filter(r=>!r.pg),T=sum(rs,r=>r.amort)||1;rs.forEach(r=>add(r.date?r.date.slice(0,7):ymAdd(ym0,240),z.x.v*r.amort/T))});
+  add(ym0,B.pc.ac);const n=Object.keys(M).length?Math.max(...Object.keys(M).map(Number))+1:0,mes=Array.from({length:n},(_,i)=>r2(M[i]||0)),tot=r2(sum(mes,v=>v)),c12=r2(sum(mes.slice(0,12),v=>v));
+  return {mes,tot,c12,l:r2(tot-c12),pct:tot?c12/tot:0,fim:n?ymAdd(ym0,n-1):'',med:r2(c12/12),pico:mes.slice(0,12).reduce((a,v,i)=>v>a.v?{v,i}:a,{v:0,i:0})}}
+function divPerfilHTML(D){if(!(D.tot>.005))return '';const ym0=today().slice(0,7),N=Math.max(D.mes.length,13),W=340,H=118,T=16,Bt=H-20,x=i=>i/(N-1)*W;
+  let r=D.tot;const pts=[[0,r]];D.mes.forEach((v,i)=>{r=Math.max(r2(r-v),0);pts.push([i+1,r])});while(pts.length<N)pts.push([pts.length,0]);
+  const y=v=>T+(1-v/D.tot)*(Bt-T),path=pts.map(([i,v],j)=>(j?'L':'M')+x(Math.min(i,N-1)).toFixed(1)+' '+y(v).toFixed(1)).join(''),x12=x(Math.min(12,N-1)),r12=D.l;
+  const ml=k=>MESL[+k.slice(5)-1].slice(0,3).toLowerCase()+'/'+k.slice(2,4),pc=Math.round(D.pct*100),tone=D.pct>.6?'warn':D.pct>.35?'mid':'ok';
+  const msg=D.pct>.6?'Dívida curta: a maior parte vence em 12 meses e aperta o caixa.':D.pct>.35?'Equilibrada: parte vence em 12 meses, parte depois.':'Dívida longa: pouco vence em 12 meses.';
+  return `<div class="qvf ${tone}"><div class="qvh"><span><small>Vence em 12 meses</small><b class="n">${pc}%</b></span><em>${msg}</em></div>
+    <div class="qvbar" aria-hidden="true"><i style="width:${pc}%"></i></div>
+    <div class="qvts"><div><small>Próximos 12 meses</small><b class="n">${brl0(D.c12)}</b><em>≈ ${brl0(D.med)}/mês</em></div><div><small>Depois</small><b class="n">${brl0(D.l)}</b><em>${D.l>.5?(100-pc)+'% do total':'nada'}</em></div><div><small>Quita tudo</small><b class="n">${ml(D.fim)}</b><em>${D.mes.length} ${D.mes.length===1?'mês':'meses'}</em></div></div>
+    <svg viewBox="0 0 ${W} ${H}" class="qvsv" role="img" aria-label="Quanto ainda deve, mês a mês"><rect x="0" y="${T}" width="${x12.toFixed(1)}" height="${Bt-T}" class="qvz"/>
+      <path d="${path}L${W} ${Bt}L0 ${Bt}Z" class="qva"/><path d="${path}" class="qvl"/>
+      <line x1="${x12.toFixed(1)}" x2="${x12.toFixed(1)}" y1="${T-6}" y2="${Bt}" class="qvm"/><circle cx="${x12.toFixed(1)}" cy="${y(r12).toFixed(1)}" r="3.5" class="qvc"/>
+      <text x="2" y="${T-5}" class="qvv">${kn(D.tot)}</text><text x="${(x12+5).toFixed(1)}" y="${(Math.min(y(r12)-6,Bt-6)).toFixed(1)}" class="qvv">${kn(r12)}</text>
+      <text x="0" y="${H-4}" class="qvx">hoje</text><text x="${x12.toFixed(1)}" y="${H-4}" text-anchor="middle" class="qvx b">12 meses</text><text x="${W}" y="${H-4}" text-anchor="end" class="qvx">${N-1>12?ml(ymAdd(ym0,N-1)):''}</text></svg>
+    <p class="qvn">Quanto ainda vai dever ao fim de cada mês, se pagar tudo em dia.</p></div>`}
 function patComp(Pt,me){
   const B=balanco(Pt),PAS=r2(B.PC+B.PL);
   const it=(n,v,s)=>Math.abs(v)<.005?'':`<div class="bli"><span>${n}${s?`<small>${s}</small>`:''}</span><b class="n">${brl(v)}</b></div>`;
@@ -6741,7 +6786,7 @@ function kpiComp(k,me,K){const I=K.I,t=today(),ym=t.slice(0,7),f0=v=>brl(v),it=(
     const pIt=B.parcIt.map(z=>({n:z.x.nome,v:k==='liq'?z.c:r2(z.c+z.l)})).filter(x=>x.v>.005),dIt=B.divIt.map(z=>({n:z.x.d.nome||'Dívida',v:k==='liq'?z.c:r2(z.c+z.l)})).filter(x=>x.v>.005);
     const L=[...fat.map(x=>it(x.n,'faturas de cartão',f0(x.v))),...pIt.map(x=>it(x.n,'parcelamento',f0(x.v))),...dIt.map(x=>it(x.n,'dívida',f0(x.v))),...(B.pc.ac?[it('Acertos a pagar','compras comuns',f0(B.pc.ac))]:[])];
     const den=k==='liq'?B.PC:I.PAS;
-    return (k==='end'?eq(['deve',brl0(den)],'÷',['tem',brl0(B.AT)],kfmt(k,K.v[k])):eq(['tem',brl0(B.AT)],'÷',['vence em 12 meses',brl0(den)],kfmt(k,K.v[k])))+atv+grp(k==='liq'?'Vence em 12 meses (passivo)':'Deve (passivo total)',brl(den),L,10)}
+    return (k==='end'?eq(['deve',brl0(den)],'÷',['tem',brl0(B.AT)],kfmt(k,K.v[k]))+divPerfilHTML(divPerfil(Pt.comp?Pt:Object.assign({},Pt,{comp:true}),B)):eq(['tem',brl0(B.AT)],'÷',['vence em 12 meses',brl0(den)],kfmt(k,K.v[k])))+atv+grp(k==='liq'?'Vence em 12 meses (passivo)':'Deve (passivo total)',brl(den),L,10)}
   if(k==='dia'){const V=K.V;if(!V||!V.ok)return '';
     return eq(['previsão do mês',brl0(V.prev)],'÷',['mediana',brl0(V.med)],kfmt(k,K.v[k]))+grp('Previsão do mês',brl(V.prev),[it('Gasto até hoje','dia a dia (variáveis)',f0(V.gasto)),it('Resto do mês',`${V.rest} dias × ${brl0(V.porDia)}/dia`,f0(V.restV))])+grp('Meses de referência',`mediana ${brl0(V.med)}`,V.meses.map(x=>it(MESL[+x.ym.slice(5)-1],'gasto do dia a dia',f0(x.v))))}
   if(k==='ren'){if(I.ret==null)return '<p class="sdm">Precisa de pelo menos 60 dias de rendimentos registrados.</p>';const cdiP=cdiPeriodo(I.de,t);
