@@ -328,6 +328,13 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
       { const ag = await p.evaluate(async () => { location.hash = 'inicio'; await new Promise(r => setTimeout(r, 300)); const v = document.querySelector('#v-inicio');
           return { rot: v.querySelectorAll('.rtcard').length, agora: /Agora/.test((v.querySelector('.rsv2 .ch h2') || {}).textContent || ''), rotDentro: !!v.querySelector('.rsv2 [data-rall]'), ticker: !!v.querySelector('.tkr, .ticker, [data-sec="ticker"] .tk') } });
         ok(ag.rot === 0 && ag.agora && ag.rotDentro, 'início enxuto: rotina dentro do cartão Agora, sem bloco separado', JSON.stringify(ag)) }
+      { const pj = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); location.hash = 'relatorios'; await w(400);
+          const nav = [...document.querySelectorAll('nav.tabs a')].map(a => a.textContent.trim()), tabs = [...document.querySelectorAll('#v-relatorios .chips.rp .chip')].map(b => b.textContent);
+          document.querySelector('#v-relatorios [data-rp="gastar"]').click(); await w(400); const dec = location.hash === '#decidir' && !!document.querySelector('#v-decidir .mglv') && document.querySelector('#v-decidir [data-rpd="gastar"]').getAttribute('aria-pressed') === 'true';
+          const cur = (document.querySelector('nav.tabs a[aria-current]') || {}).textContent || ''; document.querySelector('#v-decidir [data-rpd="decisoes"]').click(); await w(400);
+          const volta = location.hash === '#relatorios' && !!document.querySelector('#v-relatorios .fpa'), topo = !!document.querySelector('.topd:not([hidden])'); location.hash = 'inicio'; await w(200);
+          return { nav: nav.includes('Planejar'), tabs: tabs.slice(0, 3), dec, cur: cur.trim(), volta, topo } });
+        ok(pj.nav && pj.tabs[0] === 'Decisões' && pj.tabs[1] === 'Gastar e metas' && pj.dec && pj.cur === 'Planejar' && pj.volta && !pj.topo, 'navegação: Planejar junta Decisões, Gastar e metas e Relatórios; sem botão Decidir no topo', JSON.stringify(pj)) }
       { const fc = await p.evaluate(async () => { const T = window.__T, ym = T.today().slice(0, 7), db = T.S.db, cfg0 = T.S.cfg;
           T.S.db = Object.assign({}, db, { doc: () => ({ set: () => new Promise(() => { }) }) });
           T.fechSave(ym, { conf: { tA: true } }); T.fechSave(ym, { conf: Object.assign({}, ((T.S.cfg.fech || {})[ym] || {}).conf, { tB: true }) });

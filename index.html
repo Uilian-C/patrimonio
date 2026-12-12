@@ -2860,6 +2860,12 @@ div.sbdr{cursor:default}.sbdf{font-weight:650}.sbdf b{font-size:17px}.sbds .sbdr
 .agrt .cxm strong,
 .agft .cxm strong{display:block;font-size:15px}
 .agrt .cxm small,.agft .cxm small{display:block;font-size:12px;color:var(--muted);margin:2px 0 6px}
+
+/* etapa 3: navegação e resumo de uma linha */
+.topd[hidden]{display:none!important}
+.lx1{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;padding:10px 2px 12px;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--hair);margin-bottom:12px}
+.lx1 span{white-space:nowrap}.lx1 b{font-size:14.5px;margin-left:3px}
+.pgsx{gap:6px;margin-bottom:10px}.pgst{padding:6px 8px;border-radius:10px}.pgst em{display:none}.pgst b{font-size:13px}.pgst small{font-size:10.5px}
 </style>
 <div id="fbgate" hidden><div class="bx"><svg class="lg" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="139 90 228 332"><g transform="translate(-5 0)"><rect x="186" y="100" width="12" height="312" rx="6" fill="currentColor" opacity=".55"/><rect x="164" y="150" width="56" height="210" rx="16" fill="currentColor"/><path d="M244 150h38a70 70 0 0 1 0 140h-38z" fill="#E2BA6E"/></g></svg><h1>Patrimônio</h1><p id="fbmsg">Entre com a sua conta Google para ver as finanças da casa.</p><button type="button" id="fblogin">Entrar com Google</button></div></div>
 <script type="module">
@@ -2957,7 +2963,7 @@ onAuthStateChanged(auth,u=>{if(u){gate.hidden=true;window.__fbUser={email:u.emai
 </defs></svg>
 <header class="top"><div class="in">
   <div class="tl"><button type="button" class="navback" id="navback" hidden aria-label="Voltar"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg><span id="navbl">Voltar</span></button><h1 id="ttl">Patrimônio</h1><div class="sub" id="sub"></div></div>
-  <span class="topr"><span class="live" id="live"><i></i><span id="livet">Conectando</span></span><button class="topw" type="button" id="topsr" aria-label="Buscar"><svg class="ic"><use href="#i-search"/></svg></button><a class="topw topd" href="#decidir" data-v="decidir" aria-label="Decidir: quanto posso gastar, posso comprar, planejar"><svg class="ic"><use href="#i-spark"/></svg><span>Decidir</span></a></span>
+  <span class="topr"><span class="live" id="live"><i></i><span id="livet">Conectando</span></span><button class="topw" type="button" id="topsr" aria-label="Buscar"><svg class="ic"><use href="#i-search"/></svg></button><a class="topw topd" hidden href="#decidir" data-v="decidir" aria-label="Decidir: quanto posso gastar, posso comprar, planejar"><svg class="ic"><use href="#i-spark"/></svg><span>Decidir</span></a></span>
 </div></header>
 
 <main>
@@ -2975,7 +2981,7 @@ onAuthStateChanged(auth,u=>{if(u){gate.hidden=true;window.__fbUser={email:u.emai
   <button class="fab" id="fab" type="button" aria-label="Adicionar"><svg class="ic"><use href="#i-plus"/></svg></button>
   <a href="#cartoes" data-v="cartoes"><svg class="ic"><use href="#i-card"/></svg>Cartões</a>
   <a href="#carteira" data-v="carteira"><svg class="ic"><use href="#i-wallet"/></svg>Carteira</a>
-  <a href="#relatorios" data-v="relatorios"><svg class="ic"><use href="#i-chart"/></svg>Relatórios</a>
+  <a href="#relatorios" data-v="relatorios"><svg class="ic"><use href="#i-chart"/></svg>Planejar</a>
 </nav>
 <div id="overlay" hidden></div>
 <div class="toast" id="toast" hidden></div>
@@ -5049,7 +5055,7 @@ function iniGastoMini(X){let G;try{G=gastoLentes(X.me,X.ym)}catch(e){return ''}i
 function vDecidir(){
   const el=$('#v-decidir');if(!ready()){el.innerHTML=loading();return}
   const me=ME(),t=today(),ym=t.slice(0,7),X={me,t,ym,saldo:realBal(me,t),M:mesCalc(ym,me),F:mesFluxo(ym,me)};
-  let h=`<h3 class="dch">Gastar</h3>${iniMargem(X)||'<div class="card"><p class="note">Cadastre contas e receitas para ver quanto pode gastar.</p></div>'}${SIMPLES?'':(()=>{try{return iniVariaveis(me,ym)}catch(e){console.error('var',e);return ''}})()}`;
+  RP='gastar';let h=`<div class="chips rp">${RPS.map(([k,t])=>`<button class="chip" type="button" data-rpd="${k}" aria-pressed="${k==='gastar'}">${t}</button>`).join('')}</div><h3 class="dch">Gastar</h3>${iniMargem(X)||'<div class="card"><p class="note">Cadastre contas e receitas para ver quanto pode gastar.</p></div>'}${SIMPLES?'':(()=>{try{return iniVariaveis(me,ym)}catch(e){console.error('var',e);return ''}})()}`;
   /* comprar maior: simulador e ordens salvas */
   const ords=cfg().ordens||[],prontas=new Set(ordensProntas(me).map(o=>o.id));
   if(ords.length)h+=`<h3 class="dch">Compras planejadas</h3><div class="card dcc">
@@ -5061,6 +5067,7 @@ function vDecidir(){
   if(!SIMPLES)try{h+=iniPlanejar(me)}catch(e){console.error('plan',e)}
   el.innerHTML=h;wireMg(el,vDecidir);wireRV(el,vDecidir);wirePlanejar(el);
   el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  el.querySelectorAll('[data-rpd]').forEach(b=>b.onclick=()=>{if(b.dataset.rpd==='gastar')return;RP=b.dataset.rpd;LSset('pt-rp',RP);go('relatorios')});
   el.querySelectorAll('[data-dsim]').forEach(b=>b.onclick=()=>openSimCompra());
   el.querySelectorAll('[data-dord]').forEach(b=>b.onclick=()=>{const o=(cfg().ordens||[]).find(z=>z.id===b.dataset.dord);if(o)openSimCompra({v:o.v,desc:o.desc,cat:o.cat,f:o.f,ordem:o.id})});
   el.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>openContaDet(conta(b.dataset.ct)));
@@ -6161,7 +6168,7 @@ function lstPanel(its,ATR){const D=its.filter(x=>x.kind==='despesa').map(x=>({x,
   const b={ok:0,soon:0,open:0,late:0},n={ok:0,soon:0,open:0,late:0};D.forEach(z=>{const k=z.s.k==='today'?'soon':z.s.k;b[k]+=z.v;n[k]++});
   const tot=b.ok+b.soon+b.open+b.late,pc=k=>tot?(b[k]/tot*100).toFixed(2)+'%':'0',ab=b.soon+b.open+b.late,na=n.soon+n.open+n.late;
   const tile=(k,sit,lab,v,c,dis)=>`<button type="button" class="pgst ${k}" data-sit="${sit}" aria-pressed="${LF.sit===sit}" ${dis?'disabled':''}><small>${lab}</small><b class="n">${dis?'—':brl0(v)}</b><em>${dis?'nada':c+(c===1?' item':' itens')}</em></button>`;
-  return `<div class="pgsx"><div class="pgsh"><span>Situação das saídas · <b>${tot?Math.round(b.ok/tot*100):0}% pago</b></span><span>valor cheio · compras pela data</span></div>
+  return `<div class="pgsx"><div class="pgsh"><span><b>${tot?Math.round(b.ok/tot*100):0}% pago</b> das saídas da lista</span></div>
     <div class="pgsb" role="img" aria-label="Pago ${brl0(b.ok)}, até 7 dias ${brl0(b.soon)}, em aberto ${brl0(b.open)}, vencido ${brl0(b.late)}"><i class="ok" style="width:${pc('ok')}"></i><i class="soon" style="width:${pc('soon')}"></i><i class="open" style="width:${pc('open')}"></i><i class="late" style="width:${pc('late')}"></i></div>
     <div class="pgsg">${ATR?tile('late','atr','Vencido',ATR.tp,ATR.pag.length,!ATR.pag.length):tile('late','late','Vencido',b.late,n.late,!n.late)}${tile('soon','prox','Até 7 dias',b.soon,n.soon,!n.soon)}${tile('open','pend','Em aberto',ab,na,!na)}${tile('ok','pago','Pago',b.ok,n.ok,!n.ok)}</div></div>`}
 function lrow(x,showD){
@@ -6181,9 +6188,8 @@ function vLanc(){
   let h=`<div class="lxh">
     <div class="lxm2">${(LF.per||'mes')==='mes'||LF.per==='ano'||LF.per==='m3'||LF.per==='m12'?`<button class="navb" type="button" data-m="-1" aria-label="Mês anterior">‹</button>`:'<span></span>'}<b>${(()=>{const R=lfYms();if(!R)return MESL[+LF.ym.slice(5)-1]+(LF.ym.slice(0,4)!==t.slice(0,4)?' '+LF.ym.slice(0,4):'');if(LF.per==='ano')return 'Ano de '+LF.ym.slice(0,4);if(LF.per==='tudo')return 'Todo o período';return `${MES[+R[0].slice(5)-1]}/${R[0].slice(2,4)} – ${MES[+R[1].slice(5)-1]}/${R[1].slice(2,4)}`})()}</b>${(LF.per||'mes')!=='tudo'?`<button class="navb" type="button" data-m="1" aria-label="Próximo mês">›</button>`:'<span></span>'}</div>
     ${(()=>{const cx=(LF.per||'mes')==='mes'&&!af.filter(f=>f[0]!=='sit'||LF.sit!=='atr').length;if(cx){try{const F=mesFluxo(LF.ym,ME()),R=F.R,Pv=F.Pv,res=F.final-F.inicial,eN=R.rec+Pv.rec,oth=(R.ac||0)+(Pv.ac||0)+(R.res||0)+(R.aj||0)+(Pv.res||0)+(Pv.aj||0)+(Pv.cv||0)+(Pv.gab||0),sN=eN+oth-res,ac=(R.ac||0)+(Pv.ac||0);
-      return `<div class="lxs"><span><small>Entradas</small><b class="n pos">+${brl0(eN)}</b>${Pv.rec>.5?`<em class="lxp">${brl0(Pv.rec)} previsto</em>`:''}</span><span><small>Saídas</small><b class="n neg">−${brl0(sN)}</b>${Pv.desp+Pv.fat>.5?`<em class="lxp">${brl0(Pv.desp+Pv.fat)} em aberto</em>`:''}</span><span><small>Resultado</small><b class="n ${res<0?'neg':''}">${res<0?'−':'+'}${brl0(Math.abs(res))}</b>${Math.abs(ac)>.5?`<em class="lxp">${ac>0?'+':'−'}${brl0(Math.abs(ac))} acerto</em>`:''}</span></div>
-      <p class="lxcx">Caixa do mês, sua parte · faturas pelo vencimento · vira para ${MES[+ymAdd(LF.ym,1).slice(5)-1]} com <b class="n">${brl0(F.final)}</b></p>`}catch(e){console.error(e)}}
-      return `<div class="lxs"><span><small>Entradas</small><b class="n pos">+${brl0(ent)}</b>${entP>.5?`<em class="lxp">${brl0(entP)} previsto</em>`:''}</span><span><small>Saídas</small><b class="n neg">−${brl0(sai)}</b>${saiP>.5?`<em class="lxp">${brl0(saiP)} em aberto</em>`:''}</span><span><small>Resultado</small><b class="n ${ent-sai<0?'neg':''}">${ent-sai<0?'−':'+'}${brl0(Math.abs(ent-sai))}</b></span></div>${af.length||(LF.per||'mes')!=='mes'?'<p class="lxcx">Soma dos lançamentos filtrados (valor cheio, compras pela data)</p>':''}`})()}
+      return `<div class="lx1" title="Caixa do mês, sua parte · faturas pelo vencimento · vira para ${MES[+ymAdd(LF.ym,1).slice(5)-1]} com ${brl0(F.final)}"><span>Entra <b class="n pos">+${brl0(eN)}</b></span><span>Sai <b class="n neg">−${brl0(sN)}</b></span><span>Resultado <b class="n ${res<0?'neg':''}">${res<0?'−':'+'}${brl0(Math.abs(res))}</b></span></div>`}catch(e){console.error(e)}}
+      return `<div class="lx1" title="Soma dos lançamentos filtrados (valor cheio, compras pela data)"><span>Entra <b class="n pos">+${brl0(ent)}</b></span><span>Sai <b class="n neg">−${brl0(sai)}</b></span><span>Resultado <b class="n ${ent-sai<0?'neg':''}">${ent-sai<0?'−':'+'}${brl0(Math.abs(ent-sai))}</b></span></div>`})()}
     <div class="lxt"><div class="seg seg-sm" role="group" aria-label="Visualização"><button type="button" data-lv="extrato" aria-pressed="${view==='extrato'}">Extrato</button><button type="button" data-lv="origem" aria-pressed="${view==='origem'}" title="Cartões e contas">Por origem</button></div>
       <button type="button" class="lxb ${LF.q?'on':''}" id="lxs" aria-label="Buscar">${ic('search')}</button><button type="button" class="lxb ${af.length?'on':''}" id="lxf" aria-label="Filtros">${ic('filter')}${af.length?`<i>${af.length}</i>`:''}</button><button type="button" class="lxb" id="lxe" aria-label="Exportar">${ic('share')}</button></div>
     <div class="lxq" ${LF.q||LF.qOpen?'':'hidden'}>${ic('search')}<input id="lq" type="text" enterkeyhint="search" autocomplete="off" placeholder="Descrição, categoria, etiqueta ou valor" value="${esc(LF.q)}" aria-label="Buscar"><button type="button" id="lqx" aria-label="Limpar">${ic('close')}</button></div>
@@ -6259,8 +6265,8 @@ function rowMov(i){const tags=(i.l.tags||[]).map(t=>`<span class="tag">#${esc(t)
     <span class="mvr"><b class="v n ${i.tipo==='receita'?'pos':''}">${i.tipo==='receita'?'+':''}${brl(i.valor)}</b>${i.tipo==='receita'?'<span class="tg ok">Receita</span>':`<span class="tg ${i.comum?'acc':''}">${i.comum?'Comum':'Pessoal'}</span>`}</span></button>`}
 
 /* ---------- RELATÓRIOS ---------- */
-let RP=LS('pt-rp','salvos').replace(/^(gabrielle|repasse)$/,'salvos'),RYM=null,RREG=LS('pt-reg','caixa');
-const RPS=[['decisoes','Decisões'],['painel','Painel'],['periodo','Período'],['salvos','Salvos'],['resumo','Resumo'],['categorias','Categorias'],['etiquetas','Etiquetas'],['patrimonio','Patrimônio'],['fluxo','Fluxo']];
+let RP=LS('pt-rp5','')?LS('pt-rp','decisoes').replace(/^(gabrielle|repasse)$/,'salvos'):(LSset('pt-rp5','1'),'decisoes'),RYM=null,RREG=LS('pt-reg','caixa');
+const RPS=[['decisoes','Decisões'],['gastar','Gastar e metas'],['salvos','Relatórios'],['categorias','Categorias'],['periodo','Período'],['painel','Painel'],['resumo','Resumo'],['patrimonio','Patrimônio'],['fluxo','Fluxo'],['etiquetas','Etiquetas']];
 /* =========================================================
    RELATÓRIOS SALVOS — filtros parametrizados + painel.
    Só leitura: nada aqui altera caixa, projeção ou patrimônio.
@@ -6851,6 +6857,7 @@ function wireFpa(el,me){el.querySelectorAll('[data-fck]').forEach(b=>b.onclick=(
 function vRel(){document.querySelectorAll('body>.acsel').forEach(x=>x.remove());
   if(RP==='acertos'){RP='rel';RSEL=(S.reps.find(r=>(r.def&&r.def.orig||[]).includes('acitens'))||{}).id||RSEL}
   if(RP==='cartoes'){RP='resumo';return go('cartoes')}
+  if(RP==='gastar'){LSset('pt-rp','gastar');if(S.view!=='decidir')return go('decidir');return}
   const el=$('#v-relatorios');if(!ready()){el.innerHTML=loading();return}
   if(!RYM)RYM=today().slice(0,7);LSset('pt-rp',RP);
   const me=ME(),monthNav=`<div class="mnav"><button class="navb" type="button" data-rm="-1" aria-label="Mês anterior">‹</button><div style="text-align:center"><b>${MESL[+RYM.slice(5)-1]} ${RYM.slice(0,4)}</b><div class="sub">${RREG==='caixa'?'regime de caixa · pelo vencimento':'competência · pela data da compra'}</div></div><button class="navb" type="button" data-rm="1" aria-label="Próximo mês">›</button></div>`;
@@ -6930,7 +6937,7 @@ function vRel(){document.querySelectorAll('body>.acsel').forEach(x=>x.remove());
   else if(RP==='salvos'){h+=repListHTML()}
   else if(RP==='rel'){const r=S.reps.find(x=>x.id===RSEL);h+=r?repDashHTML(r):repListHTML()}
   el.innerHTML=h;if(RP==='decisoes')wireFpa(el,me);if(RP==='salvos'||RP==='rel')wireRep(el);if(RP==='periodo')wirePeriodo(el);if(RP==='painel')wirePainel(el);
-  el.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{RP=b.dataset.rp;vRel()});
+  el.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{RP=b.dataset.rp;if(RP==='gastar')return go('decidir');vRel()});
   el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{RYM=ymAdd(RYM,+b.dataset.rm);vRel()});
   el.querySelectorAll('[data-reg]').forEach(b=>b.onclick=()=>{RREG=b.dataset.reg;LSset('pt-reg',RREG);vRel()});
   el.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{RDS='';openRepDet(RP==='etiquetas'?'tag':'cat',b.dataset.rk,RYM,RREG)});
@@ -9527,14 +9534,14 @@ async function exportCSV(){
   try{await S.downloads.save({filename:'patrimonio-lancamentos-'+today()+'.csv',data:new Blob([csv],{type:'text/csv'})})}catch(e){}}
 
 /* ---------- routing & boot ---------- */
-const VIEWS={inicio:['Patrimônio',''],lanc:['Lançamentos',''],cartoes:['Cartões',''],relatorios:['Relatórios',''],carteira:['Carteira',''],decidir:['Decidir','']};
+const VIEWS={inicio:['Patrimônio',''],lanc:['Lançamentos',''],cartoes:['Cartões',''],relatorios:['Planejar',''],carteira:['Carteira',''],decidir:['Planejar','']};
 let NAV=[],BACKING=null;
 function go(v){const from=S.view;if(from&&from!==v){NAV.push({v:from,y:window.scrollY,sheet:(!$('#overlay').hidden&&CUR)?{cur:CUR,stack:STACK.slice()}:null});if(NAV.length>12)NAV.shift()}
   if(location.hash.slice(1)===v)route();else location.hash=v}
 function navBack(){const e=NAV.pop();if(!e)return;BACKING=e;if(location.hash.slice(1)===e.v)route();else location.hash=e.v}
 function route(){let h=location.hash.slice(1);if(h==='acertos'){RP='acertos';h='relatorios'}if(h==='ajustes')h='carteira';const v=VIEWS[h]?h:'inicio';if(!$('#overlay').hidden)closeSheet(true);S.view=v;
   Object.keys(VIEWS).forEach(k=>$('#v-'+k).hidden=k!==v);$('#ttl').textContent=VIEWS[v][0];$('#sub').textContent=VIEWS[v][1];
-  document.querySelectorAll('nav.tabs a,.topw').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  document.querySelectorAll('nav.tabs a,.topw').forEach(a=>{if(a.dataset.v===v||(v==='decidir'&&a.dataset.v==='relatorios'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   {const tp=document.querySelector('.top');if(tp){tp.classList.remove('hide');document.body.classList.remove('tophide')}}
   renderView();
   const nb=$('#navback'),top=NAV[NAV.length-1];nb.hidden=!top;if(top)$('#navbl').textContent=({inicio:'Início'})[top.v]||VIEWS[top.v][0];
