@@ -3324,10 +3324,10 @@ function patComp(Pt,me){
   return h+`</div>`;
 }
 function patHead(Pt,me){
-  const B=balanco(Pt),PAS=r2(B.PC+B.PL),liqC=r2(B.AT-B.PC);
+  const B=balanco(Pt),PAS=r2(B.PC+B.PL),liqC=r2(B.AT-B.PC),BK=Pt.comp?B:balanco(Object.assign({},Pt,{comp:true}));/* liquidez sempre com todos os compromissos, igual ao painel */
   return `<div class="pth"><span class="k">Patrimônio líquido de ${esc(P(me).nome)}${S.view==="carteira"?' · <button class="lk" type="button" data-go="relatorios" data-rp="patrimonio">indicadores ›</button>':''}</span><div class="seg pseg sm" role="tablist"><button type="button" data-patm="comp" aria-pressed="${Pt.comp}">Com compromissos</button><button type="button" data-patm="hoje" aria-pressed="${!Pt.comp}">Só hoje</button></div></div>
     <div class="big n ${Pt.liq<0?'neg':''}">${Pt.liq<0?'−':''}${brl0(Math.abs(Pt.liq))}</div>
-    <div class="blk"><div><small>Ativo</small><b class="n">${brl0(B.AT)}</b></div><div><small>Passivo</small><b class="n">${brl0(PAS)}</b></div><button type="button" class="blkq" data-okpi="liq"><small>Liquidez ›</small><b class="n ${B.PC&&B.AT/B.PC<1?'neg':''}">${B.PC?(B.AT/B.PC).toLocaleString('pt-BR',{maximumFractionDigits:2})+'x':'—'}</b></button></div>`;
+    <div class="blk"><div><small>Ativo</small><b class="n">${brl0(B.AT)}</b></div><div><small>Passivo</small><b class="n">${brl0(PAS)}</b></div><button type="button" class="blkq" data-okpi="liq"><small>Liquidez ›</small><b class="n ${BK.PC&&BK.AT/BK.PC<1?'neg':''}">${BK.PC?(BK.AT/BK.PC).toLocaleString('pt-BR',{maximumFractionDigits:2})+'x':'—'}</b></button></div>`;
 }
 
 /* ---------- BALANÇO PROJETADO: caixa, patrimônio e resultado mês a mês até a última parcela ---------- */
@@ -8204,7 +8204,7 @@ function ipca12(){if(IPCA.m&&IPCA.m.length>=12)return {v:(IPCA.m.reduce((a,x)=>a
 function cdiPeriodo(de,ate){const ds=CDI.dias||{},ks=Object.keys(ds).filter(k=>k>de&&k<=ate);if(ks.length>20)return ks.reduce((a,k)=>a*(1+ds[k]/100),1)-1;const n=Math.round(diffD(de,ate)*252/365);return Math.pow(1+cdiAA()/100,n/252)-1}
 function indicadores(me){
   if(CDI.em!==today())cdiLoad();if(IPCA.em!==today())ipcaLoad();
-  const t=today(),ym=t.slice(0,7),Pt=patrimonio(me),B=balanco(Pt),PAS=r2(B.PC+B.PL),J=projecao(me),r0=J.rows[0]||{};
+  const t=today(),ym=t.slice(0,7),Pt=patrimonio(me),B=balanco(Object.assign({},Pt,{comp:true})),PAS=r2(B.PC+B.PL),J=projecao(me),r0=J.rows[0]||{};
   const ini12=dayIn(ymAdd(ym,-1),31),pl0=patrimonio(me,ini12).liq,dPL=r2(Pt.liq-pl0);
   const end=B.AT>0?PAS/B.AT:null,liqC=B.PC?B.AT/B.PC:null;
   const renda=r0.rec||0,comp=renda?((r0.parc||0)+(r0.fix||0))/renda:null;
