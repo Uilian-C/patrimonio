@@ -2419,6 +2419,11 @@ main{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px
 .qvv{font-size:10.5px;font-weight:650;fill:var(--ink);paint-order:stroke;stroke:var(--sunk);stroke-width:3px}
 .qvx{font-size:10px;fill:var(--muted)}.qvx.b{fill:var(--ink);font-weight:600}
 .qvn{margin:6px 0 0;font-size:11px;color:var(--muted)}
+.qvf.mid{--qv:var(--accent)}
+.cbb{fill:var(--good);opacity:.85;transform-box:fill-box;transform-origin:bottom;animation:cbg .6s cubic-bezier(.2,.8,.2,1) backwards}.cbb.dn{transform-origin:top}.cbb.bad{fill:var(--crit,#D0574B);opacity:.85}
+.cbf .qvts{margin-top:12px}
+@keyframes cbg{from{transform:scaleY(0)}}
+@media (prefers-reduced-motion:reduce){.cbb{animation:none}}
 @keyframes qvd{to{stroke-dashoffset:0}}@keyframes qvg{from{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){.qvl{animation:none;stroke-dashoffset:0}.qvbar i{animation:none}}.kpcw h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 8px}.kpcw h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 8px}
 .kpceq{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center;padding:12px;border-radius:14px;background:var(--sunk);margin-bottom:12px}.kpceq span{display:grid;gap:2px;min-width:0}.kpceq small{font-size:11px;color:var(--muted);line-height:1.2}.kpceq b{font-size:15px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kpceq i{font-style:normal;color:var(--muted);font-size:16px}.kpceq .r b{color:var(--accent)}
@@ -3331,6 +3336,21 @@ function divPerfil(Pt,B){const ym0=today().slice(0,7),M={},add=(k,v)=>{if(!(v>0)
   B.divIt.forEach(z=>{const rs=sched(z.x.d).rows.filter(r=>!r.pg),T=sum(rs,r=>r.amort)||1;rs.forEach(r=>add(r.date?r.date.slice(0,7):ymAdd(ym0,240),z.x.v*r.amort/T))});
   add(ym0,B.pc.ac);const n=Object.keys(M).length?Math.max(...Object.keys(M).map(Number))+1:0,mes=Array.from({length:n},(_,i)=>r2(M[i]||0)),tot=r2(sum(mes,v=>v)),c12=r2(sum(mes.slice(0,12),v=>v));
   return {mes,tot,c12,l:r2(tot-c12),pct:tot?c12/tot:0,fim:n?ymAdd(ym0,n-1):'',med:r2(c12/12),pico:mes.slice(0,12).reduce((a,v,i)=>v>a.v?{v,i}:a,{v:0,i:0})}}
+/* cobertura: a sobra recorrente (renda − custo de vida − fixos) paga parcelas e faturas? o caixa de hoje cobre os meses que não fecham? */
+function divCob(me){const R=projecao(me).rows.slice(0,12);if(!R.length)return null;
+  const M=R.map(r=>({ym:r.ym,s:r2(r.sobra),d:r2(r.parc+r.fat),cash:r.cash})),S_=r2(sum(M,x=>x.s)),D_=r2(sum(M,x=>x.d));if(!(D_>.5))return null;
+  const mn=M.reduce((a,x)=>x.cash<a.cash?x:a,M[0]),fal=M.filter(x=>x.s<x.d-.5);
+  return {M,S:S_,D:D_,cov:D_?Math.max(S_/D_,0):null,mS:r2(S_/M.length),mD:r2(D_/M.length),mn,fal}}
+function divCobHTML(C){if(!C)return '';const ml=k=>MESL[+k.slice(5)-1].slice(0,3).toLowerCase(),cv=C.cov,tone=cv>=1.2?'ok':cv>=1?'mid':'warn';
+  const msg=C.mn.cash<0?`Falta ${brl0(-C.mn.cash)} em ${ml(C.mn.ym)}: nem a sobra nem o caixa cobrem.`:C.S<=0?'A renda não cobre o custo de vida; as parcelas saem do caixa de hoje.':cv>=1?`A sobra paga tudo${C.fal.length?`; ${C.fal.length===1?'o mês apertado sai':'os meses apertados saem'} do caixa`:''}.`:`A sobra não paga tudo, mas o caixa de hoje cobre a diferença.`;
+  const W=340,H=104,T=12,Bt=H-16,n=C.M.length,cw=W/n,bw=Math.min(cw*.5,14),V=C.M.map(x=>r2(x.s-x.d)),hi=Math.max(0,...V),lo=Math.min(0,...V),rg=(hi-lo)||1,y=v=>T+(hi-v)/rg*(Bt-14-T),y0=y(0),wi=V.indexOf(Math.min(...V)),bi=V.indexOf(Math.max(...V));
+  const lab=(i,up)=>{const v=V[i],cx=i*cw+cw/2;return `<text x="${Math.min(Math.max(cx,14),W-14).toFixed(1)}" y="${(v>=0?y(v)-4:y(v)+11).toFixed(1)}" text-anchor="middle" class="qvv">${v<0?'−':'+'}${kn(Math.abs(v))}</text>`};
+  return `<div class="qvf cbf ${tone}"><div class="qvh"><span><small>Cobertura</small><b class="n">${cv==null?'—':cv.toLocaleString('pt-BR',{maximumFractionDigits:1})+'x'}</b></span><em>${msg}</em></div>
+    <div class="qvts"><div><small>Sobra/mês</small><b class="n ${C.mS<0?'neg':''}">${C.mS<0?'−':''}${brl0(Math.abs(C.mS))}</b><em>após gastos</em></div><div><small>Parcelas/mês</small><b class="n">${brl0(C.mD)}</b><em>e faturas</em></div><div><small>Menor caixa</small><b class="n ${C.mn.cash<0?'neg':''}">${C.mn.cash<0?'−':''}${brl0(Math.abs(C.mn.cash))}</b><em>${ml(C.mn.ym)}/${C.mn.ym.slice(2,4)}</em></div></div>
+    <svg viewBox="0 0 ${W} ${H}" class="qvsv" role="img" aria-label="O que sobra ou falta em cada mês depois das parcelas">${V.map((v,i)=>{const cx=i*cw+cw/2,yy=y(v);
+      return `<rect x="${(cx-bw/2).toFixed(1)}" y="${Math.min(yy,y0).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(Math.abs(y0-yy),1.5).toFixed(1)}" rx="2.5" class="cbb ${v<-.5?'bad':''} ${v<0?'dn':''}" style="animation-delay:${i*30}ms"/><text x="${cx.toFixed(1)}" y="${H-3}" text-anchor="middle" class="qvx ${v<-.5?'b':''}">${ml(C.M[i].ym)[0].toUpperCase()}</text>`}).join('')}
+      <line x1="0" x2="${W}" y1="${y0.toFixed(1)}" y2="${y0.toFixed(1)}" class="qvm"/>${lab(wi)}${bi!==wi&&V[bi]>0?lab(bi):''}</svg>
+    <p class="qvn">Sobra (ou falta) de cada mês depois das parcelas.</p></div>`}
 function divPerfilHTML(D){if(!(D.tot>.005))return '';const ym0=today().slice(0,7),N=Math.max(D.mes.length,13),W=340,H=118,T=16,Bt=H-20,x=i=>i/(N-1)*W;
   let r=D.tot;const pts=[[0,r]];D.mes.forEach((v,i)=>{r=Math.max(r2(r-v),0);pts.push([i+1,r])});while(pts.length<N)pts.push([pts.length,0]);
   const y=v=>T+(1-v/D.tot)*(Bt-T),path=pts.map(([i,v],j)=>(j?'L':'M')+x(Math.min(i,N-1)).toFixed(1)+' '+y(v).toFixed(1)).join(''),x12=x(Math.min(12,N-1)),r12=D.l;
@@ -3338,12 +3358,12 @@ function divPerfilHTML(D){if(!(D.tot>.005))return '';const ym0=today().slice(0,7
   const msg=D.pct>.6?'Dívida curta: a maior parte vence em 12 meses e aperta o caixa.':D.pct>.35?'Equilibrada: parte vence em 12 meses, parte depois.':'Dívida longa: pouco vence em 12 meses.';
   return `<div class="qvf ${tone}"><div class="qvh"><span><small>Vence em 12 meses</small><b class="n">${pc}%</b></span><em>${msg}</em></div>
     <div class="qvbar" aria-hidden="true"><i style="width:${pc}%"></i></div>
-    <div class="qvts"><div><small>Próximos 12 meses</small><b class="n">${brl0(D.c12)}</b><em>≈ ${brl0(D.med)}/mês</em></div><div><small>Depois</small><b class="n">${brl0(D.l)}</b><em>${D.l>.5?(100-pc)+'% do total':'nada'}</em></div><div><small>Quita tudo</small><b class="n">${ml(D.fim)}</b><em>${D.mes.length} ${D.mes.length===1?'mês':'meses'}</em></div></div>
+    <div class="qvts"><div><small>Próximos 12 meses</small><b class="n">${brl0(D.c12)}</b><em>≈ ${brl0(D.med)}/mês</em></div>${D.l>.5?`<div><small>Depois</small><b class="n">${brl0(D.l)}</b><em>${100-pc}% do total</em></div>`:`<div><small>Mês mais pesado</small><b class="n">${brl0(D.pico.v)}</b><em>${ml(ymAdd(ym0,D.pico.i))}</em></div>`}<div><small>Quita tudo</small><b class="n">${ml(D.fim)}</b><em>${D.mes.length} ${D.mes.length===1?'mês':'meses'}</em></div></div>
     <svg viewBox="0 0 ${W} ${H}" class="qvsv" role="img" aria-label="Quanto ainda deve, mês a mês"><rect x="0" y="${T}" width="${x12.toFixed(1)}" height="${Bt-T}" class="qvz"/>
       <path d="${path}L${W} ${Bt}L0 ${Bt}Z" class="qva"/><path d="${path}" class="qvl"/>
       <line x1="${x12.toFixed(1)}" x2="${x12.toFixed(1)}" y1="${T-6}" y2="${Bt}" class="qvm"/><circle cx="${x12.toFixed(1)}" cy="${y(r12).toFixed(1)}" r="3.5" class="qvc"/>
-      <text x="2" y="${T-5}" class="qvv">${kn(D.tot)}</text><text x="${(x12+5).toFixed(1)}" y="${(Math.min(y(r12)-6,Bt-6)).toFixed(1)}" class="qvv">${kn(r12)}</text>
-      <text x="0" y="${H-4}" class="qvx">hoje</text><text x="${x12.toFixed(1)}" y="${H-4}" text-anchor="middle" class="qvx b">12 meses</text><text x="${W}" y="${H-4}" text-anchor="end" class="qvx">${N-1>12?ml(ymAdd(ym0,N-1)):''}</text></svg>
+      <text x="2" y="${T-5}" class="qvv">${kn(D.tot)}</text>${r12>.5?`<text x="${(x12+5).toFixed(1)}" y="${(Math.min(y(r12)-6,Bt-6)).toFixed(1)}" class="qvv">${kn(r12)}</text>`:''}
+      <text x="0" y="${H-4}" class="qvx">hoje</text><text x="${x12.toFixed(1)}" y="${H-4}" text-anchor="${x12>W-30?'end':'middle'}" class="qvx b">12 meses</text><text x="${W}" y="${H-4}" text-anchor="end" class="qvx">${N-1>12?ml(ymAdd(ym0,N-1)):''}</text></svg>
     <p class="qvn">Quanto ainda vai dever ao fim de cada mês, se pagar tudo em dia.</p></div>`}
 function patComp(Pt,me){
   const B=balanco(Pt),PAS=r2(B.PC+B.PL);
@@ -6785,7 +6805,7 @@ function kpiComp(k,me,K){const I=K.I,t=today(),ym=t.slice(0,7),f0=v=>brl(v),it=(
     const pIt=B.parcIt.map(z=>({n:z.x.nome,v:k==='liq'?z.c:r2(z.c+z.l)})).filter(x=>x.v>.005),dIt=B.divIt.map(z=>({n:z.x.d.nome||'Dívida',v:k==='liq'?z.c:r2(z.c+z.l)})).filter(x=>x.v>.005);
     const L=[...fat.map(x=>it(x.n,'faturas de cartão',f0(x.v))),...pIt.map(x=>it(x.n,'parcelamento',f0(x.v))),...dIt.map(x=>it(x.n,'dívida',f0(x.v))),...(B.pc.ac?[it('Acertos a pagar','compras comuns',f0(B.pc.ac))]:[])];
     const den=k==='liq'?B.PC:I.PAS;
-    return (k==='end'?eq(['deve',brl0(den)],'÷',['tem',brl0(B.AT)],kfmt(k,K.v[k]))+divPerfilHTML(divPerfil(Pt.comp?Pt:Object.assign({},Pt,{comp:true}),B)):eq(['tem',brl0(B.AT)],'÷',['vence em 12 meses',brl0(den)],kfmt(k,K.v[k])))+atv+grp(k==='liq'?'Vence em 12 meses (passivo)':'Deve (passivo total)',brl(den),L,10)}
+    return (k==='end'?eq(['deve',brl0(den)],'÷',['tem',brl0(B.AT)],kfmt(k,K.v[k]))+divPerfilHTML(divPerfil(Pt.comp?Pt:Object.assign({},Pt,{comp:true}),B))+(()=>{try{return divCobHTML(divCob(me))}catch(e){console.error('cob',e);return ''}})():eq(['tem',brl0(B.AT)],'÷',['vence em 12 meses',brl0(den)],kfmt(k,K.v[k])))+atv+grp(k==='liq'?'Vence em 12 meses (passivo)':'Deve (passivo total)',brl(den),L,10)}
   if(k==='dia'){const V=K.V;if(!V||!V.ok)return '';
     return eq(['previsão do mês',brl0(V.prev)],'÷',['mediana',brl0(V.med)],kfmt(k,K.v[k]))+grp('Previsão do mês',brl(V.prev),[it('Gasto até hoje','dia a dia (variáveis)',f0(V.gasto)),it('Resto do mês',`${V.rest} dias × ${brl0(V.porDia)}/dia`,f0(V.restV))])+grp('Meses de referência',`mediana ${brl0(V.med)}`,V.meses.map(x=>it(MESL[+x.ym.slice(5)-1],'gasto do dia a dia',f0(x.v))))}
   if(k==='ren'){if(I.ret==null)return '<p class="sdm">Precisa de pelo menos 60 dias de rendimentos registrados.</p>';const cdiP=cdiPeriodo(I.de,t);
@@ -8372,7 +8392,7 @@ function vCart(){
   {const B=balanco(Pt);h+=grp('patrim',ic('patrimonio'),'Patrimônio líquido',Pt.liq,`tem ${brl0(B.AT)} · deve ${brl0(r2(B.PC+B.PL))}`,'',`<div class="card cxs pat">${patHead(Pt,me)}${patComp(Pt,me)}</div>`,'a')}
   h+=`<button class="cxs2" type="button" data-go="cartoes"><span class="cxi a">${ic('card')}</span><span class="cxm"><strong>Cartões</strong><small>${cards.length} cartões · ${cLim-cUse<0?`passou ${brl0(cUse-cLim)} do limite de ${brl0(cLim)}`:`${brl0(cLim-cUse)} livres de ${brl0(cLim)}`}</small></span><span class="go">›</span></button>`;
   const DB=divBlock(me);
-  h+=grp('dividas',I('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'),'Dívidas',-DB.D.tot,`${DB.D.at.length} ativa${DB.D.at.length===1?'':'s'}${DB.D.fim?' · livre em '+ymS(DB.D.fim):''}${DB.D.pv.length?' · '+DB.D.pv.length+' prevista'+(DB.D.pv.length>1?'s':''):''}`,'id="addDv"',DB.h,'c');
+  h+=grp('dividas',I('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'),'Dívidas',-DB.D.tot,`${DB.D.at.length} ativa${DB.D.at.length===1?'':'s'}${(()=>{try{const C=divCob(me);return C&&C.cov!=null?' · cobertura '+C.cov.toLocaleString('pt-BR',{maximumFractionDigits:1})+'x':''}catch(e){return ''}})()}${DB.D.fim?' · livre em '+ymS(DB.D.fim):''}${DB.D.pv.length?' · '+DB.D.pv.length+' prevista'+(DB.D.pv.length>1?'s':''):''}`,'id="addDv"',DB.h,'c');
   h+=grp('fixas',I('<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>'),'Receitas e contas fixas',tRec,`por mês · ${recR.length} receita${recR.length===1?'':'s'}, ${recD.length} conta${recD.length===1?'':'s'}`,'id="addRec"',
     S.recs.length?S.recs.slice().sort((a,b)=>(a.tipo===b.tipo?a.dia-b.dia:a.tipo==='receita'?-1:1)).map(r=>`<button class="cxr" type="button" data-rc="${esc(r.id)}"><span class="bk bk-d ${r.tipo==='receita'?'pos':''}"><b>${r.util==='ult'?'U':r.dia}</b></span><span class="cxm"><strong>${esc(r.nome)}${(r.dono||me)!==me?' '+whoChip(r.dono):''}</strong><small>${recDiaTxt(r)} · ${esc(r.categoria||'')}${conta(r.conta)?' · '+esc(conta(r.conta).nome):''}${r.ativo===false?' · pausada':''}</small></span><b class="n ${r.tipo==='receita'?'pos':''}">${r.varia?'≈ ':''}${r.tipo==='receita'?'+':'−'}${brl(recV(r))}</b></button>`).join(''):empty('Salário, adiantamento, aluguel, escola. Entram no fluxo de cada quinzena.'),'n');
   h+=grp('familia',ic('couple'),'Casa, família e empresa','','','',o4Rows(me),'');
