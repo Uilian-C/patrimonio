@@ -2894,7 +2894,32 @@ div.sbdr{cursor:default}.sbdf{font-weight:650}.sbdf b{font-size:17px}.sbds .sbdr
 /* etapa 3: navegação e resumo de uma linha */
 .topd[hidden]{display:none!important}
 .lx1{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;padding:10px 2px 12px;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--hair);margin-bottom:12px}
-.lx1 span{white-space:nowrap}.lx1 b{font-size:14.5px;margin-left:3px}
+.lx1{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px!important;padding:8px 2px 12px!important}
+.lxk{display:grid;gap:1px;min-width:0}.lxk.rs{text-align:right}
+.lxk small{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:4px}.lxk.rs small{justify-content:flex-end}
+.lxk small i{font-style:normal;display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;font-size:10px;font-weight:700}
+.lxk.in small i{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}.lxk.out small i{background:color-mix(in srgb,var(--crit) 18%,transparent);color:var(--crit)}
+.lxk b{font-size:17px;font-weight:650;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lxk.in b{color:var(--good)}.lxk.rs.neg b{color:var(--crit)}
+.lxbar{grid-column:1/-1;display:flex;gap:3px;height:4px;margin-top:4px}.lxbar i{display:block;border-radius:2px;min-width:2px}.lxbar .in{background:var(--good)}.lxbar .out{background:var(--crit);opacity:.75}
+.lx{position:relative}
+.lx::before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:2px;background:var(--hair)}
+.lx.lx-in::before{background:var(--good)}.lx.lx-out::before{background:color-mix(in srgb,var(--crit) 70%,transparent)}.lx.lx-tr::before{background:var(--accent);opacity:.7}
+.lx .pgsi{margin-left:6px}
+.lx.lx-out .lxv{color:var(--ink)}.lx.lx-tr .lxv{color:var(--muted)}
+.lxdh{align-items:flex-end!important}
+.lxdh>span:first-child{display:flex;align-items:baseline;gap:8px}
+.lxdn{font-style:normal;font-size:11px;font-weight:600;color:var(--faint);padding:1px 7px;border-radius:999px;background:var(--sunk)}.lxdn.pos{color:var(--good)}
+.lxds{display:flex;align-items:baseline;gap:5px;font-size:13px;font-weight:650;color:var(--ink)}.lxds small{font-size:10.5px;font-weight:500;color:var(--faint);text-transform:lowercase}.lxds.neg{color:var(--crit)}
+.lxd.fut .lx{opacity:.82}.lxd.fut .lxds{color:var(--muted)}
+.lxnowd{background:none!important;border:0!important;box-shadow:none!important}
+.lxnow{display:flex;align-items:center;gap:8px;margin:14px 0 0;padding-left:2px;font-size:12px;font-weight:600;color:var(--accent)}
+.lxnow i{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent);animation:lxp 2.4s ease-in-out infinite}
+.lxnow span{flex:1;display:flex;align-items:center;gap:8px}.lxnow span::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 55%,transparent),transparent)}
+.lxnow b{font-size:13.5px;color:var(--ink)}
+@keyframes lxp{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--accent) 0%,transparent)}}
+@media (prefers-reduced-motion:reduce){.lxnow i{animation:none}}
+
 .pgsx{gap:6px;margin-bottom:10px}.pgst{padding:6px 8px;border-radius:10px}.pgst em{display:none}.pgst b{font-size:13px}.pgst small{font-size:10.5px}
 
 /* decisões: resultado × livre lado a lado */
@@ -6310,13 +6335,17 @@ function lstPanel(its,ATR){const D=its.filter(x=>x.kind==='despesa').map(x=>({x,
   return `<div class="pgsx"><div class="pgsh"><span><b>${tot?Math.round(b.ok/tot*100):0}% pago</b> das saídas da lista</span></div>
     <div class="pgsb" role="img" aria-label="Pago ${brl0(b.ok)}, até 7 dias ${brl0(b.soon)}, em aberto ${brl0(b.open)}, vencido ${brl0(b.late)}"><i class="ok" style="width:${pc('ok')}"></i><i class="soon" style="width:${pc('soon')}"></i><i class="open" style="width:${pc('open')}"></i><i class="late" style="width:${pc('late')}"></i></div>
     <div class="pgsg">${ATR?tile('late','atr','Vencido',ATR.tp,ATR.pag.length,!ATR.pag.length):tile('late','late','Vencido',b.late,n.late,!n.late)}${tile('soon','prox','Até 7 dias',b.soon,n.soon,!n.soon)}${tile('open','pend','Em aberto',ab,na,!na)}${tile('ok','pago','Pago',b.ok,n.ok,!n.ok)}</div></div>`}
+function lxSum(e,s,tip){const r=e-s,tot=e+s||1;
+  return `<div class="lx1" title="${esc(tip)}"><div class="lxk in"><small><i>↓</i>Entradas</small><b class="n">+${brl0(e)}</b></div><div class="lxk out"><small><i>↑</i>Saídas</small><b class="n">−${brl0(s)}</b></div><div class="lxk rs ${r<0?'neg':'pos'}"><small>Resultado</small><b class="n">${r<0?'−':'+'}${brl0(Math.abs(r))}</b></div>
+    <div class="lxbar" aria-hidden="true"><i class="in" style="width:${(e/tot*100).toFixed(1)}%"></i><i class="out" style="width:${(s/tot*100).toFixed(1)}%"></i></div></div>`}
 function lrow(x,showD){
   const l=x.l,O={transf:['swap','Transferência'],pagfat:['receipt','Pagamento de fatura'],ajuste:['coin','Ajuste de saldo']}[l.tipo];
   const ico=O?`<span class="lxi">${ic(O[0])}</span>`:catBubble(l.categoria||'Outros');
   const srcN=x.isC?cardName(x.i.c):l.tipo==='transf'?`${(conta(l.conta)||{}).nome||'—'} → ${(conta(l.destino)||{}).nome||'outra conta'}`:l.tipo==='pagfat'?`${(conta(l.conta)||{}).nome||''} → ${cardName(card(l.cartao))}`:(x.src||{}).nome||'';
   const sub=[O?null:(l.subcategoria||l.categoria||'Outros'),srcN].filter(Boolean).join(' · ');
   const s=lst(x),t0=today(),late=(x.pend||x.prev)&&x.d&&x.d<t0,st0=late?`<span class="pq late">em atraso · ${diffD(x.d,t0)}d</span>`:x.pend?`<span class="pq pend">${(x.tipo||(x.l&&x.l.tipo))==='receita'?'a receber':'pendente'}</span>`:x.proj?'<span class="pq">prevista</span>':(x.d&&x.d>t0&&x.src!=='card'&&!(x.l&&x.l.cartao))?'<span class="pq">agendado</span>':'';
-  return `<button type="button" class="lx ${s?'pg-'+s.k:''}" data-l="${esc(l.id)}"><span class="pgsi">${ico}</span><span class="lxm"><b>${esc(descSemParc(l.desc||(O&&O[1])||''))} ${x.i?parcBadge(l.desc,x.i.j,x.i.N):''}${s?'':st0}</b><small>${showD&&x.d?fdate(x.d).slice(0,5)+(x.d.slice(0,4)!==today().slice(0,4)?'/'+x.d.slice(2,4):'')+' · ':''}${esc(sub)}${x.i&&x.i.comum?' · <span class="cm">Comum</span>':''}${(l.tags||[]).length?' '+l.tags.slice(0,2).map(t=>{const tg=cfg().tags.find(y=>y.nome===t);return `<span class="ltg" style="--tc:${tg?tg.cor:'var(--muted)'}">${esc(t)}</span>`}).join(''):''}</small></span><span class="pgsr"><span class="lxv n ${x.v>0?'pos':''}">${x.v>0?'+':'−'}${brl(Math.abs(x.v))}</span>${s?`<span class="pgsl ${s.k}">${s.k==='ok'?ic('check'):''}${esc(s.t)}</span>`:''}</span></button>`;
+  const dir=l.tipo==='transf'||l.tipo==='pagfat'||l.tipo==='ajuste'?'tr':x.v>0?'in':'out';
+  return `<button type="button" class="lx lx-${dir} ${s?'pg-'+s.k:''}" data-l="${esc(l.id)}"><span class="pgsi">${ico}</span><span class="lxm"><b>${esc(descSemParc(l.desc||(O&&O[1])||''))} ${x.i?parcBadge(l.desc,x.i.j,x.i.N):''}${s?'':st0}</b><small>${showD&&x.d?fdate(x.d).slice(0,5)+(x.d.slice(0,4)!==today().slice(0,4)?'/'+x.d.slice(2,4):'')+' · ':''}${esc(sub)}${x.i&&x.i.comum?' · <span class="cm">Comum</span>':''}${(l.tags||[]).length?' '+l.tags.slice(0,2).map(t=>{const tg=cfg().tags.find(y=>y.nome===t);return `<span class="ltg" style="--tc:${tg?tg.cor:'var(--muted)'}">${esc(t)}</span>`}).join(''):''}</small></span><span class="pgsr"><span class="lxv n ${x.v>0?'pos':''}">${x.v>0?'+':'−'}${brl(Math.abs(x.v))}</span>${s?`<span class="pgsl ${s.k}">${s.k==='ok'?ic('check'):''}${esc(s.t)}</span>`:''}</span></button>`;
 }
 function vLanc(){
   const el=$('#v-lanc');if(!ready()){el.innerHTML=loading();return}
@@ -6326,9 +6355,9 @@ function vLanc(){
   const ent=sum(its.filter(x=>x.kind==='receita'),x=>x.v),sai=-sum(its.filter(x=>x.kind==='despesa'),x=>x.v),af=lfActive(),entP=sum(its.filter(x=>x.kind==='receita'&&(x.prev||x.pend)),x=>x.v),saiP=-sum(its.filter(x=>x.kind==='despesa'&&(x.prev||x.pend)),x=>x.v);
   let h=`<div class="lxh">
     <div class="lxm2">${(LF.per||'mes')==='mes'||LF.per==='ano'||LF.per==='m3'||LF.per==='m12'?`<button class="navb" type="button" data-m="-1" aria-label="Mês anterior">‹</button>`:'<span></span>'}<b>${(()=>{const R=lfYms();if(!R)return MESL[+LF.ym.slice(5)-1]+(LF.ym.slice(0,4)!==t.slice(0,4)?' '+LF.ym.slice(0,4):'');if(LF.per==='ano')return 'Ano de '+LF.ym.slice(0,4);if(LF.per==='tudo')return 'Todo o período';return `${MES[+R[0].slice(5)-1]}/${R[0].slice(2,4)} – ${MES[+R[1].slice(5)-1]}/${R[1].slice(2,4)}`})()}</b>${(LF.per||'mes')!=='tudo'?`<button class="navb" type="button" data-m="1" aria-label="Próximo mês">›</button>`:'<span></span>'}</div>
-    ${(()=>{const cx=(LF.per||'mes')==='mes'&&!af.filter(f=>f[0]!=='sit'||LF.sit!=='atr').length;if(cx){try{const F=mesFluxo(LF.ym,ME()),R=F.R,Pv=F.Pv,res=F.final-F.inicial,eN=R.rec+Pv.rec,oth=(R.ac||0)+(Pv.ac||0)+(R.res||0)+(R.aj||0)+(Pv.res||0)+(Pv.aj||0)+(Pv.cv||0)+(Pv.gab||0),sN=eN+oth-res,ac=(R.ac||0)+(Pv.ac||0);
-      return `<div class="lx1" title="Caixa do mês, sua parte · faturas pelo vencimento · vira para ${MES[+ymAdd(LF.ym,1).slice(5)-1]} com ${brl0(F.final)}"><span>Entra <b class="n pos">+${brl0(eN)}</b></span><span>Sai <b class="n neg">−${brl0(sN)}</b></span><span>Resultado <b class="n ${res<0?'neg':''}">${res<0?'−':'+'}${brl0(Math.abs(res))}</b></span></div>`}catch(e){console.error(e)}}
-      return `<div class="lx1" title="Soma dos lançamentos filtrados (valor cheio, compras pela data)"><span>Entra <b class="n pos">+${brl0(ent)}</b></span><span>Sai <b class="n neg">−${brl0(sai)}</b></span><span>Resultado <b class="n ${ent-sai<0?'neg':''}">${ent-sai<0?'−':'+'}${brl0(Math.abs(ent-sai))}</b></span></div>`})()}
+    ${(()=>{const cx=(LF.per||'mes')==='mes'&&!af.filter(f=>f[0]!=='sit'||LF.sit!=='atr').length;if(cx){try{const F=mesFluxo(LF.ym,ME()),R=F.R,Pv=F.Pv,res=F.final-F.inicial,eN=R.rec+Pv.rec,sN=r2(eN-res),ac=(R.ac||0)+(Pv.ac||0);
+      return lxSum(eN,sN,`Caixa do mês, sua parte · faturas pelo vencimento · vira para ${MES[+ymAdd(LF.ym,1).slice(5)-1]} com ${brl0(F.final)}`)}catch(e){console.error(e)}}
+      return lxSum(ent,sai,'Soma dos lançamentos filtrados (valor cheio, compras pela data)')})()}
     <div class="lxt"><div class="seg seg-sm" role="group" aria-label="Visualização"><button type="button" data-lv="extrato" aria-pressed="${view==='extrato'}">Extrato</button><button type="button" data-lv="origem" aria-pressed="${view==='origem'}" title="Cartões e contas">Por origem</button></div>
       <button type="button" class="lxb ${LF.q?'on':''}" id="lxs" aria-label="Buscar">${ic('search')}</button><button type="button" class="lxb ${af.length?'on':''}" id="lxf" aria-label="Filtros">${ic('filter')}${af.length?`<i>${af.length}</i>`:''}</button><button type="button" class="lxb" id="lxe" aria-label="Exportar">${ic('share')}</button></div>
     <div class="lxq" ${LF.q||LF.qOpen?'':'hidden'}>${ic('search')}<input id="lq" type="text" enterkeyhint="search" autocomplete="off" placeholder="Descrição, categoria, etiqueta ou valor" value="${esc(LF.q)}" aria-label="Buscar"><button type="button" id="lqx" aria-label="Limpar">${ic('close')}</button></div>
@@ -6346,7 +6375,12 @@ function vLanc(){
   }else if(view==='extrato'){
     const days={};its.forEach(x=>{(days[x.d]=days[x.d]||[]).push(x)});
     const dl=d=>d===t?'Hoje':d===addD(t,-1)?'Ontem':d===addD(t,1)?'Amanhã':`${['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'][new Date(d+'T12:00:00').getDay()]}, ${+d.slice(8)} ${MES[+d.slice(5,7)-1]}`;
-    h+=Object.keys(days).sort()[LF.ord==='antigo'?'slice':'reverse']().map(d=>{const g=days[d].sort((a,b)=>a.v-b.v),tot=sum(g,x=>x.v);return `<div class="lxd"><div class="lxdh"><span>${dl(d)}${d>t?' <span class="pq">futuro</span>':''}</span><span class="n ${tot>0?'pos':''}">${tot>0?'+':'−'}${brl(Math.abs(tot))}</span></div>${g.map(lrow).join('')}</div>`}).join('');
+    const me=ME(),sOk=!af.length&&!LF.q,keys=Object.keys(days).sort()[LF.ord==='antigo'?'slice':'reverse'](),fim=keys.length?keys.reduce((a,b)=>a>b?a:b):t;let sim=null;
+    const sal=d=>{if(!sOk)return null;try{if(d<=t)return realBal(me,d);if(!sim)sim=caixaSim(me,fim);const z=sim.dias.find(x=>x.d===d);return z?z.v:null}catch(e){return null}};
+    const nowRow=()=>{const v=sal(t);return `<div class="lxd lxnowd"><div class="lxnow"><i></i><span>Agora</span>${v!=null?`<b class="n ${v<0?'neg':''}">saldo ${v<0?'−':''}${brl(Math.abs(v))}</b>`:''}</div></div>`};
+    let nowDone=!keys.some(d=>d>t)||!keys.some(d=>d<=t)||LF.ord==='antigo';
+    h+=keys.map(d=>{const g=days[d].sort((a,b)=>a.v-b.v),tot=sum(g,x=>x.v),v=d===t?null:sal(d);let pre='';if(!nowDone&&d<=t){pre=nowRow();nowDone=true}
+      return `${pre}<div class="lxd ${d>t?'fut':''}"><div class="lxdh"><span>${dl(d)}<em class="lxdn n ${tot>0?'pos':''}">${tot>0?'+':'−'}${brl0(Math.abs(tot))}</em></span>${v!=null?`<span class="lxds n ${v<0?'neg':''}"><small>${d>t?'previsto':'saldo'}</small>${v<0?'−':''}${brl(Math.abs(v))}</span>`:''}</div>${g.map(lrow).join('')}</div>`}).join('');
   }else{
     const by={};its.forEach(x=>{const k=x.isC?'c|'+x.i.c.id+'|'+x.i.due:'a|'+((x.src||{}).id||'_');(by[k]=by[k]||[]).push(x)});
     h+=Object.keys(by).sort((a,b)=>(a[0]+(a.split('|')[2]||'')).localeCompare(b[0]+(b.split('|')[2]||''))).map(k=>{const g=by[k].sort((a,b)=>b.d.localeCompare(a.d)),f=g[0],tot=sum(g,x=>x.v);
