@@ -1488,12 +1488,13 @@ html:has(#overlay:not([hidden])),html:has(#overlay:not([hidden])) body{overflow:
 .fsm .sdot{width:6px;height:6px}
 .fsb b{font-size:13.5px;font-weight:650;color:var(--ink);white-space:nowrap}.fsb.fu b{color:var(--muted)}.fsb.on b{color:var(--accent)}
 .fsc0 .ch{margin-bottom:10px}
-.upk{display:grid;gap:10px;width:100%;text-align:left;margin:0 0 14px;padding:16px;border-radius:22px;border:1px solid color-mix(in srgb,var(--cc) 55%,transparent);background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--cc) 26%,transparent),transparent 60%),var(--surface);color:var(--ink);box-shadow:0 10px 30px -18px color-mix(in srgb,var(--cc) 80%,transparent)}
-.upk-k{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}.upk-k svg{width:14px;height:14px}
-.upk-m{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px}.upk-m strong{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.1}.upk-m small{font-size:12.5px;color:var(--muted)}
-.upk-m .cglyph,.upk-m>svg,.upk-m>span:first-child{transform:scale(1.25);transform-origin:left center;margin-right:6px}
-.upk .go{font-size:22px;color:var(--muted)}
-.upk-n{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);padding-top:10px;border-top:1px solid var(--hair)}.upk-n span{display:inline-flex;align-items:center;gap:5px}.upk-n b{color:var(--ink)}
+.upk{display:grid;grid-template-columns:auto auto 1fr auto auto;align-items:center;gap:10px;width:100%;text-align:left;margin:0 0 12px;padding:10px 14px;border-radius:16px;border:1px solid color-mix(in srgb,var(--cc) 50%,transparent);background:linear-gradient(90deg,color-mix(in srgb,var(--cc) 20%,transparent),transparent 70%),var(--surface);color:var(--ink)}
+.upk-k{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);white-space:nowrap}.upk-k svg{width:13px;height:13px}
+.upk strong{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.upk small{font-size:12px;color:var(--muted);white-space:nowrap}.upk .go{font-size:18px;color:var(--muted)}
+.upver{display:grid;gap:4px;padding:14px;border-radius:18px;margin:0 0 12px;background:var(--sunk)}.upver b{font-size:19px}.upver>span{font-size:12.5px;color:var(--muted)}
+.upver.ok b{color:var(--good)}.upver.warn b{color:var(--warn)}.upver.crit b{color:var(--crit)}
+.upcmp{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.upcmp>span{display:grid;gap:1px}.upcmp small{font-size:11px;color:var(--muted)}.upcmp b{font-size:16px;color:var(--ink)!important}.upcmp b.neg{color:var(--crit)!important}.upcmp em{font-style:normal;font-size:11px;color:var(--muted)}
+.upsv{display:block;font-size:11.5px;font-weight:600;margin-top:2px}.upsv.ok{color:var(--good)}.upsv.warn{color:var(--warn)}.upsv.crit{color:var(--crit)}
 .upv{display:grid;gap:6px;margin:4px 0 14px}.upv span{font-size:12px;color:var(--muted)}.upv input{font-size:22px;font-weight:650;padding:12px 14px;border-radius:14px;border:1px solid var(--hair);background:var(--sunk);color:var(--ink)}
 .upr{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--hair)}.upr.top{border:1px solid color-mix(in srgb,var(--cc) 50%,transparent);border-radius:18px;padding:14px;background:color-mix(in srgb,var(--cc) 10%,var(--sunk))}
 .upr.off{opacity:.6}.upm{display:grid;gap:2px;min-width:0}.upm strong{font-size:15px;display:flex;align-items:center;gap:8px}.upm small{font-size:12px;color:var(--muted)}
@@ -7899,15 +7900,21 @@ function cardPick(valor){const me=ME(),all=S.cards.filter(c=>c.ativo!==false&&+c
   const ok=R.filter(x=>x.ok).sort((a,b)=>(b.cxOk-a.cxOk)||(b.dias-a.dias)||(b.ret-a.ret)||(b.st.disp-a.st.disp)),no=R.filter(x=>!x.ok);
   return {v,tipica:!(valor>0),ok,no}}
 function upickHTML(){const P=cardPick(0),b=P.ok[0];if(!b)return '';
-  return `<button type="button" class="upk" data-upick="1" style="--cc:${esc(b.c.cor||'var(--accent)')}"><span class="upk-k">${ic('spark')}Use agora</span>
-    <span class="upk-m">${cardGlyph(b.c)}<span><strong>${esc(b.c.nome)}</strong><small>${b.why.slice(0,2).join(' · ')}</small></span><span class="go">›</span></span>
-    ${P.ok.length>1?`<span class="upk-n">depois: ${P.ok.slice(1,3).map(x=>`<span><i class="cdot" style="background:${esc(x.c.cor||'var(--accent)')}"></i>${esc(x.c.nome)} <b class="n">${x.dias}d</b></span>`).join('')}</span>`:''}</button>`}
+  return `<button type="button" class="upk" data-upick="1" style="--cc:${esc(b.c.cor||'var(--accent)')}"><span class="upk-k">${ic('spark')}Use agora</span>${cardGlyph(b.c)}<strong>${esc(b.c.nome)}</strong><small>${b.dias}d${b.cx!=null?(b.cx>=0?' · caixa cobre':' · caixa aperta'):''}</small><span class="go">›</span></button>`}
+function pickSim(P){const me=ME(),v=P.v,t=today(),lab={ok:['ok','Cabe'],aperta:['warn','Aperta o caixa'],neg:['crit','Falta caixa'],lim:['crit','Sem limite']};
+  const av=f=>{try{return simAvalia(me,v,f,t)}catch(e){return null}},cards=P.ok.map(x=>({x,R:av({k:'card',c:x.c.id,n:1})})).filter(z=>z.R),pix=av({k:'conta',a:contaPadrao()});
+  const rk={ok:0,aperta:1,neg:2,lim:3};cards.sort((a,b)=>rk[a.R.st]-rk[b.R.st]||b.x.dias-a.x.dias||b.x.ret-a.x.ret);return {cards,pix,lab}}
 function openCardPick(){let val=0;
-  const draw=sh=>{const P=cardPick(val),b=P.ok[0],row=(x,i)=>`<div class="upr ${i===0?'top':''}" style="--cc:${esc(x.c.cor||'var(--accent)')}">${cardGlyph(x.c)}<span class="upm"><strong>${esc(x.c.nome)}${i===0?' <span class="pill ok">melhor agora</span>':''}</strong><small>${x.why.join(' · ')}</small>${limBar(x.st,x.st.atual)}</span>${i===0?'':`<button type="button" class="lk" data-upl="${esc(x.c.id)}">Usar ›</button>`}</div>`;
-    sh.querySelector('#upx').innerHTML=`${b?`${row(b,0)}<button class="btn primary upgo" type="button" data-upl="${esc(b.c.id)}">${ic('check')} Registrar compra no ${esc(b.c.nome)}</button>`:'<p class="note">Nenhum cartão aguenta essa compra agora.</p>'}
+  const draw=sh=>{const P0=cardPick(val),PS=val>0?pickSim(P0):null,P=PS?Object.assign({},P0,{ok:PS.cards.map(z=>Object.assign(z.x,{R:z.R}))}):P0,b=P.ok[0],row=(x,i)=>`<div class="upr ${i===0?'top':''}" style="--cc:${esc(x.c.cor||'var(--accent)')}">${cardGlyph(x.c)}<span class="upm"><strong>${esc(x.c.nome)}${i===0?' <span class="pill ok">melhor agora</span>':''}</strong><small>${x.why.join(' · ')}</small>${x.R?`<span class="upsv ${PS.lab[x.R.st][0]}">${PS.lab[x.R.st][1]} · caixa mínimo ${x.R.b1.v<0?'−':''}${brl0(Math.abs(x.R.b1.v))} em ${fdate(x.R.b1.d).slice(0,5)}</span>`:''}${limBar(x.st,x.st.atual)}</span>${i===0?'':`<button type="button" class="lk" data-upl="${esc(x.c.id)}">Usar ›</button>`}</div>`;
+    const vd=PS&&b?b.R.st:null,pz=PS&&PS.pix;
+    sh.querySelector('#upx').innerHTML=`${PS?`<div class="upver ${vd?PS.lab[vd][0]:'crit'}"><b>${vd==='ok'?'Pode comprar':vd==='aperta'?'Pode, mas aperta':'Melhor não agora'}</b><span>${vd==='ok'?`no ${esc(b.c.nome)}, o caixa segue positivo depois de pagar`:vd==='aperta'?'o caixa fica abaixo do colchão de segurança':'nenhuma forma deixa o caixa positivo'}</span>
+        ${pz?`<span class="upcmp"><span><small>No cartão</small><b class="n">${b?brl0(b.R.b1.v):'—'}</b><em>menor caixa</em></span><span><small>No Pix / débito</small><b class="n ${pz.b1.v<0?'neg':''}">${brl0(pz.b1.v)}</b><em>${PS.lab[pz.st][1].toLowerCase()}</em></span></span>`:''}</div>`:''}
+      ${b?`${row(b,0)}<button class="btn primary upgo" type="button" data-upl="${esc(b.c.id)}">${ic('check')} Registrar compra no ${esc(b.c.nome)}</button>`:'<p class="note">Nenhum cartão aguenta essa compra agora.</p>'}
       ${P.ok.length>1?`<p class="lbl">Outras opções</p>${P.ok.slice(1).map((x,i)=>row(x,i+1)).join('')}`:''}
       ${P.no.length?`<p class="lbl">Evite agora</p>${P.no.map(x=>`<div class="upr off">${cardGlyph(x.c)}<span class="upm"><strong>${esc(x.c.nome)}</strong><small>${x.bad}</small></span></div>`).join('')}`:''}
-      <p class="note">${P.tipica?`Considerando uma compra típica sua (${brl0(P.v)}). Digite o valor para precisão.`:`Para uma compra de ${brl(P.v)}.`}</p>`;
+      <p class="note">${P.tipica?`Considerando uma compra típica sua (${brl0(P.v)}). Digite o valor para ver se cabe no caixa.`:`Para uma compra de ${brl(P.v)}, com tudo o que já está previsto.`}</p>
+      ${val>0?`<button type="button" class="lk" id="up-sim">Parcelar, ver o stop da categoria ou criar ordem › Posso comprar?</button>`:''}`;
+    const us=sh.querySelector('#up-sim');if(us)us.onclick=()=>{closeSheet();openSimCompra({v:val,f:b?{k:'card',c:b.c.id,n:1}:undefined})};
     sh.querySelectorAll('[data-upl]').forEach(x=>x.onclick=()=>{const id=x.dataset.upl;closeSheet();openLanc(Object.assign({tipo:'despesa',cartao:id,data:today()},val>0?{valor:val}:{}))})};
   openSheet(`<h2>Qual cartão usar?</h2><label class="upv"><span>Quanto vai pagar?</span><input id="up-v" inputmode="decimal" placeholder="opcional" autocomplete="off"></label><div id="upx"></div>`,sh=>{draw(sh);const i=sh.querySelector('#up-v');i.oninput=()=>{const s=String(i.value).trim();val=+(/,/.test(s)?s.replace(/\./g,'').replace(',','.'):s)||0;draw(sh)}})}
 function fatStripScroll(root){root.querySelectorAll('.fxs').forEach(s=>{const b=s.querySelector('.fsb.on');if(b)s.scrollLeft=Math.max(0,b.offsetLeft-(s.clientWidth-b.offsetWidth)/2)})}
