@@ -1476,6 +1476,18 @@ html:has(#overlay:not([hidden])),html:has(#overlay:not([hidden])) body{overflow:
 .acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:2px 0}.acts::-webkit-scrollbar{display:none}
 .acts button{min-width:0;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 4px;border-radius:16px!important;border-radius:99px;border:1px solid var(--hair);background:transparent;color:var(--ink);font:inherit;font-size:12px;font-weight:550;white-space:nowrap}
 .acts svg{width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fxs{overflow-x:auto;overflow-y:hidden;margin:0 -16px 14px;padding:2px 16px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}.fxs::-webkit-scrollbar{display:none}
+.fsti{position:relative;height:128px}
+.fsv{position:absolute;left:0;top:0;pointer-events:none;z-index:2;overflow:visible}
+.fsl{fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.fsd{stroke-dasharray:5 6;opacity:.8}
+.fsp{fill:var(--accent);stroke:var(--surface);stroke-width:2}.fsp.fu{fill:var(--surface);stroke:var(--accent);stroke-width:2}.fsp.on{fill:var(--accent);stroke:color-mix(in srgb,var(--accent) 35%,transparent);stroke-width:6}
+.fsb{position:absolute;top:0;height:128px;border:1px solid transparent;border-radius:18px;background:var(--sunk);padding:12px 6px 12px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;scroll-snap-align:center;transition:background .2s,border-color .2s,transform .2s;color:var(--muted)}
+.fsb:active{transform:scale(.97)}
+.fsb.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--sunk));color:var(--ink)}
+.fsm{font-size:13px;font-weight:600;display:flex;align-items:center;gap:5px;text-transform:lowercase}.fsb.on .fsm{color:var(--ink)}
+.fsm .sdot{width:6px;height:6px}
+.fsb b{font-size:13.5px;font-weight:650;color:var(--ink);white-space:nowrap}.fsb.fu b{color:var(--muted)}.fsb.on b{color:var(--accent)}
+.fsc0 .ch{margin-bottom:10px}
 .mper{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--hair);padding-top:14px}.mper b{font-size:15px;font-weight:600}.mper .navb{width:30px;height:30px;border:0;background:var(--sunk)}
 .cflow>summary{display:grid;grid-template-columns:1fr auto 16px;gap:10px;align-items:center;list-style:none;cursor:pointer;font-size:13.5px;color:var(--muted);padding:2px 0}.cflow>summary::-webkit-details-marker{display:none}.cflow>summary b{color:var(--ink);font-weight:600;margin-left:4px}
 .cflow>summary .chev{width:15px;height:15px;stroke:var(--faint);fill:none;stroke-width:2;transition:transform .2s}.cflow[open]>summary .chev{transform:rotate(180deg)}
@@ -7300,7 +7312,8 @@ function openCardDet(c){
     const paga=fatPaga(c.id,ym),fech=fechou(c,close),status=paga?['Paga','ok']:today()>due?['Vencida','crit']:fech?['Fechada','warn']:['Aberta','acc'];
     const K=fatComp(c,ym,its),cats={};its.filter(i=>i.tipo==='despesa').forEach(i=>{const k=i.l.categoria||'Outros';cats[k]=(cats[k]||0)+i.valor});if(use)FR.forEach(f=>{const k=f.r.categoria||'Assinaturas';cats[k]=(cats[k]||0)+f.v});const ca=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,4),cmx=ca.length?ca[0][1]:1;
     const cta=conta(c.conta),lk=st.pct>=.9?'var(--crit)':st.pct>=.7?'var(--warn)':'var(--accent)';
-    sh.querySelector('#cdx').innerHTML=`
+    const nowF=st0.ym||baseDue({data:today()},c);
+    sh.querySelector('#cdx').innerHTML=`${fatStrip(fatSerie([c],nowF),ym,'data-cym')}
       <div class="hx">
         <div class="hxs">${cardGlyph(c)}<span>${esc([c.bandeira,c.final?'final '+c.final:''].filter(Boolean).join(' · '))}${PADR().cartao===c.id?' · padrão':''}${cta?' · paga pela '+esc(cta.nome):''}</span></div>
         <span class="hxk"><i class="sdot ${status[1]}"></i>${status[0]} · fecha ${fdate(close).slice(0,5)} · vence ${fdate(due).slice(0,5)}</span>
@@ -7310,7 +7323,6 @@ function openCardDet(c){
         <div class="hxl"><span class="uln"><i style="width:${Math.min(st.pct,1)*100}%;background:${lk}"></i></span><span class="hxm"><span><b class="n ${st.disp<0?'neg':''}">${brl0(st.disp)}</b> livres de ${brl0(st.lim)}</span><span>${pctf(st.pct)} usado</span></span></div>
       </div>
       <div class="acts"><button type="button" data-cda="ext">${ic('list')}Extrato</button><button type="button" data-cda="conf">${ICN.swap}Conciliar</button><button type="button" data-cda="hist">${ICN.clock}Faturas</button><button type="button" data-cda="an">${ic('spark')}Analisar</button></div>
-      <div class="mper"><button class="navb" type="button" data-pm="-1" aria-label="Fatura anterior"></button><b>Fatura de ${MESL[+ym.slice(5)-1].toLowerCase()}</b><button class="navb" type="button" data-pm="1" aria-label="Próxima fatura"></button></div>
       <section class="cds" id="cd-an"><div class="cdsh"><h3>Composição da fatura</h3><small>${use&&K.prev?'≈ ':''}${brl(tot)}</small></div>
         ${(()=>{const sg=[['parc',K.parc],['fix',K.fix],['prev',use?K.prev:0],['avu',Math.max(K.avu,0)]].filter(x=>x[1]>.005),bt=sum(sg,x=>x[1])||1,pl=(n,a,b)=>n+' '+(n===1?a:b);
           const rows=[['parc',K.parc,K.n.parc?`${pl(K.n.parc,'parcela','parcelas')} nesta fatura${st.fut>.005?` · ${brl0(st.fut)} nas próximas`:''}`:'nenhuma parcela nesta fatura'],
@@ -7337,6 +7349,8 @@ function openCardDet(c){
         return `<div class="cdsh"><h3>Lançamentos da fatura</h3><small>${F.length}</small></div>
         ${ks.length>1?`<div class="fchips lkf">${[['','Todos',its.length]].concat(ks.map(k=>[k,{parc:'Parcelas',fix:'Fixos',avu:'Avulsos'}[k],K.n[k]])).map(([k,n,q])=>`<button type="button" class="chip" data-lk="${k}" aria-pressed="${LK===k}">${n} · ${q}</button>`).join('')}</div>`:''}
         ${F.length?Object.entries(dd).sort((a,b)=>b[0].localeCompare(a[0])).map(([d,g])=>`<div class="cdd"><div class="cddh"><span>${fdate(d)} · ${['domingo','segunda','terça','quarta','quinta','sexta','sábado'][new Date(d+'T12:00:00').getDay()]}</span><span class="n">${brl(sum(g,i=>i.tipo==='receita'?-i.valor:i.valor))}</span></div>${g.map(i=>`<button class="cdi rl rl-${i.tipo==='receita'?'in':'out'}" type="button" data-l="${esc(i.l.id)}">${catBubble(i.l.categoria||'Outros','sm')}<span class="cdm"><strong>${esc(descSemParc(i.l.desc))}${i.N>1?` <span class="pq ${i.j===i.N?'last':''}">${i.j}/${i.N}</span>`:''}</strong><small>${esc(i.l.categoria||'Outros')} · ${i.tipo==='receita'?'estorno':i.comum?'Comum':'Pessoal'}${i.l.rec?' · fixo':''}</small></span><b class="n ${i.tipo==='receita'?'pos':''}">${i.tipo==='receita'?'+':'−'}${brl(i.valor)}</b></button>`).join('')}</div>`).join(''):'<p class="note">Nenhum lançamento nesta fatura.</p>'}`})()}</section>`;
+    if(!sh.__fs){sh.__fs=1;requestAnimationFrame(()=>fatStripScroll(sh))}
+    sh.querySelectorAll('[data-cym]').forEach(b=>b.onclick=()=>{const sc=b.closest('.fxs').scrollLeft;ym=b.dataset.cym;draw(sh);const s=sh.querySelector('.fxs');if(s){s.scrollLeft=sc;const o=s.querySelector('.fsb.on');o&&s.scrollTo({left:Math.max(0,o.offsetLeft-(s.clientWidth-o.offsetWidth)/2),behavior:'smooth'})}});
     sh.querySelectorAll('[data-cda]').forEach(b=>b.onclick=()=>{const k=b.dataset.cda;if(k==='conf')openConfFat(c,ym);else if(k==='hist')openFatHist(c,y=>{ym=y});else{const t=sh.querySelector(k==='ext'?'#cd-ext':'#cd-an');t&&t.scrollIntoView({behavior:'smooth',block:'start'})}});
     sh.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{ym=ymAdd(ym,+b.dataset.pm);draw(sh)});
     sh.querySelectorAll('[data-fpv]').forEach(b=>b.onclick=()=>{FPREV=b.dataset.fpv==='1';LSset('pt-fprev',FPREV?'1':'0');draw(sh)});
@@ -7779,6 +7793,21 @@ function parcDash(fut,arr){
   return `<div class="kpis pdk"><div><span>A vencer</span><b class="n">${brl0(tot)}</b></div><div><span>Próxima fatura</span><b class="n">${brl0(by[nx])}</b><small>${ymS(nx)}</small></div><div><span>Compras</span><b class="n">${arr.length}</b></div><div><span>Livre em</span><b class="n">${ymS(ymAdd(fim,1))}</b></div></div>
     ${ch}${drop?`<p class="note" style="margin:6px 0 4px">Em <b>${ymS(drop.ym)}</b> as parcelas caem <b>${brl0(drop.d)}</b>${drop.fins.length?` (terminam: ${drop.fins.slice(0,3).map(x=>esc(descSemParc(x.l.desc))).join(', ')})`:''}.</p>`:''}`;
 }
+/* faixa de faturas: um cartão por mês com a linha da evolução (cheia até o mês atual, tracejada à frente) */
+function fatSerie(cs,now){const t=today(),cm=t.slice(0,7),r=[];for(let k=-6;k<=6;k++){const ym=ymAdd(now,k);let v=0,pv=0,sts=[];cs.forEach(c=>{const f=fatInfo(c,ym);v+=f.tot;if(f.st!=='vazia')sts.push(f.st);if(ym>=now)pv+=sum(fatRecs(c,ym),x=>x.v)});
+    const st=!sts.length?'':sts.includes('vencida')?'vencida':sts.every(s=>s==='paga')?'paga':sts.includes('fechada')?'fechada':'aberta';r.push({ym,v:r2(v+pv),prev:pv>.005,st,fut:ym>now})}
+  while(r.length>7&&r[0].v<.005&&r[0].ym<now)r.shift();while(r.length>7&&r[r.length-1].v<.005)r.pop();return r}
+function fatStrip(S_,sel,attr){if(!S_.length)return '';const W=96,G=8,H=128,n=S_.length,TW=n*W+(n-1)*G,vs=S_.map(x=>x.v),mx=Math.max(1,...vs),mn=Math.min(...vs)*.6,y=v=>80-(v-mn)/((mx-mn)||1)*46,cx=i=>i*(W+G)+W/2,cy=t=>t.slice(0,4);
+  const P=S_.map((x,i)=>[cx(i),y(x.v)]),k=S_.findIndex(x=>x.fut),split=k<0?n-1:Math.max(k-1,0);
+  const path=a=>a.map((p,j)=>(j?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(''),past=P.slice(0,split+1),fut=P.slice(split),yr=today().slice(0,4);
+  const ml=ym=>MES[+ym.slice(5)-1].toLowerCase()+(cy(ym)!==yr?' '+ym.slice(2,4):''),dot={paga:'ok',vencida:'crit',fechada:'warn',aberta:'acc'};
+  return `<div class="fxs" role="tablist" aria-label="Faturas por mês"><div class="fsti" style="width:${TW}px">
+    <svg class="fsv" width="${TW}" height="${H}" viewBox="0 0 ${TW} ${H}" aria-hidden="true"><defs><linearGradient id="fsg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+      ${past.length>1?`<path d="${path(past)}L${past[past.length-1][0]} 92L${past[0][0]} 92Z" fill="url(#fsg)"/><path d="${path(past)}" class="fsl"/>`:''}${fut.length>1?`<path d="${path(fut)}" class="fsl fsd"/>`:''}
+      ${P.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1].toFixed(1)}" r="${S_[i].ym===sel?5:3}" class="fsp ${S_[i].ym===sel?'on':''} ${S_[i].fut?'fu':''}"/>`).join('')}</svg>
+    ${S_.map((x,i)=>`<button type="button" role="tab" class="fsb ${x.ym===sel?'on':''} ${x.fut?'fu':''}" ${attr}="${x.ym}" aria-selected="${x.ym===sel}" style="left:${i*(W+G)}px;width:${W}px"><span class="fsm">${ml(x.ym)}${x.st?`<i class="sdot ${dot[x.st]}"></i>`:''}</span><b class="n">${x.prev?'≈ ':''}${x.v<.005?'—':brl0(x.v)}</b></button>`).join('')}
+  </div></div>`}
+function fatStripScroll(root){root.querySelectorAll('.fxs').forEach(s=>{const b=s.querySelector('.fsb.on');if(b)s.scrollLeft=Math.max(0,b.offsetLeft-(s.clientWidth-b.offsetWidth)/2)})}
 function vCards(){
   const el=$('#v-cartoes');if(!ready()){el.innerHTML=loading();return}
   const cs=S.cards.filter(c=>c.ativo!==false),t=today(),cm=t.slice(0,7);CYM=CYM||cm;
@@ -7786,7 +7815,7 @@ function vCards(){
   const cx=CCX;CCX=true;let h=creditoDash(false);CCX=cx;
   h+=`<div class="cqa"><button type="button" class="qab" id="cq-buy" style="--qc:var(--crit)"><span>${ic('card')}</span><small>Comprar</small></button><button type="button" class="qab" id="cq-imp" style="--qc:var(--inv)"><span>${ic('doc')}</span><small>Importar</small></button><button type="button" class="qab" id="cq-new" style="--qc:var(--accent)"><span>${ic('plus')}</span><small>Novo cartão</small></button></div>`;
   const F=cs.map(c=>fatInfo(c,CYM)).filter(x=>x.tot>.005||x.st!=='vazia'),stL={paga:['ok','Paga'],vencida:['crit','Vencida'],fechada:['warn','Fechada'],aberta:['acc','Aberta'],vazia:['','—']};
-  h+=`<div class="card"><div class="mnav"><button class="navb" type="button" data-cm="-1" aria-label="Mês anterior">‹</button><div style="text-align:center"><b>Faturas · ${MES[+CYM.slice(5)-1]} ${CYM.slice(0,4)}</b></div><button class="navb" type="button" data-cm="1" aria-label="Próximo mês">›</button></div>
+  h+=`<div class="card fsc0"><div class="ch"><h2>Faturas</h2><span class="aside">${MESL[+CYM.slice(5)-1]} ${CYM.slice(0,4)}</span></div>${fatStrip(fatSerie(cs,cm),CYM,'data-cym')}
     ${F.length?`<div class="fts">${F.sort((a,b)=>a.due.localeCompare(b.due)).map(x=>`<div class="ftr ${x.st}"><button type="button" class="ftm" data-fat="${esc(x.c.id)}|${x.ym}">${cardGlyph(x.c)}<span class="cxm"><strong>${esc(x.c.nome)}</strong><small>vence ${fdate(x.due).slice(0,5)} · fecha ${fdate(x.fecha).slice(0,5)}${x.com>.005?` · sua parte ${brl0(x.parte)}`:''}</small></span><span class="ftv"><b class="n">${brl(x.tot)}</b><span class="pill ${stL[x.st][0]}">${stL[x.st][1]}</span></span></button>${!x.paga&&x.tot>.005&&x.st!=='aberta'?`<button class="lk ftp" type="button" data-pf="${esc(x.c.id)}|${x.ym}">Pagar fatura ›</button>`:''}</div>`).join('')}</div>
       <div class="ftt"><span>Total do mês</span><b class="n">${brl(sum(F,x=>x.tot))}</b><span>sua parte ${brl(sum(F,x=>x.parte))} · ${F.filter(x=>x.paga).length}/${F.length} pagas${(()=>{const p=sum(F,x=>sum(fatRecs(x.c,x.ym),f=>f.v));return p>.005?` · ≈ + ${brl0(p)} em fixos previstos`:''})()}</span></div>`:'<p class="note">Nenhuma fatura com vencimento neste mês.</p>'}</div>`;
   const ms=[-2,-1,0,1,2,3,4,5].map(k=>ymAdd(cm,k)),sg=i=>i.tipo==='receita'?-i.valor:i.valor,mv=movs().filter(i=>i.src==='card');
@@ -7808,6 +7837,7 @@ function vCards(){
   h+=`<div class="card" data-fc="1"><div class="ch"><h2>Parcelas em andamento</h2><span class="aside n">${brl0(sum(arr,x=>x.v))} a vencer</span></div>${all.length>2?`<div class="sbar">${cards.length>1?`<div class="fchips">${[['','Todos']].concat(cards.map(c=>[c.id,c.nome])).map(([k,n])=>`<button type="button" class="chip" data-cpc="${k}" aria-pressed="${(CPF.c||'')===k}">${esc(n)}</button>`).join('')}</div>`:'<span style="flex:1"></span>'}<select id="cpo" aria-label="Ordenar parcelas">${[['v','Maior valor'],['fim','Termina antes'],['n','Mais parcelas']].map(([k,n])=>`<option value="${k}" ${(CPF.o||'v')===k?'selected':''}>${n}</option>`).join('')}</select></div>`:''}${parcDash(fut.filter(i=>!CPF.c||i.c.id===CPF.c),arr)}${arr.length?arr.map(x=>`<button class="cxr" type="button" data-dpk="l:${esc(x.l.id)}">${catBubble(x.l.categoria||'Outros')}<span class="cxm"><strong>${esc(descSemParc(x.l.desc))}</strong><small>${esc(x.c.nome)} · faltam ${x.n} de ${x.N} · até ${ymL(x.last)}${x.l.divisao!=='pessoal'?' · Comum':''}</small><span class="cxt"><i style="width:${(1-x.n/x.N)*100}%;background:var(--accent)"></i></span></span><b class="n">${brl0(x.v)}</b></button>`).join(''):'<p class="note">Nenhuma compra parcelada em andamento.</p>'}</div>`;
   el.innerHTML=h;wireCommon(el);
   el.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{CYM=ymAdd(CYM,+b.dataset.cm);vCards()});
+  el.querySelectorAll('[data-cym]').forEach(b=>b.onclick=()=>{const sc=b.closest('.fxs').scrollLeft;CYM=b.dataset.cym;vCards();const s=el.querySelector('.fxs');if(s){s.scrollLeft=sc;const o=s.querySelector('.fsb.on');o&&s.scrollTo({left:Math.max(0,o.offsetLeft-(s.clientWidth-o.offsetWidth)/2),behavior:'smooth'})}});requestAnimationFrame(()=>fatStripScroll(el));
   el.querySelectorAll('[data-cpc]').forEach(b=>b.onclick=()=>{CPF.c=b.dataset.cpc;vCards()});
   el.querySelectorAll('[data-cvt]').forEach(b=>b.onclick=()=>{LSset('pt-cvt',b.dataset.cvt);vCards()});
   el.querySelectorAll('#c-assin [data-rcx]').forEach(b=>b.onclick=()=>openRec(S.recs.find(r=>r.id===b.dataset.rcx)));
