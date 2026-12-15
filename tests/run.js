@@ -647,8 +647,8 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
     await p.evaluate(() => document.querySelector('.cx[data-cx="patrim"] .cxh').click());
     /* Cartões e Decidir: detalhe recolhido, mas presente */
     await p.evaluate(() => location.hash = 'cartoes'); await p.waitForTimeout(600);
-    const cr = await p.evaluate(() => { const v = document.querySelector('#v-cartoes'); const c = [...v.querySelectorAll('.card')].filter(x => /Faturas: passado|Parcelas em andamento/.test((x.querySelector('.ch>h2') || {}).textContent || '')); return [c.length, c.every(x => x.classList.contains('colp')), /Por tipo/.test(v.textContent), (c[0] && c[0].querySelector('.colsum') || {}).innerText || ''] });
-    ok(cr[0] === 2 && cr[1] && cr[2] && /R\$/.test(cr[3]), 'cartões: faturas e parcelas recolhidas com resumo', JSON.stringify(cr));
+    const cr = await p.evaluate(() => { const v = document.querySelector('#v-cartoes'); const c = [...v.querySelectorAll('.card')].filter(x => /Faturas: passado|Parcelas em andamento/.test((x.querySelector('.ch>h2') || {}).textContent || '')); return [c.length, c.every(x => x.classList.contains('colp')), !/Faturas: passado/.test(v.textContent) && !!v.querySelector('.fxs .fxbar'), (v.querySelector('.fxr') || {}).innerText || ''] });
+    ok(cr[0] === 1 && cr[1] && cr[2] && /R\$/.test(cr[3]), 'cartões: faixa de faturas no lugar do gráfico repetido; parcelas recolhidas', JSON.stringify(cr));
     await p.evaluate(() => location.hash = 'decidir'); await p.waitForTimeout(600);
     const dc = await p.evaluate(() => { const f = document.querySelector('.fo.fcat'); return f ? [f.querySelector('.fob').hidden, /Categoria/.test(f.textContent)] : null });
     ok(dc && dc[0] && dc[1], 'decidir: categorias do dia a dia abrem no lugar', JSON.stringify(dc));
