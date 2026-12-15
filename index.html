@@ -1492,8 +1492,11 @@ html:has(#overlay:not([hidden])),html:has(#overlay:not([hidden])) body{overflow:
 .fxm{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 4;opacity:.7}
 .fxbar{display:flex;gap:2px;width:72%;height:4px;margin-top:6px}.fxbar i{display:block;border-radius:2px;min-width:2px}.fxbar i.es{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--muted) 55%,transparent) 0 2px,transparent 2px 4px);border:1px solid color-mix(in srgb,var(--muted) 40%,transparent);height:4px;box-sizing:border-box}
 .fsb{justify-content:flex-start!important;gap:0}.fsb .fsm{margin-bottom:auto}.fsb b{margin-top:auto}
-.fxr{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:4px 10px;margin:-2px 0 14px;font-size:12.5px;line-height:1.5;color:var(--muted)}.fxr p{margin:0}.fxr b{color:var(--ink);font-size:14px}
-.fxk{display:inline-flex;white-space:nowrap;align-items:center;gap:5px;font-size:11px}.fxr .fxk{display:flex!important;flex-direction:row!important;align-items:center}.fxr .fxk i{display:inline-block!important;width:14px;height:0;border-top:1px dashed var(--muted)}.fxr p span{white-space:nowrap}
+.fxq{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.fxc{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:12px;font-weight:550;line-height:1;padding:7px 10px;border-radius:999px;background:var(--sunk);color:var(--muted)}
+.fxc.neg{color:var(--crit);background:color-mix(in srgb,var(--crit) 12%,transparent)}.fxc.pos{color:var(--good);background:color-mix(in srgb,var(--good) 12%,transparent)}
+.fxc.fxk i{display:inline-block;width:14px;height:0;border-top:1px dashed var(--muted)}
+
 .mper{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--hair);padding-top:14px}.mper b{font-size:15px;font-weight:600}.mper .navb{width:30px;height:30px;border:0;background:var(--sunk)}
 .cflow>summary{display:grid;grid-template-columns:1fr auto 16px;gap:10px;align-items:center;list-style:none;cursor:pointer;font-size:13.5px;color:var(--muted);padding:2px 0}.cflow>summary::-webkit-details-marker{display:none}.cflow>summary b{color:var(--ink);font-weight:600;margin-left:4px}
 .cflow>summary .chev{width:15px;height:15px;stroke:var(--faint);fill:none;stroke-width:2;transition:transform .2s}.cflow[open]>summary .chev{transform:rotate(180deg)}
@@ -7832,12 +7835,12 @@ function fatStrip(F,sel,attr){const S_=F.S;if(!S_.length)return '';const W=96,G=
       ${P.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1].toFixed(1)}" r="${S_[i].ym===sel?5:3}" class="fsp ${S_[i].ym===sel?'on':''} ${S_[i].fut?'fu':''}"/>`).join('')}</svg>
     ${S_.map((x,i)=>{const d=dot(x);return `<button type="button" role="tab" class="fsb ${x.ym===sel?'on':''} ${x.fut?'fu':''}" ${attr}="${x.ym}" aria-selected="${x.ym===sel}" aria-label="${ml(x.ym)}: ${brl0(x.v)}${d?' · '+d[1]:''}" style="left:${i*(W+G)}px;width:${W}px"><span class="fsm">${ml(x.ym)}${d?`<i class="sdot ${d[0]}" title="${d[1]}"></i>`:''}</span><b class="n">${x.prev?'≈ ':''}${x.v<.005?'—':brl0(x.v)}</b>${bar(x)}</button>`}).join('')}
   </div></div>${fatResumo(F,sel)}`}
-function fatResumo(F,sel){const x=F.S.find(z=>z.ym===sel);if(!x)return '';const d=F.med?(x.v-F.med)/F.med:null,ml=MESL[+sel.slice(5)-1].toLowerCase();
-  const parts=[`<b class="n">${x.prev?'≈ ':''}${brl0(x.v)}</b> em ${ml}`];
-  if(d!=null&&F.nMed>=2&&x.v>.005)parts.push(`<span class="${d>.1?'neg':d<-.1?'pos':''}">${d>=0?'+':'−'}${Math.round(Math.abs(d)*100)}% vs média</span>`);
-  if(x.est>.5)parts.push(`≈ ${brl0(x.tot)} com compras novas`);
-  if(x.cover===false)parts.push(`<span class="neg">caixa não cobre</span>`);
-  return `<div class="fxr"><p>${parts.join(' · ')}</p>${F.med?`<span class="fxk"><i></i>média ${brl0(F.med)}</span>`:''}</div>`}
+function fatResumo(F,sel){const x=F.S.find(z=>z.ym===sel);if(!x)return '';const d=F.med?(x.v-F.med)/F.med:null;
+  const ch=[];if(d!=null&&F.nMed>=2&&x.v>.005)ch.push(`<span class="fxc ${d>.1?'neg':d<-.1?'pos':''}">${d>=0?'+':'−'}${Math.round(Math.abs(d)*100)}% vs média</span>`);
+  if(x.est>.5)ch.push(`<span class="fxc">≈ ${brl0(x.tot)} com compras novas</span>`);
+  if(x.cover===false)ch.push(`<span class="fxc neg">caixa não cobre</span>`);
+  if(F.med)ch.push(`<span class="fxc fxk"><i></i>média ${brl0(F.med)}</span>`);
+  return ch.length?`<div class="fxq">${ch.join('')}</div>`:''}
 function fatStripScroll(root){root.querySelectorAll('.fxs').forEach(s=>{const b=s.querySelector('.fsb.on');if(b)s.scrollLeft=Math.max(0,b.offsetLeft-(s.clientWidth-b.offsetWidth)/2)})}
 function vCards(){
   const el=$('#v-cartoes');if(!ready()){el.innerHTML=loading();return}
