@@ -7891,30 +7891,35 @@ function caixaApos(c,due){if(!due||due<today())return '';try{const z=caixaNoDia(
 /* qual cartão usar agora: prazo até pagar, mas só entre os que aguentam a compra (limite e caixa no vencimento); desempata por benefício */
 function compraTipica(){const t=today(),d0=new Date(t+'T12:00:00');d0.setDate(d0.getDate()-90);const lo=d0.toISOString().slice(0,10);
   const v=movs().filter(i=>i.src==='card'&&i.tipo==='despesa'&&!(i.N>1)&&(i.l.data||'')>=lo).map(i=>+i.l.valor||i.valor).filter(x=>x>0).sort((a,b)=>a-b);if(!v.length)return 150;return r2(v[v.length>>1])}
+/* qual cartão usar: uma regra só para "caixa cobre", a mesma simulação do Posso comprar?:
+   - parte do saldo de hoje e soma TUDO o que está previsto até o fim do mês seguinte ao pagamento: receitas recorrentes, contas, faturas, parcelas;
+   - olha o menor saldo a partir do dia em que a compra é paga (vencimento da fatura, ou hoje no Pix), não só o saldo no dia;
+   - sem o dia a dia estimado: a compra do dia a dia já faz parte dele (mesma premissa do Livre para gastar);
+   - se o saldo já fica negativo no mesmo trecho sem a compra, a compra não leva a culpa ('ja'). */
+const PK_LAB={ok:['ok','Cabe'],aperta:['warn','Aperta o caixa'],ja:['warn','Caixa já negativo sem a compra'],neg:['crit','Falta caixa'],lim:['crit','Sem limite']},PK_RK={ok:0,aperta:1,ja:2,neg:3,lim:4};
+function pkAval(me,v,f,t){const vo=VARON;VARON=false;try{const R=simAvalia(me,v,f,t);if(R&&R.st==='neg'&&R.a1&&R.a1.v<-.005)R.st='ja';return R}catch(e){return null}finally{VARON=vo}}
+let PKM={k:'',v:null};
 function cardPick(valor){const me=ME(),all=S.cards.filter(c=>c.ativo!==false&&+c.limite>0),mine=all.filter(c=>(c.dono||me)===me),cs=mine.length?mine:all,t=today(),v=valor>0?valor:compraTipica();
-  const R=cs.map(c=>{const st=cardStats(c),ym=baseDue({data:t},c),due=dayIn(ym,c.vencimento),dias=Math.round((new Date(due+'T12:00:00')-new Date(t+'T12:00:00'))/864e5);
-    let cx=null;try{const z=caixaNoDia(due,[c.dono||me]);cx=z.length?r2(z[0].v-v):null}catch(e){}
+  const key=[me,v,DV,EPO,t].join('|');if(PKM.k===key)return PKM.v;
+  const L=cs.map(c=>{const st=cardStats(c),ym=baseDue({data:t},c),due=dayIn(ym,c.vencimento),dias=Math.round((new Date(due+'T12:00:00')-new Date(t+'T12:00:00'))/864e5);
     const ret=progRet(c),dep=st.lim?(st.usado+v)/st.lim:1,bad=st.disp<v?`só ${brl0(Math.max(st.disp,0))} livre`:dep>.9?`passaria de 90% do limite`:'';
-    const why=[`${dias} dias para pagar`,cx==null?'':cx>=0?`caixa cobre em ${fdate(due).slice(0,5)}`:`faltariam ${brl0(-cx)} em ${fdate(due).slice(0,5)}`,ret>0?(c.prog.t==='cb'?`${(+c.prog.v).toLocaleString('pt-BR')}% de cashback`:'acumula pontos'):''].filter(Boolean);
-    return {c,st,due,dias,cx,ret,bad,why,ok:!bad,cxOk:cx==null||cx>=0}});
-  const ok=R.filter(x=>x.ok).sort((a,b)=>(b.cxOk-a.cxOk)||(b.dias-a.dias)||(b.ret-a.ret)||(b.st.disp-a.st.disp)),no=R.filter(x=>!x.ok);
-  return {v,tipica:!(valor>0),ok,no}}
+    const R=bad?null:pkAval(me,v,{k:'card',c:c.id,n:1},t),cs2=R?R.st:null;
+    const why=[`${dias} dias para pagar`,R?(cs2==='ok'?'caixa cobre':cs2==='aperta'?'caixa aperta':cs2==='ja'?'caixa já aperta sem a compra':`faltariam ${brl0(-R.b1.v)} em ${fdate(R.b1.d).slice(0,5)}`):'',ret>0?(c.prog.t==='cb'?`${(+c.prog.v).toLocaleString('pt-BR')}% de cashback`:'acumula pontos'):''].filter(Boolean);
+    return {c,st,due,dias,R,ret,bad,why,ok:!bad}});
+  const ok=L.filter(x=>x.ok).sort((a,b)=>(PK_RK[a.R?a.R.st:'ok']-PK_RK[b.R?b.R.st:'ok'])||(b.dias-a.dias)||(b.ret-a.ret)||(b.st.disp-a.st.disp)),no=L.filter(x=>!x.ok);
+  const out={v,tipica:!(valor>0),ok,no,pix:pkAval(me,v,{k:'conta',a:contaPadrao()},t)};PKM={k:key,v:out};return out}
 function upickHTML(){const P=cardPick(0),b=P.ok[0];if(!b)return '';
-  return `<button type="button" class="upk" data-upick="1" style="--cc:${esc(b.c.cor||'var(--accent)')}"><span class="upk-k">${ic('spark')}Use agora</span>${cardGlyph(b.c)}<strong>${esc(b.c.nome)}</strong><small>${b.dias}d${b.cx!=null?(b.cx>=0?' · caixa cobre':' · caixa aperta'):''}</small><span class="go">›</span></button>`}
-function pickSim(P){const me=ME(),v=P.v,t=today(),lab={ok:['ok','Cabe'],aperta:['warn','Aperta o caixa'],ja:['warn','Caixa já negativo sem a compra'],neg:['crit','Falta caixa'],lim:['crit','Sem limite']};
-  /* se o caixa já fica negativo no mesmo trecho SEM a compra, o problema não é a compra: marca 'ja' (a compra só soma o próprio valor) */
-  const rel=R=>{if(R&&R.st==='neg'&&R.a1&&R.a1.v<-.005)R.st='ja';return R};
-  const av=f=>{try{return rel(simAvalia(me,v,f,t))}catch(e){return null}},cards=P.ok.map(x=>({x,R:av({k:'card',c:x.c.id,n:1})})).filter(z=>z.R),pix=av({k:'conta',a:contaPadrao()});
-  const rk={ok:0,aperta:1,ja:2,neg:3,lim:4};cards.sort((a,b)=>rk[a.R.st]-rk[b.R.st]||b.x.dias-a.x.dias||b.x.ret-a.x.ret);return {cards,pix,lab}}
+  return `<button type="button" class="upk" data-upick="1" style="--cc:${esc(b.c.cor||'var(--accent)')}"><span class="upk-k">${ic('spark')}Use agora</span>${cardGlyph(b.c)}<strong>${esc(b.c.nome)}</strong><small>${b.dias}d${b.R?' · '+(b.R.st==='ok'?'caixa cobre':b.R.st==='neg'?'falta caixa':'caixa aperta'):''}</small><span class="go">›</span></button>`}
+function pickSim(P){return {cards:P.ok.map(x=>({x,R:x.R})).filter(z=>z.R),pix:P.pix,lab:PK_LAB}}
 function openCardPick(){let val=0;
-  const draw=sh=>{const P0=cardPick(val),PS=val>0?pickSim(P0):null,P=PS?Object.assign({},P0,{ok:PS.cards.map(z=>Object.assign(z.x,{R:z.R}))}):P0,b=P.ok[0],row=(x,i)=>`<div class="upr ${i===0?'top':''}" style="--cc:${esc(x.c.cor||'var(--accent)')}">${cardGlyph(x.c)}<span class="upm"><strong>${esc(x.c.nome)}${i===0?' <span class="pill ok">melhor agora</span>':''}</strong><small>${x.why.join(' · ')}</small>${x.R?`<span class="upsv ${PS.lab[x.R.st][0]}">${PS.lab[x.R.st][1]} · caixa mínimo ${x.R.b1.v<0?'−':''}${brl0(Math.abs(x.R.b1.v))} em ${fdate(x.R.b1.d).slice(0,5)}</span>`:''}${limBar(x.st,x.st.atual)}</span>${i===0?'':`<button type="button" class="lk" data-upl="${esc(x.c.id)}">Usar ›</button>`}</div>`;
+  const draw=sh=>{const P0=cardPick(val),PS=val>0?pickSim(P0):null,P=PS?Object.assign({},P0,{ok:PS.cards.map(z=>Object.assign(z.x,{R:z.R}))}):P0,b=P.ok[0],row=(x,i)=>`<div class="upr ${i===0?'top':''}" style="--cc:${esc(x.c.cor||'var(--accent)')}">${cardGlyph(x.c)}<span class="upm"><strong>${esc(x.c.nome)}${i===0?' <span class="pill ok">melhor agora</span>':''}</strong><small>${x.why.join(' · ')}</small>${PS&&x.R?`<span class="upsv ${PK_LAB[x.R.st][0]}">${PK_LAB[x.R.st][1]} · caixa mínimo ${x.R.b1.v<0?'−':''}${brl0(Math.abs(x.R.b1.v))} em ${fdate(x.R.b1.d).slice(0,5)}</span>`:''}${limBar(x.st,x.st.atual)}</span>${i===0?'':`<button type="button" class="lk" data-upl="${esc(x.c.id)}">Usar ›</button>`}</div>`;
     const vd=PS&&b?b.R.st:null,pz=PS&&PS.pix;
     sh.querySelector('#upx').innerHTML=`${PS?`<div class="upver ${vd?PS.lab[vd][0]:'crit'}"><b>${vd==='ok'?'Pode comprar':vd==='aperta'?'Pode, mas aperta':vd==='ja'?'A compra não é o problema':'Melhor não agora'}</b><span>${vd==='ok'?`no ${esc(b.c.nome)}, o caixa segue positivo depois de pagar`:vd==='aperta'?'o caixa fica abaixo do colchão de segurança':vd==='ja'?`sem ela o caixa já chega a ${brl0(b.R.a1.v)} em ${fdate(b.R.a1.d).slice(0,5)}; a compra soma só ${brl0(Math.max(0,b.R.a1.v-b.R.b1.v))}.`:'nenhuma forma deixa o caixa positivo'}</span>${vd==='ja'?`<button type="button" class="lk" data-upsd="${b.R.a1.d.slice(0,7)}">Ver o que pesa em ${MESL[+b.R.a1.d.slice(5,7)-1].toLowerCase()} ›</button>`:''}
         ${pz?`<span class="upcmp"><span><small>No cartão</small><b class="n">${b?brl0(b.R.b1.v):'—'}</b><em>menor caixa</em></span><span><small>No Pix / débito</small><b class="n ${pz.b1.v<0?'neg':''}">${brl0(pz.b1.v)}</b><em>${PS.lab[pz.st][1].toLowerCase()}</em></span></span>`:''}</div>`:''}
       ${b?`${row(b,0)}<button class="btn primary upgo" type="button" data-upl="${esc(b.c.id)}">${ic('check')} Registrar compra no ${esc(b.c.nome)}</button>`:'<p class="note">Nenhum cartão aguenta essa compra agora.</p>'}
       ${P.ok.length>1?`<p class="lbl">Outras opções</p>${P.ok.slice(1).map((x,i)=>row(x,i+1)).join('')}`:''}
       ${P.no.length?`<p class="lbl">Evite agora</p>${P.no.map(x=>`<div class="upr off">${cardGlyph(x.c)}<span class="upm"><strong>${esc(x.c.nome)}</strong><small>${x.bad}</small></span></div>`).join('')}`:''}
-      <p class="note">${P.tipica?`Considerando uma compra típica sua (${brl0(P.v)}). Digite o valor para ver se cabe no caixa.`:`Para uma compra de ${brl(P.v)}, com tudo o que já está previsto.`}</p>
+      <p class="note">${P.tipica?`Considerando uma compra típica sua (${brl0(P.v)}). Digite o valor para ver se cabe no caixa.`:`Para uma compra de ${brl(P.v)}.`} O caixa conta tudo o que está previsto até o mês seguinte ao pagamento (receitas, contas, faturas e parcelas) e olha o menor saldo a partir do dia em que você paga. O dia a dia estimado fica de fora: a compra já faz parte dele.</p>
       ${val>0?`<button type="button" class="lk" id="up-sim">Parcelar, ver o stop da categoria ou criar ordem › Posso comprar?</button>`:''}`;
     sh.querySelectorAll('[data-upsd]').forEach(x=>x.onclick=()=>openSaldoDet(x.dataset.upsd));
     const us=sh.querySelector('#up-sim');if(us)us.onclick=()=>{closeSheet();openSimCompra({v:val,f:b?{k:'card',c:b.c.id,n:1}:undefined})};
