@@ -40,6 +40,17 @@
   },
   "shortcuts": [
     {
+      "name": "Qual cartão usar?",
+      "short_name": "Qual cartão",
+      "url": "./?novo=cartao",
+      "icons": [
+        {
+          "src": "icon-192.png?v=2",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
       "name": "Nova despesa",
       "short_name": "Despesa",
       "url": "./?novo=despesa",
