@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const { fixture } = require('./fixture');
 
 const ROOT = path.join(__dirname, '..');
-const EXPOR = ('S ME today divPerfil divCob simAvalia contaPadrao cardPick openCardPick openCardDet debtPlan openPrevista recN fpaCalc iniKpis mesCalc projecao realBal agendaPessoal custoVida mesFluxo balanco patrimonio naReserva reservaVal kpiVal livreDatas saudeData openLivre caixaLivre aPagar atrasos sdData openSaldoDet brl openFechamento openContaDet openContaDet fpaCalc rendInfer rcf rendAuto rendEst lst lancItems lstPanel openFechamento fechSave credGab openConferir contaPadrao gabId uiApply uiPush openMercado mktCalc mktLoad repFunnel repRun repRange repDef repTrf repChart acertoS0 acertoCaminho acertoLedger vRel openMenu toastOk delLancUndo fbWrap openRepDet rdCmp rdItems openLancView openCardDet closeAll confirmRec repararOrfaos openLanFiltros recV recVI lembDe openPrefs openLembretes ymAdd addD dayIn lastDay realBal saldoConta scopeContas fracOf mesFluxo agendaPessoal patrimonio balanco dividasAll ' +
+const EXPOR = ('S ME today cmP share openPessoas divPerfil divCob simAvalia contaPadrao cardPick openCardPick openCardDet debtPlan openPrevista recN fpaCalc iniKpis mesCalc projecao realBal agendaPessoal custoVida mesFluxo balanco patrimonio naReserva reservaVal kpiVal livreDatas saudeData openLivre caixaLivre aPagar atrasos sdData openSaldoDet brl openFechamento openContaDet openContaDet fpaCalc rendInfer rcf rendAuto rendEst lst lancItems lstPanel openFechamento fechSave credGab openConferir contaPadrao gabId uiApply uiPush openMercado mktCalc mktLoad repFunnel repRun repRange repDef repTrf repChart acertoS0 acertoCaminho acertoLedger vRel openMenu toastOk delLancUndo fbWrap openRepDet rdCmp rdItems openLancView openCardDet closeAll confirmRec repararOrfaos openLanFiltros recV recVI lembDe openPrefs openLembretes ymAdd addD dayIn lastDay realBal saldoConta scopeContas fracOf mesFluxo agendaPessoal patrimonio balanco dividasAll ' +
   'acerto acertoLedger credGab gabId candlesCaixa saidasDia margemCalc planoCalc mesCalc catWatch catMesMap contaMov isCaixa movs ' +
   'parseFrase rvCalc rvIR divSim divLista ORD metaCalc cenBase cenProj baseMes casaCalc pjMes filhoCalc progRet retroCalc semRev ' +
   'openRV openRVIR openCenarios openDividasPlano openCasa openPJ openPontos openFilhos openRetro openPrefs openFrase openSimCompra ' +
@@ -302,6 +302,13 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
             await T.S.db.doc('lanc/' + r.id).delete(); await w(100); if (!cur && !cam) return { erro: 'compra comum sumiu', due: m && m.due, per: m && m.per } }
           return { ok: true } });
         ok(cm.ok, 'acerto: compra comum nova aparece já (em aberto ou "a caminho" até a fatura vencer)', JSON.stringify(cm)) }
+      { const dv = await p.evaluate(() => { const T = window.__T, [a, b] = T.S.cfg && T.S.cfg.pessoas || [], ps = (T.S.cfg || {}).pessoas || []; const A = ps[0], B = ps[1]; if (!A || !B) return { skip: 1 };
+          const old = T.S.cfg.divComum, it = T.movs().find(i => i.dono === 'casal' && i.valor > 1), per = it ? it.per : null; const s0 = it ? T.share(it, A.id) : 0, a0 = per ? T.acerto(per) : null;
+          T.S.cfg.divComum = { [A.id]: 70, [B.id]: 30 }; const r = { pa: T.cmP(A.id), pb: T.cmP(B.id) }; if (it) { r.s = T.share(it, A.id) / it.valor; r.sb = T.share(it, B.id) / it.valor }
+          if (a0) { const a1 = T.acerto(per); r.ac = Math.abs(a1.aOwesB - a0.aOwesB * 1.4) < .02 && Math.abs(a1.bOwesA - a0.bOwesA * .6) < .02 }
+          if (old === undefined) delete T.S.cfg.divComum; else T.S.cfg.divComum = old; r.volta = T.cmP(A.id) === .5; r.s0 = it ? s0 / it.valor : .5; return r });
+        ok(dv.skip || (dv.pa === .7 && dv.pb === .3 && dv.volta && Math.abs(dv.s0 - .5) < .01 && (dv.s == null || Math.abs(dv.s - .7) < .01 && Math.abs(dv.sb - .3) < .01) && dv.ac !== false),
+          'divisão do Comum configurável: 70/30 muda parte e acerto; padrão segue 50/50', JSON.stringify(dv)) }
       { const ab = await p.evaluate(async () => { const T = window.__T, w = ms => new Promise(r => setTimeout(r, ms)), t = T.today(), me = T.ME(), gid = T.gabId(), cp = T.contaPadrao();
           if (!gid || !cp) return { pula: 1 }; const a = T.S.contas.find(c => c.id === cp), s0 = T.saldoConta(a), ids = [];
           const L = (desc, valor, data, venc) => T.S.db.collection('lanc').add({ tipo: 'despesa', desc, valor, data, venc, pagoEm: data, conta: cp, para: gid, divisao: 'pessoal', categoria: 'Outros' }).then(r => ids.push(r.id));
@@ -635,6 +642,17 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
     ok(h2[0] && h2[1] === 'true' && h2[2] && h2[3] === 1, 'início: o mês abre no lugar e fica lembrado', JSON.stringify(h2));
     await p.evaluate(() => location.hash = 'lanc'); await p.waitForTimeout(300); await p.evaluate(() => location.hash = 'inicio'); await p.waitForTimeout(500);
     ok(await p.evaluate(() => document.querySelector('.hmes').classList.contains('on') && !document.querySelector('.hmes .fob').hidden), 'início: dobra continua aberta ao voltar');
+    { await p.evaluate(() => { const b = document.querySelector('[data-hper="m"]'); b && b.click() }); await p.waitForTimeout(300);
+      const r0 = await p.evaluate(() => { const r = document.querySelector('.hmr'), sel = r && r.querySelector('[aria-selected="true"]'), k = document.querySelector('.hmk2');
+        if (!sel) return null; const rr = r.getBoundingClientRect(), sb = sel.getBoundingClientRect(); return { hj: sel.classList.contains('hj'), cen: Math.abs((sb.left + sb.width / 2) - (rr.left + rr.width / 2)) < 30, h: sb.height, gap: parseFloat(getComputedStyle(k).columnGap) || 0, t: k.querySelector('b').textContent } });
+      await p.evaluate(() => { const s = document.querySelector('.hmr [aria-selected="true"]').nextElementSibling; s.click() }); await p.waitForTimeout(700);
+      const r1 = await p.evaluate(() => ({ t: document.querySelector('.hmk2 b').textContent, sel: document.querySelector('.hmr [aria-selected="true"]').classList.contains('hj'), hoje: !!document.querySelector('[data-hym="0"]') }));
+      await p.evaluate(() => document.querySelector('[data-hym="0"]').click()); await p.waitForTimeout(500);
+      const r2 = await p.evaluate(() => ({ t: document.querySelector('.hmk2 b').textContent, sel: document.querySelector('.hmr [aria-selected="true"]').classList.contains('hj') }));
+      ok(r0 && r0.hj && r0.cen && r0.h >= 40 && r0.gap >= 6 && r1.t !== r0.t && !r1.sel && r1.hoje && r2.t === r0.t && r2.sel, 'início: trilho de meses — atual centralizado, toque troca o mês, "hoje" volta; título com espaço', JSON.stringify([r0, r1, r2])) }
+    { const pm = await p.evaluate(async () => { const b = document.querySelector('.hero [data-prem]'); if (!b) return { sem: 1, cv: window.__T.custoVida(window.__T.ME()).v }; b.click(); await new Promise(r => setTimeout(r, 500));
+        const sh = document.querySelector('.sheet'); const o = { tx: sh ? sh.innerText : '', n: sh ? sh.querySelectorAll('.pmr').length : 0 }; window.__T.closeAll(); return o });
+      ok(pm.sem ? !(pm.cv > 0) : (/Duas leituras/.test(pm.tx) && /Livre para gastar/.test(pm.tx) && /ritmo de sempre/.test(pm.tx) && pm.n === 2), 'início: selo "com dia a dia" abre as duas leituras do caixa', JSON.stringify(pm)) }
     /* listas: 3 à vista, o resto abre no lugar */
     const rv = await p.evaluate(() => { const l = document.querySelector('.rsv2 .rvl'); if (!l) return null; const vis = [...l.querySelectorAll('.rvr')].filter(x => x.offsetParent).length, all = l.querySelectorAll('.rvr').length; return [vis, all] });
     ok(rv && rv[0] === Math.min(3, rv[1]), 'início: para resolver mostra 3 e guarda o resto', JSON.stringify(rv));
