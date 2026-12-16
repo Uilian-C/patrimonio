@@ -1488,6 +1488,20 @@ html:has(#overlay:not([hidden])),html:has(#overlay:not([hidden])) body{overflow:
 .fsm .sdot{width:6px;height:6px}
 .fsb b{font-size:13.5px;font-weight:650;color:var(--ink);white-space:nowrap}.fsb.fu b{color:var(--muted)}.fsb.on b{color:var(--accent)}
 .fsc0 .ch{margin-bottom:10px}
+.sdot.fu{background:transparent;box-shadow:inset 0 0 0 1.5px var(--muted)}
+.fsx{font-style:normal;display:inline-grid;place-items:center;width:14px;height:14px;border-radius:50%;background:var(--crit);color:#fff;font-size:10px;font-weight:800}
+.cxch{position:relative;margin:4px 0 2px}
+.cxsv{display:block;width:100%;height:auto;overflow:visible}
+.cxl{fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.cxd{stroke-dasharray:5 6;opacity:.85}
+.cxneg{fill:var(--crit);opacity:.07}.cxz{stroke:var(--crit);stroke-width:1;stroke-dasharray:2 4;opacity:.6}
+.cxcur{stroke:var(--accent);stroke-width:1;opacity:.45}
+.cxve{fill:var(--good);opacity:.8}.cxvs{fill:var(--crit);opacity:.65}
+.cxp{fill:var(--accent);stroke:var(--surface);stroke-width:2}.cxp.fu{fill:var(--surface);stroke:var(--accent)}.cxp.neg{fill:var(--crit)}.cxp.on{stroke:color-mix(in srgb,var(--accent) 35%,transparent);stroke-width:7;fill:var(--accent)}
+.cxlab{font-size:12px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:4px}.cxlab.neg{fill:var(--crit)}
+.cxhit{position:absolute;inset:0}
+.cxhit button{position:absolute;top:0;bottom:0;transform:translateX(-50%);background:none;border:0;padding:0;color:var(--muted);font-size:11px;text-transform:lowercase}
+.cxhit button span{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:inline-flex;align-items:baseline;gap:1px;line-height:1.1;white-space:nowrap}.cxhit button small{font-size:9px;opacity:.7}.cxhit button small::before{content:'’'}.cxhit button[aria-pressed=true]{color:var(--accent);font-weight:700}
+.cxch{padding-bottom:26px}.fsm .sdot.acc{background:var(--accent)}
 .cgc2{grid-template-columns:minmax(0,1fr)}.cgc2>*{min-width:0}
 .cgc2 .cgh2{display:grid;gap:10px;justify-items:start}.cgh2>div{min-width:0}.cgh2 em{overflow-wrap:anywhere}
 .cgh2 small{font-size:12px;color:var(--muted)}.cgh2 b.big{display:block;font-size:clamp(26px,8.5vw,34px);font-weight:700;letter-spacing:-.02em;line-height:1.1}.cgh2 em{display:block;font-style:normal;font-size:12.5px;color:var(--muted);margin-top:2px}.cgh2 em.neg{color:var(--crit)}
@@ -7876,7 +7890,7 @@ function fatStrip(F,sel,attr,O){O=O||{};const S_=F.S;if(!S_.length)return '';con
   const P=S_.map((x,i)=>[cx(i),y(x.tot)]),k=S_.findIndex(x=>x.fut),split=k<0?n-1:Math.max(k-1,0),yr=today().slice(0,4);
   const path=a=>a.map((p,j)=>(j?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(''),past=P.slice(0,split+1),fut=P.slice(split);
   const ml=ym=>MES[+ym.slice(5)-1].toLowerCase()+(ym.slice(0,4)!==yr?' '+ym.slice(2,4):'');
-  let dot=x=>x.st==='paga'?['ok','paga']:x.st==='vencida'?['crit','vencida']:x.cover===false?['crit','o caixa previsto não cobre']:x.cover===true?['ok','o caixa previsto cobre']:x.st==='fechada'?['warn','fechada']:x.st?['acc',x.st]:null;
+  let dot=x=>x.st==='paga'?['ok','paga']:x.st==='vencida'?['crit','vencida']:x.st==='fechada'?['warn','fechada']:x.st==='aberta'?['acc','aberta']:x.v>.005?['fu','prevista']:null;
   const multi=new Set(S_.flatMap(x=>(x.byC||[]).map(z=>z.c.id))).size>1;
   let bar=x=>{const T=x.parc+x.fix+x.avu+x.est;if(T<.005)return '';const sg=multi?x.byC.map(z=>[z.c.cor||'var(--accent)',z.v]):[['parc',x.parc],['fix',x.fix],['avu',x.avu]].filter(s=>s[1]>.005).map(([k,v])=>[KIND[k][1],v]);
     return `<span class="fxbar">${sg.map(([cl,v])=>`<i style="flex:${v/T};background:${esc(cl)}"></i>`).join('')}${x.est>.005?`<i class="es" style="flex:${x.est/T}"></i>`:''}</span>`};
@@ -7886,7 +7900,7 @@ function fatStrip(F,sel,attr,O){O=O||{};const S_=F.S;if(!S_.length)return '';con
       ${yM!=null?`<line x1="0" x2="${TW}" y1="${yM.toFixed(1)}" y2="${yM.toFixed(1)}" class="fxm"/>`:''}
       ${past.length>1?`<path d="${path(past)}L${past[past.length-1][0]} 70L${past[0][0]} 70Z" fill="url(#${id})"/><path d="${path(past)}" class="fsl"/>`:''}${fut.length>1?`<path d="${path(fut)}" class="fsl fsd"/>`:''}
       ${P.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1].toFixed(1)}" r="${S_[i].ym===sel?5:3}" class="fsp ${S_[i].ym===sel?'on':''} ${S_[i].fut?'fu':''}"/>`).join('')}</svg>
-    ${S_.map((x,i)=>{const d=dot(x);return `<button type="button" role="tab" class="fsb ${x.ym===sel?'on':''} ${x.fut?'fu':''}" ${attr}="${x.ym}" aria-selected="${x.ym===sel}" aria-label="${ml(x.ym)}: ${brl0(x.v)}${d?' · '+d[1]:''}" style="left:${i*(W+G)}px;width:${W}px"><span class="fsm">${ml(x.ym)}${d?`<i class="sdot ${d[0]}" title="${d[1]}"></i>`:''}</span><b class="n ${x.v<-.5?'neg':''}">${x.prev?'≈ ':''}${O.signed?(x.v<0?'−':'')+brl0(Math.abs(x.v)):x.v<.005?'—':brl0(x.v)}</b>${bar(x)}</button>`}).join('')}
+    ${S_.map((x,i)=>{const d=dot(x);return `<button type="button" role="tab" class="fsb ${x.ym===sel?'on':''} ${x.fut?'fu':''}" ${attr}="${x.ym}" aria-selected="${x.ym===sel}" aria-label="${ml(x.ym)}: ${brl0(x.v)}${d?' · '+d[1]:''}" style="left:${i*(W+G)}px;width:${W}px"><span class="fsm">${ml(x.ym)}${d?`<i class="sdot ${d[0]}" title="${d[1]}"></i>`:''}${x.cover===false&&x.st!=='paga'?`<i class="fsx" title="o caixa previsto não cobre">!</i>`:''}</span><b class="n ${x.v<-.5?'neg':''}">${x.prev?'≈ ':''}${O.signed?(x.v<0?'−':'')+brl0(Math.abs(x.v)):x.v<.005?'—':brl0(x.v)}</b>${bar(x)}</button>`}).join('')}
   </div></div>`}
 function fatResumo(F,sel){const x=F.S.find(z=>z.ym===sel);if(!x)return '';const d=F.med?(x.v-F.med)/F.med:null;
   const ch=[];if(d!=null&&F.nMed>=2&&x.v>.005)ch.push(`<span class="fxc ${d>.1?'neg':d<-.1?'pos':''}">${d>=0?'+':'−'}${Math.round(Math.abs(d)*100)}% vs média</span>`);
@@ -8538,6 +8552,21 @@ function caixaMeses(me){const cm=today().slice(0,7),key='cx|'+me+'|'+DV+'|'+EPO+
     const mn=F.min?F.min.v:F.final,st=ym<cm?(F.final<-.5?'neg':'ok'):mn<-.5?'neg':mn<cz?'aperta':'ok';
     r.push({ym,v:r2(F.final),tot:r2(F.final),ent,sai:Math.max(sai,0),ini:F.inicial,min:F.min,prev:ym>=cm,fut:ym>cm,st,F})}
   const out={S:r,med:null,ref0:r.some(x=>x.v<0),nMed:0};FSM[key]=out;return out}
+function caixaChart(C,sel){const S_=C.S,n=S_.length;if(n<2)return '';const W=340,H=150,P=10,top=22,base=96,vb=118,vh=16,cm=today().slice(0,7),yr=cm.slice(0,4);
+  const vs=S_.map(x=>x.v),hi=Math.max(...vs,0),lo=Math.min(...vs,0),rg=(hi-lo)||1,x=i=>P+i*(W-2*P)/(n-1),y=v=>top+(hi-v)/rg*(base-top),y0=y(0);
+  const pts=S_.map((s,i)=>[x(i),y(s.v)]),k=S_.findIndex(s=>s.ym>cm),sp=k<0?n-1:Math.max(k-1,0),path=a=>a.map((p,j)=>(j?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+  const past=pts.slice(0,sp+1),fut=pts.slice(sp),si=Math.max(0,S_.findIndex(s=>s.ym===sel)),sx=x(si),sv=S_[si],mx=Math.max(1,...S_.map(s=>Math.max(s.ent,s.sai)));
+  const ml=ym=>MES[+ym.slice(5)-1].toLowerCase()+(ym.slice(0,4)!==yr?' '+ym.slice(2,4):''),id='cxg'+(++FSID);
+  const bw=Math.min(7,(W-2*P)/n/4);
+  return `<div class="cxch"><svg viewBox="0 0 ${W} ${H}" class="cxsv" role="img" aria-label="Saldo no fim de cada mês"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".32"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+    ${lo<0?`<rect x="0" y="${y0.toFixed(1)}" width="${W}" height="${(base-y0).toFixed(1)}" class="cxneg"/><line x1="0" x2="${W}" y1="${y0.toFixed(1)}" y2="${y0.toFixed(1)}" class="cxz"/>`:''}
+    <path d="${path(pts)}L${pts[n-1][0]} ${base}L${pts[0][0]} ${base}Z" fill="url(#${id})"/>
+    ${past.length>1?`<path d="${path(past)}" class="cxl"/>`:''}${fut.length>1?`<path d="${path(fut)}" class="cxl cxd"/>`:''}
+    <line x1="${sx}" x2="${sx}" y1="${top-8}" y2="${vb+vh}" class="cxcur"/>
+    ${S_.map((s,i)=>{const hE=s.ent/mx*vh,hS=s.sai/mx*vh;return `<rect x="${(x(i)-bw-.5).toFixed(1)}" y="${(vb+vh-hE).toFixed(1)}" width="${bw}" height="${hE.toFixed(1)}" rx="1.5" class="cxve"/><rect x="${(x(i)+.5).toFixed(1)}" y="${(vb+vh-hS).toFixed(1)}" width="${bw}" height="${hS.toFixed(1)}" rx="1.5" class="cxvs"/>`}).join('')}
+    ${pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i===si?5:2.5}" class="cxp ${i===si?'on':''} ${S_[i].v<0?'neg':''} ${S_[i].ym>cm?'fu':''}"/>`).join('')}
+    <text x="${Math.min(Math.max(sx,30),W-30).toFixed(1)}" y="${(Math.max(pts[si][1]-10,12)).toFixed(1)}" text-anchor="middle" class="cxlab ${sv.v<0?'neg':''}">${sv.prev?'≈ ':''}${sv.v<0?'−':''}${kn(Math.abs(sv.v))}</text>
+  </svg><div class="cxhit">${S_.map((s,i)=>`<button type="button" data-cmo="${s.ym}" aria-pressed="${s.ym===sel}" aria-label="${ml(s.ym)}: ${brl0(s.v)}" style="left:${(x(i)/W*100).toFixed(2)}%;width:${((W-2*P)/(n-1)/W*100).toFixed(2)}%"><span>${MES[+s.ym.slice(5)-1].toLowerCase()}${s.ym.slice(5)==='01'?`<small>${s.ym.slice(2,4)}</small>`:''}</span></button>`).join('')}</div></div>`}
 function caixaResumo(C,sel){const x=C.S.find(z=>z.ym===sel);if(!x)return '';const res=r2(x.ent-x.sai),ml=MESL[+sel.slice(5)-1].toLowerCase();
   return `<div class="fxq"><span class="fxc pos">entra ${brl0(x.ent)}</span><span class="fxc neg">sai ${brl0(x.sai)}</span><span class="fxc ${res<0?'neg':''}">${res<0?'−':'+'}${brl0(Math.abs(res))} no mês</span>${x.prev&&x.min?`<span class="fxc ${x.min.v<0?'neg':''}">menor ${x.min.v<0?'−':''}${brl0(Math.abs(x.min.v))} em ${fdate(x.min.d).slice(0,5)}</span>`:''}<button type="button" class="fxc fxgo" data-cgsd="${sel}">ver ${ml} ›</button></div>`}
 function carteiraGeral(me){const t=today(),cm=t.slice(0,7),fr=a=>fracOf(a.dono,me),Pt=patrimonio(me),B=balanco(Pt),PAS=r2(B.PC+B.PL);
@@ -8549,7 +8578,7 @@ function carteiraGeral(me){const t=today(),cm=t.slice(0,7),fr=a=>fracOf(a.dono,m
   /* faixa: caixa no fim de cada mês */
   const C=caixaMeses(me),CMO=LS('pt-cmo',cm),sel=C.S.some(x=>x.ym===CMO)?CMO:cm;
   const stDot={ok:['ok','caixa positivo'],aperta:['warn','abaixo do colchão'],neg:['crit','caixa negativo']};
-  const strip=fatStrip(C,sel,'data-cmo',{signed:true,dot:x=>stDot[x.st]||null,bar:x=>{const T=x.ent+x.sai;if(T<.5)return '';return `<span class="fxbar"><i style="flex:${x.ent/T};background:var(--good)"></i><i style="flex:${x.sai/T};background:var(--crit);opacity:.75"></i></span>`}});
+  const strip=false&&fatStrip(C,sel,'data-cmo',{signed:true,dot:x=>stDot[x.st]||null,bar:x=>{const T=x.ent+x.sai;if(T<.5)return '';return `<span class="fxbar"><i style="flex:${x.ent/T};background:var(--good)"></i><i style="flex:${x.sai/T};background:var(--crit);opacity:.75"></i></span>`}});
   /* contas: uma linha por conta, filtro por grupo (salvo no aparelho) */
   const F0=LS('pt-cgf','todas'),fG=G.find(x=>x[0]===F0),lista=(fG?[fG]:G).flatMap(([k,lab,,cor,arr])=>arr.map(a=>({k,lab,cor,a,v:k==='ben'?r2(saldoConta(a)):val(a)}))).sort((x,y)=>y.v-x.v),totL=sum(lista,x=>Math.max(x.v,0))||1;
   const dMes=a=>{try{return r2(saldoConta(a)-saldoConta(a,dayIn(ymAdd(cm,-1),31)))}catch(e){return 0}};
@@ -8567,7 +8596,7 @@ function carteiraGeral(me){const t=today(),cm=t.slice(0,7),fr=a=>fracOf(a.dono,m
       ${CL?`<button type="button" class="cglv" data-livre="1"><small>Livre para gastar</small><b class="n ${CL.livre<0?'neg':''}">${CL.livre<0?'−':''}${brl0(Math.abs(CL.livre))}</b><span>›</span></button>`:''}</div>
     <div class="cgbar" role="img" aria-label="Onde está seu dinheiro">${seg.map(x=>`<i style="flex:${x[2]/tot};background:${x[3]}" title="${x[1]}"></i>`).join('')}</div>
     <div class="cgk">${seg.map(x=>`<span><i style="background:${x[3]}"></i>${x[1]} <b class="n">${brl0(x[2])}</b></span>`).join('')}</div>
-    <div class="fsc0"><div class="ch fxh"><h2>Caixa mês a mês</h2><span class="aside">fim de cada mês</span></div>${caixaResumo(C,sel)}${strip}</div>
+    <div class="fsc0"><div class="ch fxh"><h2>Caixa mês a mês</h2><span class="aside">saldo no fim de cada mês</span></div>${caixaResumo(C,sel)}${caixaChart(C,sel)}</div>
     <div class="fsc0"><div class="ch fxh"><h2>Contas</h2></div><div class="fchips cgfc">${[['todas','Todas']].concat(G.filter(x=>x[4].length||(x[0]==='inv'&&Pt.rv)).map(x=>[x[0],x[1]])).map(([k,n])=>`<button type="button" class="chip" data-cgf="${k}" aria-pressed="${(fG?fG[0]:'todas')===k}">${n}</button>`).join('')}</div>
       <div class="crs">${lista.map(row).join('')}${rv}${!lista.length&&!rv?'<p class="note">Nenhuma conta neste grupo.</p>':''}</div>
       <button class="cxadd" type="button" data-addc="${fG&&fG[0]!=='conta'?{res:'reserva',inv:'investimento',ben:'beneficio'}[fG[0]]:'corrente'}">${ic('plus')}<span>Adicionar conta</span></button></div>
@@ -8579,7 +8608,7 @@ document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest
   const p=e.target.closest&&e.target.closest('[data-cgpat]');if(p){const c=document.querySelector('#v-carteira .cxs.pat');if(c){revela(c);setTimeout(()=>{const x=c.closest('.cx')||c;x.scrollIntoView({behavior:'smooth',block:'start'})},320)}return}
   const k=e.target.closest&&e.target.closest('[data-okpi]');if(k){openKpi(k.dataset.okpi);return}
   const tl=e.target.closest&&e.target.closest('[data-cgtile]');if(tl){const k=tl.dataset.cgtile;LSset('pt-cgtile',LS('pt-cgtile','')===k?'':k);if(S.view==='carteira'){vCart();const p=document.querySelector('#v-carteira .cgpn');if(p)p.scrollIntoView({behavior:'smooth',block:'nearest'})}return}
-  const mo=e.target.closest&&e.target.closest('[data-cmo]');if(mo&&S.view==='carteira'){const sc=mo.closest('.fxs').scrollLeft;LSset('pt-cmo',mo.dataset.cmo);vCart();const s=document.querySelector('#v-carteira .cgc2 .fxs');if(s){s.scrollLeft=sc;const o=s.querySelector('.fsb.on');o&&s.scrollTo({left:Math.max(0,o.offsetLeft-(s.clientWidth-o.offsetWidth)/2),behavior:'smooth'})}return}
+  const mo=e.target.closest&&e.target.closest('[data-cmo]');if(mo&&S.view==='carteira'){LSset('pt-cmo',mo.dataset.cmo);vCart();return}
   const sd=e.target.closest&&e.target.closest('[data-cgsd]');if(sd){openSaldoDet(sd.dataset.cgsd);return}
   const fc=e.target.closest&&e.target.closest('[data-cgf]');if(fc&&S.view==='carteira'){LSset('pt-cgf',fc.dataset.cgf);vCart();return}
   const m=e.target.closest&&e.target.closest('[data-cgm]');if(m){LSset('pt-cgm',m.dataset.cgm);if(S.view==='carteira')vCart();return}
