@@ -1499,6 +1499,13 @@ html:has(#overlay:not([hidden])),html:has(#overlay:not([hidden])) body{overflow:
 .hk3>.hk.lv{border-color:color-mix(in srgb,var(--hero-acc) 55%,transparent)!important;background:color-mix(in srgb,var(--hero-acc) 13%,transparent)!important}
 .hk3>.hk.atr{border-color:color-mix(in srgb,var(--crit) 55%,transparent)!important}.hk3 .atr{color:#FFB3A8;font-weight:600}
 .hk3>.hk b.pos{color:#9FEBC6}
+.hero2 .hk3{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:0!important;margin-top:12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09)!important;overflow:hidden}
+.hero2 .hk3>.hk,.hero2 .hk3>.hk.hnx{padding:8px 10px!important;border:0!important;border-radius:0!important;background:none!important;gap:1px;margin:0!important}
+.hero2 .hk3>.hk+.hk{border-left:1px solid rgba(255,255,255,.09)!important}
+.hero2 .hk3>.hk.lv{background:color-mix(in srgb,var(--hero-acc) 12%,transparent)!important}
+.hero2 .hk3>.hk.atr{box-shadow:inset 0 -2px 0 var(--crit)}
+.hero2 .hk3>.hk small,.hero2 .hk3>.hk em,.hero2 .hk3>.hk.hnx small,.hero2 .hk3>.hk.hnx em{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;display:block!important;-webkit-line-clamp:unset}
+.hero2 .hk3>.hk b{font-size:clamp(14px,4.2vw,17px)!important}
 .hk3>.hk.hnx{padding:10px 11px!important;grid-column:auto!important;justify-content:initial;margin-top:0!important;border-top:1px solid rgba(255,255,255,.09)!important;cursor:pointer}.hk3>.hk.hnx small,.hk3>.hk.hnx em{white-space:normal}
 .hero2 .hnr{position:relative;z-index:1;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;width:100%;margin-top:8px;text-align:left;padding:9px 12px;border-radius:14px;border:1px solid color-mix(in srgb,var(--hero-acc) 35%,transparent);background:linear-gradient(90deg,color-mix(in srgb,var(--hero-acc) 14%,transparent),transparent 75%);color:inherit;font-size:12.5px}
 .hnr>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hnr>span b{font-weight:700;margin-right:4px;color:var(--hero-acc)}.hnr .go{opacity:.6}
@@ -4269,9 +4276,9 @@ function iniHero(X){
     <div class="h2t"><div><span class="hlab">Em caixa hoje</span><div class="hval n ${saldo<0?'neg':''}" data-cu="hval" data-cuv="${r2(saldo)}">${brl(saldo)}</div></div>
       </div><button type="button" class="h2v ${dvm<0?'dn':'up'}" data-sdet="fim" data-sdy="${ym}"><span>${dvm<0?'↓':'↑'} ${brl0(Math.abs(dvm))} no mês</span><small>· vira para ${MES[+ymAdd(ym,1).slice(5)-1]} com</small><b class="n">${brl0(Fm.final)}</b><i>›</i></button>
     <div class="hsplit hk3">
-      <button type="button" data-livre="1" class="hk lv"><small>${L.livre<0?'Vai faltar dinheiro':'Livre para gastar'}</small><b class="n ${L.livre<0?'neg':''}">${L.livre<0?'−':''}${brl0(Math.abs(L.livre))}</b><em>${L.livre<0?`negativo em ${fdate(L.ate).slice(0,5)}`:`mínimo em ${fdate(L.ate).slice(0,5)}`}</em></button>
-      <button type="button" data-apagar="1" class="hk ${AP.atrV>.5?'atr':''}"><small>A pagar em 7 dias</small><b class="n">${brl0(AP.tot)}</b><em>${AP.atrV>.5?`<span class="atr">${brl0(AP.atrV)} vencido</span>`:`${AP.rows.length} ite${AP.rows.length===1?'m':'ns'}`}</em></button>
-      ${EH?`<button type="button" class="hk hnx" data-hnx="${esc(EN.length===1?EN[0].nav||'':'')}"><small>Próxima entrada · ${nxTxt}</small><b class="n pos">+${brl0(enV)}</b><em>${EN.map(x=>esc(x.t)).join(' · ')}${EN.some(x=>x.k==='pendr')?' · a receber':EN.some(x=>x.k==='rec')?' · prevista':''}</em></button>`:''}
+      <button type="button" data-livre="1" class="hk lv"><small>${L.livre<0?'Vai faltar':'Livre'}</small><b class="n ${L.livre<0?'neg':''}">${L.livre<0?'−':''}${brl0(Math.abs(L.livre))}</b><em>${L.livre<0?'em ':'até '}${fdate(L.ate).slice(0,5)}</em></button>
+      <button type="button" data-apagar="1" class="hk ${AP.atrV>.5?'atr':''}"><small>A pagar · 7d</small><b class="n">${brl0(AP.tot)}</b><em>${AP.atrV>.5?`<span class="atr">${kn(AP.atrV)} vencido</span>`:`${AP.rows.length} ite${AP.rows.length===1?'m':'ns'}`}</em></button>
+      ${EH?`<button type="button" class="hk hnx" data-hnx="${esc(EN.length===1?EN[0].nav||'':'')}"><small>Entra · ${EH.e===t?'hoje':fdate(EH.e).slice(0,5)}</small><b class="n pos">+${brl0(enV)}</b><em title="${nxTxt}">${EN.map(x=>esc(x.t)).join(' · ')}</em></button>`:''}
     </div>
     ${UP?`<button type="button" class="hnr" data-upick="1"><i class="sp">${ic('spark')}</i><span><b>Use agora</b> <i class="cdot" style="background:${esc(UP.c.cor||'var(--accent)')}"></i> ${esc(UP.c.nome)} · ${UP.dias}d de prazo${UP.R?' · '+(UP.R.st==='ok'?'caixa cobre':UP.R.st==='neg'?'falta caixa':'caixa aperta'):''}</span><span class="go">›</span></button>`:''}
     ${foldH('hmes',`<span class="hmk hmk2"><b>${MESL[+hy.slice(5)-1]}${hy.slice(0,4)!==ym.slice(0,4)?' '+hy.slice(0,4):''}</b><small>${cur?'em andamento':F.past?'fechado':'previsão'}</small></span>`,`<div class="hflow" id="hflow">
