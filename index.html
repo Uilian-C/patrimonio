@@ -1131,12 +1131,12 @@ nav.tabs .fab{width:58px;height:58px;border-radius:20px;top:-74px;background:lin
 .ftb .tr span small{display:block;font-size:10.5px;color:var(--muted)}
 .cvr{display:grid;grid-template-columns:1fr auto 16px;align-items:center;gap:8px;width:100%;text-align:left;background:var(--sunk);border:0;border-radius:var(--r-md);padding:11px 12px;margin-top:4px;color:var(--ink);font:inherit;cursor:pointer}
 .cvr span{display:grid;gap:1px}.cvr strong{font-size:13.5px;font-weight:600}.cvr small{font-size:11.5px;color:var(--muted)}.cvr b{font-size:14px;font-weight:650}.cvr .chev{width:14px;height:14px;opacity:.6}
-.pjm{display:grid}.pjx{border-top:1px solid var(--hair)}.pjx:first-child{border-top:0}
-.pjx summary{display:grid;grid-template-columns:1fr auto 16px;align-items:center;gap:8px;padding:11px 0;list-style:none;cursor:pointer}.pjx summary::-webkit-details-marker{display:none}
+.drem{display:grid;width:100%}.drem>.pjx,.drem .pjx{width:100%;border-top:1px solid var(--hair)}.drem>.pjx:first-child{border-top:0}
+.pjx summary{display:grid;grid-template-columns:minmax(0,1fr) auto 16px;align-items:center;gap:10px;padding:12px 0;list-style:none;cursor:pointer}.pjx summary::-webkit-details-marker{display:none}
 .pjx summary span{display:grid;gap:1px}.pjx summary strong{font-size:14px;font-weight:600}.pjx summary small{font-size:11.5px;color:var(--muted)}.pjx summary b{font-size:15px;font-weight:650}
 .pjx .chev{width:14px;height:14px;opacity:.6;transition:transform .2s}.pjx[open] .chev{transform:rotate(180deg)}
-.pjb{display:grid;gap:0;padding:0 0 10px 10px;border-left:2px solid var(--hair);margin:0 0 6px 4px}
-.pjl{display:flex;justify-content:space-between;gap:10px;padding:4px 0 4px 10px;font-size:13px;color:var(--muted)}.pjl b{color:var(--ink);font-weight:550}
+.pjb{display:grid;gap:0;padding:6px 12px 8px;margin:0 0 12px;border-radius:14px;background:var(--sunk)}
+.pjl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:5px 0;font-size:13.5px;color:var(--muted)}.pjl b{white-space:nowrap;font-variant-numeric:tabular-nums}.pjl b{color:var(--ink);font-weight:550}
 .pjl.sub,.pjl.tot{color:var(--ink);font-weight:600;border-top:1px dashed var(--line);margin-top:3px;padding-top:7px}.pjl.tot b,.pjl.sub b{font-weight:700}
 .pjl.mu{font-size:12px}.pjl.mu b{color:var(--muted)}
 .pjl b.neg{color:var(--crit)}
@@ -3128,7 +3128,11 @@ span>.dlab+.drel,span>.drel:last-child:not(:first-child){margin-left:6px}
 .plb .vr{background:#FFB866!important;box-shadow:0 0 10px rgba(255,184,102,.6)!important}
 .plb .sb{background:#5CF2A6!important;box-shadow:0 0 12px rgba(92,242,166,.75)!important}
 .plb .rl{top:-6px!important;bottom:-6px!important;width:2px!important;background:#fff!important;box-shadow:0 0 8px rgba(255,255,255,.9)}
-.pdk i.sb{background:#5CF2A6}.pdk i.rl{background:#fff;width:2px!important;border-radius:1px!important}
+.pdk i.sb{background:#5CF2A6}.hero.plh>.rgx1,.hero.plh>.rgx2,.hero.plh>.pdk,.hero.plh>.plq{width:100%;box-sizing:border-box;justify-self:stretch}
+.pdk i.ov{background:#FF6B7A}.pdk .neg{color:#FF8A95}.pdk .neg b{color:#FF8A95}
+.plb .ov{background:repeating-linear-gradient(135deg,#FF6B7A 0 4px,rgba(255,107,122,.55) 4px 8px)!important;box-shadow:0 0 12px rgba(255,107,122,.7)!important}
+.rgx1{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px;color:var(--hero-mut);margin-bottom:-4px}.rgx1 b{color:var(--hero-ink);font-weight:650}.rgx1 b.neg{color:#FF8A95}
+.rgx2{position:relative;display:flex;justify-content:space-between;font-size:10.5px;color:var(--hero-mut);height:14px;margin-top:-4px}.rgx2 .rgx3{position:absolute;transform:translateX(-50%);white-space:nowrap;color:var(--hero-ink)}.pdk i.rl{background:#fff;width:2px!important;border-radius:1px!important}
 .plno{margin:0;color:var(--hero-mut);font-size:13px}
 .plc .ch{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .pdx{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;font-size:12px;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--good) 14%,transparent);color:var(--good);white-space:nowrap}.pdx b{font-weight:700}
@@ -3742,7 +3746,7 @@ function dreBlock(J){
     <div class="pjl tot"><span>Caixa no fim</span><b class="n ${r.cash<0?'neg':''}">${N(r.cash)}</b></div>
     <div class="pjl mu"><span>Patrimônio no fim</span><b class="n ${r.pl<0?'neg':''}">${N(r.pl)}</b></div></div></details>`};
   const a=J.rows.slice(0,6),b=J.rows.slice(6);
-  return `<div class="pjm">${a.map(R).join('')}${b.length?`<details class="pjmore"><summary class="lk">Mais ${b.length} meses, até ${ymS(b[b.length-1].ym)}</summary>${b.map((r,i)=>R(r,i+6)).join('')}</details>`:''}</div>`;
+  return `<div class="drem">${a.map(R).join('')}${b.length?`<details class="pjmore"><summary class="lk">Mais ${b.length} meses, até ${ymS(b[b.length-1].ym)}</summary>${b.map((r,i)=>R(r,i+6)).join('')}</details>`:''}</div>`;
 }
 function openCustoVida(){
   const cv=custoVida(ME()),est=(()=>{const c=S.cfg&&S.cfg.custoVida;if(!c)return cv;const o=S.cfg.custoVida;S.cfg.custoVida=0;const e=custoVida(ME());S.cfg.custoVida=o;return e})();
@@ -7264,8 +7268,12 @@ function fpaCalc(me,ym){const t=today(),cur=ym===t.slice(0,7),fut=ym>t.slice(0,7
 function fpaHTML(me,ym){const F=fpaCalc(me,ym),past=!F.cur&&!F.fut,lab=past?'Resultado do mês':'Sobra prevista',bs=Math.max(F.renda,F.desp,1),pc=v=>Math.max(v,0)/bs*100;
   let CL=null,Fx=null;try{Fx=mesFluxo(ym,me);if(F.cur)CL=caixaLivre(me)}catch(e){}const pmN=MES[+ymAdd(ym,-1).slice(5)-1].toLowerCase(),tx=F.renda>0?Math.round(F.sobra/F.renda*100):null;
   const seg=(k,v,lb)=>{const w=pc(v);return w>0?`<span class="pls ${k}" style="width:${w}%"></span>`:''};
-  const bar=F.renda>0?`<div class="plb" role="img" aria-label="Renda ${brl0(F.renda)}: fixos ${brl0(F.fixo)}, variáveis ${brl0(F.varF)}, sobra ${brl0(F.sobra)}">${seg('fx',F.fixo,'fixos')}${seg('vr',F.varF,'variáveis')}${F.sobra>0?seg('sb',F.sobra,'sobra'):''}${F.desp>F.renda?`<b class="rl" style="left:${F.renda/bs*100}%"></b>`:''}</div>
-    <div class="pdk"><span><i class="fx"></i>Fixos e parcelas <b class="n">${brl0(F.fixo)}</b></span><span><i class="vr"></i>Variáveis <b class="n">${brl0(F.varF)}</b></span>${F.sobra>0?`<span><i class="sb"></i>Sobra <b class="n">${brl0(F.sobra)}</b></span>`:F.desp>F.renda?`<span><i class="rl"></i>Renda <b class="n">${brl0(F.renda)}</b></span>`:''}</div>`:'<p class="plno">Sem renda lançada neste mês: cadastre o salário para ver a sobra.</p>';
+  /* régua da renda: a barra inteira é a renda; o que passa dela aparece em vermelho depois da marca */
+  const fxIn=Math.min(F.fixo,F.renda),vrIn=Math.max(0,Math.min(F.varF,F.renda-fxIn)),ov=Math.max(0,F.desp-F.renda),uso=F.renda>0?Math.round(F.desp/F.renda*100):0;
+  const bar=F.renda>0?`<div class="rgx1"><span>Para onde vai a renda</span><b class="${uso>100?'neg':''}">${uso>100?`gasta ${uso}% da renda`:`usa ${uso}%`}</b></div>
+    <div class="plb" role="img" aria-label="Renda ${brl0(F.renda)}: fixos ${brl0(F.fixo)}, variáveis ${brl0(F.varF)}, ${ov?'passa da renda '+brl0(ov):'sobra '+brl0(F.sobra)}">${seg('fx',fxIn)}${seg('vr',vrIn)}${F.sobra>0?seg('sb',F.sobra):''}${ov?seg('ov',ov):''}${ov?`<b class="rl" style="left:${F.renda/bs*100}%"></b>`:''}</div>
+    <div class="rgx2"><span>0</span>${ov?`<span class="rgx3" style="left:${Math.min(Math.max(F.renda/bs*100,18),82)}%">renda ${kn(F.renda)}</span>`:`<span>renda ${kn(F.renda)}</span>`}</div>
+    <div class="pdk"><span><i class="fx"></i>Fixos e parcelas <b class="n">${brl0(F.fixo)}</b></span><span><i class="vr"></i>Variáveis <b class="n">${brl0(F.varF)}</b></span>${ov?`<span class="neg"><i class="ov"></i>Passa da renda <b class="n">${brl0(ov)}</b></span>`:`<span><i class="sb"></i>Sobra <b class="n">${brl0(F.sobra)}</b></span>`}</div>`:'<p class="plno">Sem renda lançada neste mês: cadastre o salário para ver a sobra.</p>';
   let h=`${mRail(ym,'data-rmset')}<div class="hero plh fpa"><div class="fpa2 plt"><div class="pdm"><small>${lab} · ${MESL[+ym.slice(5)-1].toLowerCase()}</small><b class="big n ${F.sobra<0?'neg':'pos'}">${F.sobra<0?'−':'+'}${brl0(Math.abs(F.sobra))}</b>
       <em>${F.renda>0?`${tx}% da renda de ${brl0(F.renda)}`:'sem renda no mês'}</em></div>
     ${CL?`<button type="button" class="pll" data-livre="1"><small>Livre para gastar ›</small><b class="n ${CL.livre<0?'neg':''}">${CL.livre<0?'−':''}${brl0(Math.abs(CL.livre))}</b></button>`:''}</div>
