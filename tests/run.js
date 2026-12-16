@@ -389,7 +389,7 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
           const cur = (document.querySelector('nav.tabs a[aria-current]') || {}).textContent || ''; document.querySelector('#v-decidir [data-rpd="decisoes"]').click(); await w(400);
           const volta = location.hash === '#relatorios' && !!document.querySelector('#v-relatorios .fpa'), topo = !!document.querySelector('.topd:not([hidden])'); location.hash = 'inicio'; await w(200);
           return { nav: nav.includes('Planejar'), tabs: tabs.slice(0, 3), dec, cur: cur.trim(), volta, topo } });
-        ok(pj.nav && pj.tabs[0] === 'Decisões' && pj.tabs[1] === 'Gastar e metas' && pj.dec && pj.cur === 'Planejar' && pj.volta && !pj.topo, 'navegação: Planejar junta Decisões, Gastar e metas e Relatórios; sem botão Decidir no topo', JSON.stringify(pj)) }
+        ok(pj.nav && pj.tabs[0] === 'Painel' && pj.tabs[1] === 'Decisões' && pj.tabs[2] === 'Metas' && pj.dec && pj.cur === 'Planejar' && pj.volta && !pj.topo, 'navegação: Planejar junta Decisões, Gastar e metas e Relatórios; sem botão Decidir no topo', JSON.stringify(pj)) }
       { const lv = await p.evaluate(async () => { const T = window.__T, w = ms => new Promise(r => setTimeout(r, ms)), me = T.ME(), L = T.livreDatas(me), CL = T.caixaLivre(me);
           const mono = L.pts.every((x, i) => !i || x.d > L.pts[i - 1].d), hoje = Math.abs(L.hoje - CL.livre) < .01;
           location.hash = 'inicio'; await w(300); const b = document.querySelector('#v-inicio [data-livre]'); b && b.click(); await w(300); const ov = document.querySelector('#overlay'), abre = !ov.hidden && /Livre para gastar/.test(ov.innerText) && !!ov.querySelector('.lvc'); T.closeAll();
@@ -650,6 +650,12 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
       await p.evaluate(() => document.querySelector('[data-hym="0"]').click()); await p.waitForTimeout(500);
       const r2 = await p.evaluate(() => ({ t: document.querySelector('.hmk2 b').textContent, sel: document.querySelector('.hmr [aria-selected="true"]').classList.contains('hj') }));
       ok(r0 && r0.hj && r0.cen && r0.h >= 40 && r0.gap >= 6 && r1.t !== r0.t && !r1.sel && r1.hoje && r2.t === r0.t && r2.sel, 'início: trilho de meses — atual centralizado, toque troca o mês, "hoje" volta; título com espaço', JSON.stringify([r0, r1, r2])) }
+    { const st = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), r = document.querySelector('#v-inicio .hmr'), t0 = document.querySelector('.hmk2 b').textContent;
+        const x0 = r.getBoundingClientRect().left + 40, y0 = r.getBoundingClientRect().top + 20, tch = (type, x) => { const T = new Touch({ identifier: 1, target: r, clientX: x, clientY: y0 }); r.dispatchEvent(new TouchEvent(type, { touches: type === 'touchend' ? [] : [T], changedTouches: [T], bubbles: true })) };
+        let swipe = 'na'; try { tch('touchstart', x0 + 200); tch('touchend', x0); await w(400); swipe = document.querySelector('.hmk2 b').textContent === t0 } catch (e) { swipe = 'na' }
+        const nx = r.querySelector('[aria-selected="true"]').nextElementSibling; nx.click(); await w(500); const mesmo = document.querySelector('#v-inicio .hmr') === r, t1 = document.querySelector('.hmk2 b').textContent;
+        document.querySelector('[data-hym="0"]').click(); await w(400); return { swipe, mesmo, mudou: t1 !== t0, volta: document.querySelector('.hmk2 b').textContent === t0 } });
+      ok(st.swipe !== false && st.mesmo && st.mudou && st.volta, 'início: rolar a faixa de meses não troca o mês; tocar troca sem recriar a faixa', JSON.stringify(st)) }
     { const pm = await p.evaluate(async () => { const b = document.querySelector('.hero [data-prem]'); if (!b) return { sem: 1, cv: window.__T.custoVida(window.__T.ME()).v }; b.click(); await new Promise(r => setTimeout(r, 500));
         const sh = document.querySelector('.sheet'); const o = { tx: sh ? sh.innerText : '', n: sh ? sh.querySelectorAll('.pmr').length : 0 }; window.__T.closeAll(); return o });
       ok(pm.sem ? !(pm.cv > 0) : (/Duas leituras/.test(pm.tx) && /Livre para gastar/.test(pm.tx) && /ritmo de sempre/.test(pm.tx) && pm.n === 2), 'início: selo "com dia a dia" abre as duas leituras do caixa', JSON.stringify(pm)) }
@@ -660,7 +666,7 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
         const back = document.querySelector('#v-relatorios .hmr [data-rmset="' + ym + '"]'); back && back.click(); await w(400);
         const chips = [...v.querySelectorAll('.chips.rp .chip')].map(x => x.textContent.trim()); document.querySelector('#v-relatorios [data-rp="analises"]').click(); await w(400); const an = document.querySelectorAll('#v-relatorios .ang[data-rp]').length; document.querySelector('#v-relatorios .ang[data-rp="fluxo"]').click(); await w(500); const sp = document.querySelectorAll('#v-relatorios .ans [data-rp]').length, sl = !!document.querySelector('#v-relatorios .ans [data-rp="fluxo"][aria-selected="true"]'); location.hash = 'inicio'; await w(500);
         return { sel: sel && sel.dataset.rmset === ym, segs, lb, lb2, chips, an, sp, sl } });
-      ok(pl.sel && pl.segs >= 2 && pl.lb !== pl.lb2 && pl.chips.length === 4 && /Análises/.test(pl.chips[3]) && pl.an >= 5 && pl.sp >= 6 && pl.sl, 'planejar: trilho de meses, barra da renda, hub de análises e faixa para trocar de análise', JSON.stringify(pl)) }
+      ok(pl.sel && pl.segs >= 2 && pl.lb !== pl.lb2 && pl.chips.length === 5 && /Análises/.test(pl.chips[4]) && pl.an >= 5 && pl.sp >= 6 && pl.sl, 'planejar: trilho de meses, barra da renda, hub de análises e faixa para trocar de análise', JSON.stringify(pl)) }
     { const hj = await p.evaluate(async () => { const T = window.__T, w = ms => new Promise(r => setTimeout(r, ms)), t = T.today();
         const a = T.S.contas.find(c => T.S.lanc.some(l => l.conta === c.id && (l.data || '').slice(0, 7) === t.slice(0, 7))); if (!a) return { skip: 1 }; T.openContaDet(a); await w(700);
         const ex = document.querySelector('#cd-ext'), mk = ex && ex.querySelector('.hjmk,.dhj'), lab = mk ? mk.textContent : '', gw = ex && ex.querySelector('.hjgw');
