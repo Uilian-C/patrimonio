@@ -3431,7 +3431,7 @@ function divPerfil(Pt,B){const ym0=today().slice(0,7),M={},add=(k,v)=>{if(!(v>0)
   Pt.fatCards.forEach(x=>Object.entries(x.byYm).forEach(([k,v])=>add(k,v)));
   B.parcIt.forEach(z=>{const x=z.x;if(!x.sch||!x.sch.length)return add(ym0,x.v);const w=k=>x.tx?1/Math.pow(1+x.tx,Math.max(mdiff(ym0,k),0)):1,W=sum(x.sch,w)||1;x.sch.forEach(k=>add(k,x.v*w(k)/W))});
   B.divIt.forEach(z=>{const rs=sched(z.x.d).rows.filter(r=>!r.pg),T=sum(rs,r=>r.amort)||1;rs.forEach(r=>add(r.date?r.date.slice(0,7):ymAdd(ym0,240),z.x.v*r.amort/T))});
-  add(ym0,B.pc.ac);const n=Object.keys(M).length?Math.max(...Object.keys(M).map(Number))+1:0,mes=Array.from({length:n},(_,i)=>r2(M[i]||0)),tot=r2(sum(mes,v=>v)),c12=r2(sum(mes.slice(0,12),v=>v));
+  add(ym0,B.pc.ac);const n=Object.keys(M).length?Math.max(...Object.keys(M).map(Number))+1:0,mes=Array.from({length:n},(_,i)=>r2(M[i]||0)),tot=r2(sum(mes,v=>v)),c12=r2(Math.min(tot,B.PC));/* curto prazo = o mesmo do balanço (vence em até 1 ano a partir de hoje) */
   return {mes,tot,c12,l:r2(tot-c12),pct:tot?c12/tot:0,fim:n?ymAdd(ym0,n-1):'',med:r2(c12/12),pico:mes.slice(0,12).reduce((a,v,i)=>v>a.v?{v,i}:a,{v:0,i:0})}}
 /* cobertura: a sobra recorrente (renda − custo de vida − fixos) paga parcelas e faturas? o caixa de hoje cobre os meses que não fecham? */
 function divCob(me){const R=projecao(me,{cv:1}).rows.slice(0,12);if(!R.length)return null;

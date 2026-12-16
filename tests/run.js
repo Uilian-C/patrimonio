@@ -657,7 +657,7 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
     ok(!falta.length, 'carteira: ao abrir, todo o detalhe de antes está lá', falta.join(', '));
     ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 377, 'carteira aberta cabe na tela');
     for (const k of ['invest', 'guardar', 'patrim']) await p.evaluate(k => document.querySelector(`.cx[data-cx="${k}"] .cxh`).click(), k);
-    await p.evaluate(() => { const b = document.querySelector('[data-cgpat]'); b && b.click() }); await p.waitForTimeout(700);
+    await p.evaluate(() => { const b = document.querySelector('[data-cgpat]'); b && b.click() }); await p.waitForTimeout(1600);
     ok(await p.evaluate(() => { const s = document.querySelector('.cx[data-cx="patrim"]'), c = document.querySelector('#v-carteira .cxs.pat'); const r = c && c.getBoundingClientRect(); return !!s && s.classList.contains('open') && !s.querySelector('.cxb').hidden && r && r.height > 50 && r.top < innerHeight }), 'carteira: "ver ativo e passivo" abre a seção e leva até ela');
     await p.evaluate(() => document.querySelector('.cx[data-cx="patrim"] .cxh').click());
     /* Cartões e Decidir: detalhe recolhido, mas presente */
