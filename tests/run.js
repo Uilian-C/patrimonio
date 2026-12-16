@@ -269,7 +269,7 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
         const ts = document.querySelector('#toast'), tt = ts.innerText, ok1 = ts.classList.contains('tok'), n1 = T.S.lanc.length; const un = ts.querySelector('.tact'); un && un.click(); await w(500);
         return { lab, cls, ov: ov.replace(/\n/g, ' | '), tt: tt.replace(/\n/g, ' | '), ok1, add: n1 - n0, back: T.S.lanc.length - n0 } });
       ok(/^Confirmar pagamento · R\$\s123,45$/.test(pgx.lab) && pgx.cls && /Pagamento realizado/.test(pgx.ov) && /Pagamento realizado/.test(pgx.tt) && /saiu de/.test(pgx.tt) && pgx.ok1 && pgx.add === 1 && pgx.back === 0, 'pagar fatura: botão verde "Confirmar pagamento", confirmação "Pagamento realizado" e desfazer', JSON.stringify(pgx));
-      const pvx = await p.evaluate(async () => { const T = window.__T, w = ms => new Promise(r => setTimeout(r, ms)); T.closeAll(); await w(1200); location.hash = 'relatorios'; await w(400); const an = [...document.querySelectorAll('[data-rpan]')].find(x => x.offsetParent); an && an.click(); await w(400); const tb = document.querySelector('[data-rpgo="fluxo"]'); tb && tb.click(); await w(600);
+      const pvx = await p.evaluate(async () => { const T = window.__T, w = ms => new Promise(r => setTimeout(r, ms)); T.closeAll(); await w(1200); location.hash = 'relatorios'; await w(400); const an = [...document.querySelectorAll('[data-rp="analises"],[data-rpd="analises"]')].find(x => x.offsetParent); an && an.click(); await w(600); const tb = document.querySelector('#v-relatorios [data-rp="fluxo"]'); tb && tb.click(); await w(600);
         const c = document.querySelector('.card.pvc'); if (!c) return null; return { tot: c.querySelectorAll('.pvs>div').length, g: [...c.querySelectorAll('.pvgh>span:first-child')].map(x => x.textContent), r: c.querySelectorAll('.pvr').length, b: c.querySelectorAll('.pvr [data-cf],.pvr [data-cfl]').length, sw: document.documentElement.scrollWidth - innerWidth, sub: (c.querySelector('.pvr .pvm small') || {}).textContent } });
       ok(pvx && pvx.tot >= 2 && pvx.g.length >= 1 && pvx.r > 0 && pvx.r === pvx.b && pvx.sw <= 1 && /·/.test(pvx.sub), 'previstos para confirmar: totais, grupos por prazo e linhas com tipo, prazo e origem', JSON.stringify(pvx));
       { const rc = await p.evaluate(() => { const T = window.__T, ym = T.today().slice(0, 7), SB = ['A', 'B', 'C'];
@@ -539,7 +539,7 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
       for (const prk of ['semana', 'quinzena', 'mes', 'tri']) {
         await p.evaluate(k => { localStorage.setItem('pt-prk', k); location.hash = 'inicio' }, prk); await p.waitForTimeout(150);
         await p.evaluate(() => location.hash = 'relatorios'); await p.waitForTimeout(300);
-        await p.evaluate(() => { [...document.querySelectorAll('[data-rpan]')].find(x => x.offsetParent).click() }); await p.waitForTimeout(400); await p.evaluate(() => { const c = document.querySelector('[data-rpgo="periodo"]'); c && c.click() }); await p.waitForTimeout(300);
+        await p.evaluate(() => { [...document.querySelectorAll('[data-rp="analises"],[data-rpd="analises"]')].find(x => x.offsetParent).click() }); await p.waitForTimeout(600); await p.evaluate(() => { const c = document.querySelector('#v-relatorios [data-rp="periodo"]'); c && c.click() }); await p.waitForTimeout(300);
         await p.evaluate(k => { const c = document.querySelector(`[data-prk="${k}"]`); c && c.click() }, prk); await p.waitForTimeout(400);
         const r = await p.evaluate(() => { const T = window.__T, txt = document.querySelector('.prk3') ? document.querySelector('.prk3').innerText : '';
           const fim = (txt.match(/previstos até (\d\d)\/(\d\d)/) || []); const num = s => +String(s).replace(/[^\d,]/g, '').replace(',', '.');
@@ -551,7 +551,7 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
       }
       /* legenda das saídas do mês (já quebrou por conflito de nome de estilo) */
       await p.evaluate(() => location.hash = 'relatorios'); await p.waitForTimeout(400);
-      await p.evaluate(() => { [...document.querySelectorAll('[data-rpan]')].find(x => x.offsetParent).click() }); await p.waitForTimeout(400); await p.evaluate(() => { const c = document.querySelector('[data-rpgo="fluxo"]'); c && c.click() }); await p.waitForTimeout(500);
+      await p.evaluate(() => { [...document.querySelectorAll('[data-rp="analises"],[data-rpd="analises"]')].find(x => x.offsetParent).click() }); await p.waitForTimeout(600); await p.evaluate(() => { const c = document.querySelector('#v-relatorios [data-rp="fluxo"]'); c && c.click() }); await p.waitForTimeout(500);
       const lg = await p.evaluate(() => [...document.querySelectorAll('.stl .sti')].map(e => Math.round(e.getBoundingClientRect().width)));
       ok(lg.length && lg.every(w => w >= 120), 'legenda das saídas do mês legível', lg.join(','));
       /* amarrações contábeis e cálculos */
@@ -658,9 +658,9 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
         const v = document.querySelector('#v-relatorios'), sel = v.querySelector('.hmr [aria-selected="true"]'), segs = v.querySelectorAll('.plb .pls').length, lb = (v.querySelector('.pdm small') || {}).textContent || '';
         const nx = sel && sel.nextElementSibling; nx && nx.click(); await w(500); const lb2 = (document.querySelector('#v-relatorios .pdm small') || {}).textContent || '';
         const back = document.querySelector('#v-relatorios .hmr [data-rmset="' + ym + '"]'); back && back.click(); await w(400);
-        const chips = [...v.querySelectorAll('.chips.rp .chip')].map(x => x.textContent.trim()); document.querySelector('#v-relatorios [data-rpan]').click(); await w(400); const an = document.querySelectorAll('.sheet [data-rpgo]').length; T.closeAll(); await w(300); location.hash = 'inicio'; await w(500);
-        return { sel: sel && sel.dataset.rmset === ym, segs, lb, lb2, chips, an } });
-      ok(pl.sel && pl.segs >= 2 && pl.lb !== pl.lb2 && pl.chips.length === 4 && /Análises/.test(pl.chips[3]) && pl.an >= 5, 'planejar: trilho de meses, barra da renda e análises reunidas num só botão', JSON.stringify(pl)) }
+        const chips = [...v.querySelectorAll('.chips.rp .chip')].map(x => x.textContent.trim()); document.querySelector('#v-relatorios [data-rp="analises"]').click(); await w(400); const an = document.querySelectorAll('#v-relatorios .ang[data-rp]').length; document.querySelector('#v-relatorios .ang[data-rp="fluxo"]').click(); await w(500); const sp = document.querySelectorAll('#v-relatorios .ans [data-rp]').length, sl = !!document.querySelector('#v-relatorios .ans [data-rp="fluxo"][aria-selected="true"]'); location.hash = 'inicio'; await w(500);
+        return { sel: sel && sel.dataset.rmset === ym, segs, lb, lb2, chips, an, sp, sl } });
+      ok(pl.sel && pl.segs >= 2 && pl.lb !== pl.lb2 && pl.chips.length === 4 && /Análises/.test(pl.chips[3]) && pl.an >= 5 && pl.sp >= 6 && pl.sl, 'planejar: trilho de meses, barra da renda, hub de análises e faixa para trocar de análise', JSON.stringify(pl)) }
     { const hj = await p.evaluate(async () => { const T = window.__T, w = ms => new Promise(r => setTimeout(r, ms)), t = T.today();
         const a = T.S.contas.find(c => T.S.lanc.some(l => l.conta === c.id && (l.data || '').slice(0, 7) === t.slice(0, 7))); if (!a) return { skip: 1 }; T.openContaDet(a); await w(700);
         const ex = document.querySelector('#cd-ext'), mk = ex && ex.querySelector('.hjmk,.dhj'), lab = mk ? mk.textContent : '', gw = ex && ex.querySelector('.hjgw');
