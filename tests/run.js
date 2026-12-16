@@ -653,6 +653,14 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
     { const pm = await p.evaluate(async () => { const b = document.querySelector('.hero [data-prem]'); if (!b) return { sem: 1, cv: window.__T.custoVida(window.__T.ME()).v }; b.click(); await new Promise(r => setTimeout(r, 500));
         const sh = document.querySelector('.sheet'); const o = { tx: sh ? sh.innerText : '', n: sh ? sh.querySelectorAll('.pmr').length : 0 }; window.__T.closeAll(); return o });
       ok(pm.sem ? !(pm.cv > 0) : (/Duas leituras/.test(pm.tx) && /Livre para gastar/.test(pm.tx) && /ritmo de sempre/.test(pm.tx) && pm.n === 2), 'início: selo "com dia a dia" abre as duas leituras do caixa', JSON.stringify(pm)) }
+    { const hj = await p.evaluate(async () => { const T = window.__T, w = ms => new Promise(r => setTimeout(r, ms)), t = T.today();
+        const a = T.S.contas.find(c => T.S.lanc.some(l => l.conta === c.id && (l.data || '').slice(0, 7) === t.slice(0, 7))); if (!a) return { skip: 1 }; T.openContaDet(a); await w(700);
+        const ex = document.querySelector('#cd-ext'), mk = ex && ex.querySelector('.hjmk,.dhj'), lab = mk ? mk.textContent : '', gw = ex && ex.querySelector('.hjgw');
+        const dias = [...ex.querySelectorAll('[data-dia]')].map(g => g.dataset.dia), fut = [...ex.querySelectorAll('.dfut')].every(g => g.dataset.dia > t);
+        const nav = ex.querySelectorAll('.hjnav [data-pm]').length; ex.querySelector('.hjnav [data-pm="-1"]').click(); await w(500);
+        const ex2 = document.querySelector('#cd-ext'), prev = ex2.querySelector('.hjnav h3').textContent, mk2 = !!ex2.querySelector('.hjmk,.dhj'); T.closeAll(); await w(300);
+        return { n: dias.length, lab, gw: !!gw, fut, nav, prev, mk2 } });
+      ok(hj.skip || (hj.n > 0 && /Hoje/.test(hj.lab) && hj.gw && hj.fut && hj.nav === 2 && !/Dezembro|^Extrato · $/.test('') && !hj.mk2), 'extrato da conta: hoje marcado, futuros separados, botão "Hoje" e troca de mês no próprio extrato', JSON.stringify(hj)) }
     /* listas: 3 à vista, o resto abre no lugar */
     const rv = await p.evaluate(() => { const l = document.querySelector('.rsv2 .rvl'); if (!l) return null; const vis = [...l.querySelectorAll('.rvr')].filter(x => x.offsetParent).length, all = l.querySelectorAll('.rvr').length; return [vis, all] });
     ok(rv && rv[0] === Math.min(3, rv[1]), 'início: para resolver mostra 3 e guarda o resto', JSON.stringify(rv));
