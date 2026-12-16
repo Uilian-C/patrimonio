@@ -3128,9 +3128,9 @@ span>.dlab+.drel,span>.drel:last-child:not(:first-child){margin-left:6px}
 .plb .vr{background:#FFB866!important;box-shadow:0 0 10px rgba(255,184,102,.6)!important}
 .plb .sb{background:#5CF2A6!important;box-shadow:0 0 12px rgba(92,242,166,.75)!important}
 .plb .rl{top:-6px!important;bottom:-6px!important;width:2px!important;background:#fff!important;box-shadow:0 0 8px rgba(255,255,255,.9)}
-.pdk i.sb{background:#5CF2A6}.hero.plh>.rgx1,.hero.plh>.rgx2,.hero.plh>.pdk,.hero.plh>.plq{width:100%;box-sizing:border-box;justify-self:stretch}
+.pdk i.sb{background:#5CF2A6}.plb .pls,.plb .rl{box-shadow:none!important}.hero.plh>.rgx1,.hero.plh>.rgx2,.hero.plh>.pdk,.hero.plh>.plq{width:100%;box-sizing:border-box;justify-self:stretch}
 .pdk i.ov{background:#FF6B7A}.pdk .neg{color:#FF8A95}.pdk .neg b{color:#FF8A95}
-.plb .ov{background:repeating-linear-gradient(135deg,#FF6B7A 0 4px,rgba(255,107,122,.55) 4px 8px)!important;box-shadow:0 0 12px rgba(255,107,122,.7)!important}
+.plb .ov{background:repeating-linear-gradient(135deg,#FF6B7A 0 4px,rgba(255,107,122,.55) 4px 8px)!important}
 .rgx1{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px;color:var(--hero-mut);margin-bottom:-4px}.rgx1 b{color:var(--hero-ink);font-weight:650}.rgx1 b.neg{color:#FF8A95}
 .rgx2{position:relative;display:flex;justify-content:space-between;font-size:10.5px;color:var(--hero-mut);height:14px;margin-top:-4px}.rgx2 .rgx3{position:absolute;transform:translateX(-50%);white-space:nowrap;color:var(--hero-ink)}.pdk i.rl{background:#fff;width:2px!important;border-radius:1px!important}
 .plno{margin:0;color:var(--hero-mut);font-size:13px}
@@ -8785,7 +8785,7 @@ function carteiraGeral(me){const t=today(),cm=t.slice(0,7),fr=a=>fracOf(a.dono,m
   return `<div class="card cgc cgc2">
     <div class="cgh2"><div><small>Em caixa hoje</small><b class="n big ${bal<0?'neg':''}">${bal<0?'−':''}${brl(Math.abs(bal))}</b>${m0&&m0.v<bal-.5&&!(CL&&Math.abs(CL.livre-m0.v)<1)?`<em class="${m0.v<0?'neg':''}">menor nos 30 dias: ${m0.v<0?'−':''}${brl0(Math.abs(m0.v))} em ${fdate(m0.d).slice(0,5)}</em>`:'<em>cobre os próximos 30 dias</em>'}</div>
       ${CL?`<button type="button" class="cglv" data-livre="1"><small>Livre para gastar</small><b class="n ${CL.livre<0?'neg':''}">${CL.livre<0?'−':''}${brl0(Math.abs(CL.livre))}</b><span>›</span></button>`:''}</div>
-    <div class="cgbar" role="img" aria-label="Onde está seu dinheiro">${seg.map(x=>`<i style="flex:${x[2]/tot};background:${x[3]};box-shadow:0 0 9px -1px ${x[3]}" title="${x[1]}"></i>`).join('')}</div>
+    <div class="cgbar" role="img" aria-label="Onde está seu dinheiro">${seg.map(x=>`<i style="flex:${x[2]/tot};background:${x[3]}" title="${x[1]}"></i>`).join('')}</div>
     <div class="cgk">${seg.map(x=>`<span><i style="background:${x[3]}"></i>${x[1]} <b class="n">${brl0(x[2])}</b></span>`).join('')}</div>
     <div class="fsc0"><div class="ch fxh"><h2>Caixa mês a mês</h2><span class="aside">saldo no fim de cada mês</span></div>${caixaResumo(C,sel)}${caixaChart(C,sel)}</div>
     <div class="fsc0"><div class="ch fxh"><h2>Contas</h2></div><div class="fchips cgfc">${[['todas','Todas']].concat(G.filter(x=>x[4].length||(x[0]==='inv'&&Pt.rv)).map(x=>[x[0],x[1]])).map(([k,n])=>`<button type="button" class="chip" data-cgf="${k}" aria-pressed="${(fG?fG[0]:'todas')===k}">${n}</button>`).join('')}</div>
