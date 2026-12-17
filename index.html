@@ -3356,6 +3356,8 @@ function movs(){
 }
 function share(i,pid){if(i.tipo==='receita')return i.valor*fracOf(i.dono,pid);return i.comum?i.valor*cmP(pid):i.valor*fracOf(i.dono,pid)}
 const fatPaga=(cid,ym)=>S.lanc.some(l=>l.tipo==='pagfat'&&l.cartao===cid&&l.fatura===ym);
+/* data em que o dinheiro saiu de fato: o primeiro pagamento da fatura (pode ser antes do vencimento) */
+let FPDM={k:-1,m:null};const fatPagaD=(cid,ym)=>{const k=DV+'|'+S.lanc.length;if(FPDM.k!==k){const m={};S.lanc.forEach(l=>{if(l.tipo==='pagfat'&&l.data){const q=l.cartao+'|'+l.fatura;if(!m[q]||l.data<m[q])m[q]=l.data}});FPDM={k,m}}return FPDM.m[cid+'|'+ym]||null};
 /* dívidas: tabela SAC/Price/livre */
 
 /* ---------- dias úteis (fins de semana + feriados nacionais + 31/12 bancário) ---------- */
@@ -6586,10 +6588,11 @@ function lrow(x,showD){
   const l=x.l,O={transf:['swap','Transferência'],pagfat:['receipt','Pagamento de fatura'],ajuste:['coin','Ajuste de saldo']}[l.tipo];
   const ico=O?`<span class="lxi">${ic(O[0])}</span>`:catBubble(l.categoria||'Outros');
   const srcN=x.isC?cardName(x.i.c):l.tipo==='transf'?`${(conta(l.conta)||{}).nome||'—'} → ${(conta(l.destino)||{}).nome||'outra conta'}`:l.tipo==='pagfat'?`${(conta(l.conta)||{}).nome||''} → ${cardName(card(l.cartao))}`:(x.src||{}).nome||'';
-  const sub=[O?null:(l.subcategoria||l.categoria||'Outros'),srcN].filter(Boolean).join(' · ');
+  const pfDue=l.tipo==='pagfat'&&l.fatura&&card(l.cartao)?fatDatas(card(l.cartao),l.fatura).due:null,pfAnt=pfDue&&l.data&&l.data<pfDue?`pago ${diffD(l.data,pfDue)}d antes do vencimento (${fdate(pfDue).slice(0,5)})`:pfDue&&l.data>pfDue?`pago ${diffD(pfDue,l.data)}d após o vencimento`:null;
+  const sub=[O?null:(l.subcategoria||l.categoria||'Outros'),srcN,pfAnt].filter(Boolean).join(' · ');
   const s=lst(x),t0=today(),late=(x.pend||x.prev)&&x.d&&x.d<t0,st0=late?`<span class="pq late">em atraso · ${diffD(x.d,t0)}d</span>`:x.pend?`<span class="pq pend">${(x.tipo||(x.l&&x.l.tipo))==='receita'?'a receber':'pendente'}</span>`:x.proj?'<span class="pq">prevista</span>':(x.d&&x.d>t0&&x.src!=='card'&&!(x.l&&x.l.cartao))?'<span class="pq">agendado</span>':'';
   const dir=l.tipo==='transf'||l.tipo==='pagfat'||l.tipo==='ajuste'?'tr':x.v>0?'in':'out';
-  return `<button type="button" class="lx lx-${dir} ${s?'pg-'+s.k:''}" data-l="${esc(l.id)}"><span class="pgsi">${ico}</span><span class="lxm"><b>${esc(descSemParc(l.desc||(O&&O[1])||''))} ${x.i?parcBadge(l.desc,x.i.j,x.i.N):''}${s?'':st0}</b><small>${showD&&x.d?fdate(x.d).slice(0,5)+(x.d.slice(0,4)!==today().slice(0,4)?'/'+x.d.slice(2,4):'')+' · ':''}${esc(sub)}${x.i&&x.i.comum?' · <span class="cm">Comum</span>':''}${(l.tags||[]).length?' '+l.tags.slice(0,2).map(t=>{const tg=cfg().tags.find(y=>y.nome===t);return `<span class="ltg" style="--tc:${tg?tg.cor:'var(--muted)'}">${esc(t)}</span>`}).join(''):''}</small></span><span class="pgsr"><span class="lxv n ${x.v>0?'pos':''}">${x.v>0?'+':'−'}${brl(Math.abs(x.v))}</span>${s?`<span class="pgsl ${s.k}">${s.k==='ok'?ic('check'):''}${esc(s.t)}</span>`:''}</span></button>`;
+  return `<button type="button" class="lx lx-${dir} ${s?'pg-'+s.k:''}" data-l="${esc(l.id)}"><span class="pgsi">${ico}</span><span class="lxm"><b>${esc(descSemParc(l.desc||(O&&O[1])||''))} ${x.i?parcBadge(l.desc,x.i.j,x.i.N):''}${s?'':st0}</b><small>${(showD||l.tipo==='pagfat')&&x.d?fdate(x.d).slice(0,5)+(x.d.slice(0,4)!==today().slice(0,4)?'/'+x.d.slice(2,4):'')+' · ':''}${esc(sub)}${x.i&&x.i.comum?' · <span class="cm">Comum</span>':''}${(l.tags||[]).length?' '+l.tags.slice(0,2).map(t=>{const tg=cfg().tags.find(y=>y.nome===t);return `<span class="ltg" style="--tc:${tg?tg.cor:'var(--muted)'}">${esc(t)}</span>`}).join(''):''}</small></span><span class="pgsr"><span class="lxv n ${x.v>0?'pos':''}">${x.v>0?'+':'−'}${brl(Math.abs(x.v))}</span>${s?`<span class="pgsl ${s.k}">${s.k==='ok'?ic('check'):''}${esc(s.t)}</span>`:''}</span></button>`;
 }
 function vLanc(){
   const el=$('#v-lanc');if(!ready()){el.innerHTML=loading();return}
@@ -6629,7 +6632,7 @@ function vLanc(){
     const by={};its.forEach(x=>{const k=x.isC?'c|'+x.i.c.id+'|'+x.i.due:'a|'+((x.src||{}).id||'_');(by[k]=by[k]||[]).push(x)});
     h+=Object.keys(by).sort((a,b)=>(a[0]+(a.split('|')[2]||'')).localeCompare(b[0]+(b.split('|')[2]||''))).map(k=>{const g=by[k].sort((a,b)=>b.d.localeCompare(a.d)),f=g[0],tot=sum(g,x=>x.v);
       if(f.isC){const c=f.i.c,paga=fatPaga(c.id,f.i.ym),com=sum(g.filter(x=>x.i.comum),x=>x.i.valor),dd=diffD(t,f.i.due);
-        return `<div class="lxo"><div class="lxoh">${cardGlyph(c)}<span class="lxm"><b>${esc(cardName(c))}</b><small>vence ${fdate(f.i.due).slice(0,5)}${paga?' · <span class="ok">paga</span>':dd<0?' · <span class="crit">vencida</span>':dd<=7?` · em ${dd} dia${dd===1?'':'s'}`:''}</small></span><span class="lxv n">${brl(Math.abs(tot))}</span></div>
+        return `<div class="lxo"><div class="lxoh">${cardGlyph(c)}<span class="lxm"><b>${esc(cardName(c))}</b><small>vence ${fdate(f.i.due).slice(0,5)}${paga?` · <span class="ok">paga em ${fdate(fatPagaD(c.id,f.i.ym)||f.i.due).slice(0,5)}</span>`:dd<0?' · <span class="crit">vencida</span>':dd<=7?` · em ${dd} dia${dd===1?'':'s'}`:''}</small></span><span class="lxv n">${brl(Math.abs(tot))}</span></div>
           ${g.map(lrow).join('')}<div class="lxof"><span>${com?`Comum ${brl0(com)} · sua parte ${brl0(com*cmP(ME()))}`:`${g.length} lançamento${g.length===1?'':'s'}`}</span>${paga?'<span class="tg ok">Fatura paga</span>':`<button class="btn sm" type="button" data-pf="${esc(c.id)}|${f.i.ym}">Pagar fatura</button>`}</div></div>`}
       const a=f.src;return `<div class="lxo"><div class="lxoh">${a&&a.id?bankBadge(a,a.tipo):`<span class="lxi">${ic('swap')}</span>`}<span class="lxm"><b>${esc(a&&a.nome||'Outros')}</b><small>${g.length} lançamento${g.length===1?'':'s'}</small></span><span class="lxv n ${tot>0?'pos':''}">${tot>0?'+':'−'}${brl(Math.abs(tot))}</span></div>${g.map(lrow).join('')}</div>`}).join('');
   }
@@ -7179,7 +7182,7 @@ function perRange(kind,off){const t=today(),ym=t.slice(0,7);
   if(kind==='mes'){const m=ymAdd(ym,off);return {a:dayIn(m,1),b:dayIn(m,31),lab:`${MESL[+m.slice(5)-1]} ${m.slice(0,4)}`,sub:'semanas'}}
   const span={tri:3,sem:6,ano:12}[kind]||3,y=+ym.slice(0,4),m0=+ym.slice(5)-1,blk=Math.floor(m0/span)+off,yy=y+Math.floor(blk*span/12),mm=((blk*span)%12+12)%12,a=`${yy}-${String(mm+1).padStart(2,'0')}-01`,b=dayIn(ymAdd(a.slice(0,7),span-1),31);
   return {a,b,lab:kind==='ano'?String(yy):kind==='sem'?`${mm<6?'1º':'2º'} semestre ${yy}`:`${Math.floor(mm/3)+1}º trimestre ${yy}`,sub:'meses'}}
-function perDados(a,b,me){const caixa=RREG==='caixa',dOf=i=>caixa?(i.src==='card'?i.due:(i.l.data||'')):(i.src==='card'?(i.j===(+i.l.parcela||1)?(i.l.data||''):dayIn(i.cym,+(i.l.data||'01').slice(8)||1)):(i.l.data||''));
+function perDados(a,b,me){const caixa=RREG==='caixa',dOf=i=>caixa?(i.src==='card'?(fatPagaD(i.c.id,i.ym)||i.due):(i.l.data||'')):(i.src==='card'?(i.j===(+i.l.parcela||1)?(i.l.data||''):dayIn(i.cym,+(i.l.data||'01').slice(8)||1)):(i.l.data||''));
   const its=movs().filter(i=>{const d=dOf(i);return d>=a&&d<=b&&!(i.src==='conta'&&i.l.pend)&&!i.ben}),v=i=>share(i,me);
   const ent=r2(sum(its.filter(i=>i.tipo==='receita'&&i.src==='conta'),v)),sai=r2(sum(its.filter(i=>i.tipo==='despesa'),v)-sum(its.filter(i=>i.tipo==='receita'&&i.src==='card'),v));
   const cats={};its.filter(i=>i.tipo==='despesa'&&!(i.l.ign&&i.l.ign.stats)).forEach(i=>{const c=i.l.categoria||'Outros';cats[c]=(cats[c]||0)+v(i)});
