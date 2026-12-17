@@ -671,6 +671,12 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
         T.S.lanc.push(mk(Math.round((tot - Math.round(tot * 50) / 100 - .5) * 100) / 100)); const quase = T.fatPaga(i.c.id, i.ym); T.S.lanc.pop(); T.S.lanc.pop();
         return { tot, ag0, ag1, parc, paga, vi, quase } });
       ok(pp.skip || (pp.parc && !pp.paga && Math.abs(pp.ag1 - (pp.ag0 - pp.tot / 2)) < 1 && Math.abs(pp.vi - .5) < .02 && pp.quase), 'fatura: pagamento parcial deixa o resto na agenda e o caixa conta só o que saiu; diferença pequena conta como paga', JSON.stringify(pp)) }
+    { const pe = await p.evaluate(async () => { const T = window.__T, w = ms => new Promise(r => setTimeout(r, ms)); T.closeAll(); localStorage.setItem('pt-prk', 'mes'); location.hash = 'relatorios'; await w(400);
+        const an = [...document.querySelectorAll('[data-rp="analises"],[data-rpd="analises"]')].find(x => x.offsetParent); an && an.click(); await w(500); document.querySelector('#v-relatorios [data-rp="periodo"]').click(); await w(600);
+        const mes = document.querySelector('[data-prk="mes"]'); mes && mes.click(); await w(500); const b = document.querySelector('[data-prlado="ent"]'); if (!b) return { sem: 1 }; b.click(); await w(500);
+        const card = document.querySelector('.prcard'), tx = card.innerText, ent = /Maiores entradas/.test(tx) || /das entradas/.test(tx), lado = document.querySelector('[data-prlado="ent"]').getAttribute('aria-pressed');
+        document.querySelector('[data-prlado="sai"]').click(); await w(400); location.hash = 'inicio'; await w(400); return { ent, lado } });
+      ok(!pe.sem && pe.ent && pe.lado === 'true', 'período: detalhe por categoria também para as entradas', JSON.stringify(pe)) }
     { const pm = await p.evaluate(async () => { const b = document.querySelector('.hero [data-prem]'); if (!b) return { sem: 1, cv: window.__T.custoVida(window.__T.ME()).v }; b.click(); await new Promise(r => setTimeout(r, 500));
         const sh = document.querySelector('.sheet'); const o = { tx: sh ? sh.innerText : '', n: sh ? sh.querySelectorAll('.pmr').length : 0 }; window.__T.closeAll(); return o });
       ok(pm.sem ? !(pm.cv > 0) : (/Duas leituras/.test(pm.tx) && /Livre para gastar/.test(pm.tx) && /ritmo de sempre/.test(pm.tx) && pm.n === 2), 'início: selo "com dia a dia" abre as duas leituras do caixa', JSON.stringify(pm)) }

@@ -3092,6 +3092,7 @@ span>.dlab+.drel,span>.drel:last-child:not(:first-child){margin-left:6px}
 .fpa2 button{cursor:pointer;background:var(--accent-soft)}.fpa2 small{font-size:12px;color:var(--muted)}.fpa2 .big{font-size:24px;letter-spacing:-.03em}.fpa2 em{font-style:normal;font-size:11.5px;color:var(--muted)}
 .fpap{margin:10px 0 4px;font-size:13.5px;line-height:1.45;color:var(--muted)}.fpap b{color:var(--ink)}.fpap .neg{color:var(--crit)}.fpap .pos{color:var(--good)}
 .fpa .fpah{margin-top:8px}
+.seg.prlado{display:grid;grid-template-columns:1fr 1fr;margin:14px 0 6px}.seg.prlado button{font-size:13px;white-space:nowrap}
 .chips.rp{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px!important;padding:3px!important;border-radius:14px;background:var(--tile);border:1px solid var(--hair);overflow:visible!important;flex-wrap:nowrap}
 .chips.rp .chip{min-width:0;height:38px;padding:0 2px!important;border:0!important;border-radius:11px;background:none;font-size:13px!important;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;justify-content:center;text-align:center}
 .chips.rp .chip[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
@@ -7195,8 +7196,10 @@ function perDados(a,b,me){const caixa=RREG==='caixa',fr=i=>{if(!caixa||i.src!=='
   const its=movs().filter(i=>{const d=dOf(i);return d>=a&&d<=b&&!(i.src==='conta'&&i.l.pend)&&!i.ben}),v=i=>share(i,me)*fr(i);
   const ent=r2(sum(its.filter(i=>i.tipo==='receita'&&i.src==='conta'),v)),sai=r2(sum(its.filter(i=>i.tipo==='despesa'),v)-sum(its.filter(i=>i.tipo==='receita'&&i.src==='card'),v));
   const cats={};its.filter(i=>i.tipo==='despesa'&&!(i.l.ign&&i.l.ign.stats)).forEach(i=>{const c=i.l.categoria||'Outros';cats[c]=(cats[c]||0)+v(i)});
+  const catsE={};its.filter(i=>i.tipo==='receita'&&i.src==='conta').forEach(i=>{const c=i.l.categoria||'Outros';catsE[c]=(catsE[c]||0)+v(i)});
   const vari=r2(sum(its.filter(ehVar),v));
-  return {its,ent,sai,res:r2(ent-sai),cats,vari,dOf,v}}
+  return {its,ent,sai,res:r2(ent-sai),cats,catsE,vari,dOf,v}}
+let PRLADO=LS('pt-prlado','sai');
 function relPeriodo(me){const R=PRK==='pers'?{a:PRA||addD(today(),-29),b:PRB||today(),lab:'',sub:'dias'}:perRange(PRK,PRO);
   const dias=diffD(R.a,R.b)+1,Pa=PRK==='pers'?{a:addD(R.a,-dias),b:addD(R.a,-1)}:perRange(PRK,PRO-1),tt=today(),parc=R.a<=tt&&R.b>=tt,el0=parc?diffD(R.a,tt)+1:0,Pb=parc?[addD(Pa.a,el0-1),Pa.b].sort()[0]:Pa.b,D=perDados(R.a,parc?tt:R.b,me),E=perDados(Pa.a,Pb,me),FU=parc?(()=>{/* regime de caixa: o previsto vem da agenda (contas fixas, faturas, parcelas, receitas a receber, dívidas) */
     const ag=aRealizar(me,R.b);return {ag,ent:r2(sum(ag.filter(x=>x.v>0),x=>x.v)),sai:r2(-sum(ag.filter(x=>x.v<0),x=>x.v))}})():null;
@@ -7215,8 +7218,8 @@ function relPeriodo(me){const R=PRK==='pers'?{a:PRA||addD(today(),-29),b:PRB||to
       ${lab&&x.s>0?`<text x="${X+hw/2}" y="${Y(x.s)-3}" class="pvl">${kf(x.s)}</text>`:''}${lab&&x.e>0?`<text x="${X+hw*1.5+2}" y="${Y(x.e)-3}" class="pvl pvle">${kf(x.e)}</text>`:''}
       ${i%step===0||i===n-1||hj?`<text x="${X+bw/2}" y="${H-6}" class="sfl ${hj?'pvh':''}">${x.l}</text>`:''}`}).join('');
   /* categorias com variação */
-  const cs=Object.keys({...D.cats,...E.cats}).map(c=>({c,a:r2(D.cats[c]||0),b:r2(E.cats[c]||0)})).filter(x=>x.a>0).sort((x,y)=>y.a-x.a).slice(0,8),cmx=Math.max(...cs.map(x=>x.a),1);
-  const top=D.its.filter(i=>i.tipo==='despesa').map(i=>({i,v:D.v(i)})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v).slice(0,5);
+  const ENT=PRLADO==='ent',DC=ENT?D.catsE:D.cats,EC=ENT?E.catsE:E.cats,TOT=ENT?D.ent:D.sai;const cs=Object.keys({...DC,...EC}).map(c=>({c,a:r2(DC[c]||0),b:r2(EC[c]||0)})).filter(x=>x.a>0).sort((x,y)=>y.a-x.a).slice(0,8),cmx=Math.max(...cs.map(x=>x.a),1);
+  const top=D.its.filter(i=>ENT?i.tipo==='receita'&&i.src==='conta':i.tipo==='despesa').map(i=>({i,v:D.v(i)})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v).slice(0,5);
   let V=null;try{V=varModel(me)}catch(e){}const esp=V&&V.porDia>0?r2(V.porDia*dias):0;
   const nav=PRK==='pers'?`<div class="prc"><label>De <input type="date" id="pr-a" value="${R.a}"></label><label>até <input type="date" id="pr-b" value="${R.b}"></label></div>`
     :`<div class="mnav"><button class="navb" type="button" data-pro="-1" aria-label="Anterior">‹</button><div style="text-align:center"><b>${R.lab}</b><div class="sub">${RREG==='caixa'?'regime de caixa':'competência · data da compra'} · ${dias} dias</div></div><button class="navb" type="button" data-pro="1" aria-label="Próximo">›</button></div>`;
@@ -7226,12 +7229,14 @@ function relPeriodo(me){const R=PRK==='pers'?{a:PRA||addD(today(),-29),b:PRB||to
       <p class="mgn">${parc?`Período em andamento: comparado com os primeiros ${el0} dia${el0>1?'s':''} do período anterior.`:'Comparado com o período anterior.'} ${esp?`Dia a dia: <b class="n">${brl0(D.vari)}</b> ${D.vari>esp*1.05?`<b class="neg">acima</b> do normal (≈ ${brl0(esp)})`:D.vari<esp*.95?`<b class="pos">abaixo</b> do normal (≈ ${brl0(esp)})`:`dentro do normal (≈ ${brl0(esp)})`}.`:''}</p>
       <svg viewBox="0 0 ${W} ${H}" class="sfc prch" role="img" aria-label="Saídas por ${R.sub.slice(0,-1)}">${bars}</svg>
       <div class="sfg"><span><i class="sfe"></i>saídas por ${R.sub==='dias'?'dia':R.sub==='semanas'?'semana':'mês'}</span><span><i class="pentI" style="height:10px;width:8px;border-radius:2px"></i>entradas</span>${FU?'<span><i class="pfutI"></i>previsto</span>':''}</div>
-      ${cs.length?`<div class="prcs"><div class="vch"><span>Categoria</span><span>No período</span><span>vs anterior</span></div>${cs.map(x=>{const d=x.a-x.b;return `<button type="button" class="vcr" data-wcat="${esc(x.c)}"><span class="vcn">${catBubble(x.c,'sm')}<span><b>${esc(x.c)}</b><small>${pctf(D.sai?x.a/D.sai:0)} das saídas</small></span></span><span class="n">${brl0(x.a)}</span><span class="n vcp ${Math.abs(d)<1||!cmpOk?'':d>0?'neg':'pos'}">${!cmpOk?'—':x.b?(d>0?'▲ ':'▼ ')+brl0(Math.abs(d)):'novo'}</span><span class="vcb"><i class="g" style="width:${x.a/cmx*100}%"></i></span></button>`}).join('')}</div>`:''}
-      ${top.length?`<div class="prtop"><small>Maiores saídas</small>${top.map(x=>`<button type="button" class="ivar" data-ul="${esc(x.i.l.id)}"><i style="background:var(--accent,#E2BA6E)"></i><span class="ivam"><b>${esc(descSemParc(x.i.l.desc||''))}</b><small>${fdate(D.dOf(x.i)).slice(0,5)} · ${esc(x.i.l.categoria||'Outros')}</small></span><span class="ivav"><b class="n">${brl(x.v)}</b></span></button>`).join('')}</div>`:''}
+      <div class="seg seg-sm prlado" role="tablist" aria-label="Detalhar"><button type="button" data-prlado="sai" aria-pressed="${!ENT}">Saídas ${brl0(D.sai)}</button><button type="button" data-prlado="ent" aria-pressed="${ENT}">Entradas ${brl0(D.ent)}</button></div>
+      ${cs.length?`<div class="prcs"><div class="vch"><span>Categoria</span><span>No período</span><span>vs anterior</span></div>${cs.map(x=>{const d=x.a-x.b;return `<button type="button" class="vcr" data-wcat="${esc(x.c)}"><span class="vcn">${catBubble(x.c,'sm')}<span><b>${esc(x.c)}</b><small>${pctf(TOT?x.a/TOT:0)} das ${ENT?'entradas':'saídas'}</small></span></span><span class="n">${brl0(x.a)}</span><span class="n vcp ${Math.abs(d)<1||!cmpOk?'':(ENT?d<0:d>0)?'neg':'pos'}">${!cmpOk?'—':x.b?(Math.abs(d)<1?'=':(d>0?'▲ ':'▼ ')+brl0(Math.abs(d))):'novo'}</span><span class="vcb"><i class="g" style="width:${x.a/cmx*100}%${ENT?';background:var(--good)':''}"></i></span></button>`}).join('')}</div>`:''}
+      ${!cs.length?`<p class="mgn">Nenhuma ${ENT?'entrada':'saída'} ${RREG==='caixa'?'realizada':''} no período.</p>`:''}${top.length?`<div class="prtop"><small>Maiores ${ENT?'entradas':'saídas'}</small>${top.map(x=>`<button type="button" class="ivar" data-ul="${esc(x.i.l.id)}"><i style="background:${ENT?'var(--good)':'var(--accent,#E2BA6E)'}"></i><span class="ivam"><b>${esc(descSemParc(x.i.l.desc||''))}</b><small>${fdate(D.dOf(x.i)).slice(0,5)} · ${esc(x.i.l.categoria||'Outros')}</small></span><span class="ivav"><b class="n">${brl(x.v)}</b></span></button>`).join('')}</div>`:''}
     </div>`}
 function wirePeriodo(el){
   el.querySelectorAll('[data-prk]').forEach(b=>b.onclick=()=>{PRK=b.dataset.prk;PRO=0;LSset('pt-prk',PRK);vRel()});
   el.querySelectorAll('[data-pro]').forEach(b=>b.onclick=()=>{PRO+=+b.dataset.pro;vRel()});
+  el.querySelectorAll('[data-prlado]').forEach(b=>b.onclick=()=>{PRLADO=b.dataset.prlado;LSset('pt-prlado',PRLADO);vRel()});
   const a=el.querySelector('#pr-a'),bb=el.querySelector('#pr-b');if(a)a.onchange=()=>{PRA=a.value;vRel()};if(bb)bb.onchange=()=>{PRB=bb.value;vRel()};
   el.querySelectorAll('.prcard [data-wcat]').forEach(b=>b.onclick=()=>openCatFicha(b.dataset.wcat));
   el.querySelectorAll('.prcard [data-ul]').forEach(b=>b.onclick=()=>{const l=S.lanc.find(z=>z.id===b.dataset.ul);if(l)openLancView(l)});
