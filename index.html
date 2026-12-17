@@ -3355,9 +3355,18 @@ function movs(){
   CACHE=out;return out;
 }
 function share(i,pid){if(i.tipo==='receita')return i.valor*fracOf(i.dono,pid);return i.comum?i.valor*cmP(pid):i.valor*fracOf(i.dono,pid)}
-const fatPaga=(cid,ym)=>S.lanc.some(l=>l.tipo==='pagfat'&&l.cartao===cid&&l.fatura===ym);
+/* fatura × pagamentos: quanto já saiu do caixa para cada fatura, quando saiu e quanto a fatura soma.
+   Paga = pagamentos cobrem a fatura (diferença até 5% ou R$ 1 conta como acerto: estorno, IOF, arredondamento).
+   Pagamento menor que isso é parcial: o resto segue em aberto e entra na agenda. */
+let FPDM={o:null,n:-1,dv:-1};
+function fpd(){const o=movs();if(FPDM.o!==o||FPDM.n!==S.lanc.length||FPDM.dv!==DV){const m={},v={},t={};
+  S.lanc.forEach(l=>{if(l.tipo==='pagfat'){const q=l.cartao+'|'+l.fatura;v[q]=(v[q]||0)+(+l.valor||0);if(l.data&&(!m[q]||l.data<m[q]))m[q]=l.data}});
+  o.forEach(i=>{if(i.src==='card'&&i.c){const q=i.c.id+'|'+i.ym;t[q]=(t[q]||0)+(i.tipo==='receita'?-i.valor:i.valor)}});FPDM={o,n:S.lanc.length,dv:DV,m,v,t}}return FPDM}
+const fatPagoV=(cid,ym)=>r2(fpd().v[cid+'|'+ym]||0),fatTotQ=(cid,ym)=>r2(fpd().t[cid+'|'+ym]||0);
+const fatPaga=(cid,ym)=>{const F=fpd(),q=cid+'|'+ym,p=F.v[q]||0;if(!(p>0))return false;const t=F.t[q]||0;return p>=t-Math.max(1,t*.05)};
+const fatParcial=(cid,ym)=>fatPagoV(cid,ym)>0&&!fatPaga(cid,ym);
 /* data em que o dinheiro saiu de fato: o primeiro pagamento da fatura (pode ser antes do vencimento) */
-let FPDM={k:-1,m:null};const fatPagaD=(cid,ym)=>{const k=DV+'|'+S.lanc.length;if(FPDM.k!==k){const m={};S.lanc.forEach(l=>{if(l.tipo==='pagfat'&&l.data){const q=l.cartao+'|'+l.fatura;if(!m[q]||l.data<m[q])m[q]=l.data}});FPDM={k,m}}return FPDM.m[cid+'|'+ym]||null};
+const fatPagaD=(cid,ym)=>fpd().m[cid+'|'+ym]||null;
 /* dívidas: tabela SAC/Price/livre */
 
 /* ---------- dias úteis (fins de semana + feriados nacionais + 31/12 bancário) ---------- */
@@ -3795,7 +3804,7 @@ function agendaPessoal0(pid,ate,de,o){
     for(let d=t;d<=ate;d=addD(d,1))out.push({k:'cv',d,t:'Dia a dia',s:'estimado',v:-CV.v*(1-CV.pc)/lastDay(d.slice(0,7))});
     for(let m=t.slice(0,7);m<=ate.slice(0,7);m=ymAdd(m,1)){const nd=lastDay(m),fr=m===t.slice(0,7)?(nd-+t.slice(8)+1)/nd:1,d=dayIn(ymAdd(m,1),CV.dia);if(d<=ate&&CV.pc>0)out.push({k:'cv',card:1,d,t:'Dia a dia no cartão',s:'estimado',v:-CV.v*CV.pc*fr})}}}
   const fats={};movs().filter(i=>i.src==='card'&&i.dono===pid&&i.due>=lo&&i.due<=ate&&!fatPaga(i.c.id,i.ym)).forEach(i=>{const k=i.c.id+'|'+i.ym;fats[k]=fats[k]||{d:i.due,c:i.c,ym:i.ym,v:0};fats[k].v+=i.tipo==='receita'?-i.valor:i.valor});
-  Object.values(fats).forEach(f=>{if(f.v>.005)out.push({k:'fat',d:f.d,t:'Fatura '+f.c.nome,s:'cartão',v:-f.v,cor:f.c.cor,nav:`fat:${f.c.id}|${f.ym}`})});
+  Object.values(fats).forEach(f=>{const pg=fatPagoV(f.c.id,f.ym);if(pg>0)f.v-=pg;if(f.v>.005)out.push({k:'fat',d:f.d,t:'Fatura '+f.c.nome,s:pg>0?`cartão · resta após pagar ${brl0(pg)}`:'cartão',v:-f.v,cor:f.c.cor,nav:`fat:${f.c.id}|${f.ym}`})});
   /* recorrência no cartão sai do caixa no vencimento da fatura em que cai */
   const pvC=x=>{const c=x.r.cartao&&card(x.r.cartao);if(!c)return x;const fy=baseDue({data:x.date},c);return fatPaga(c.id,fy)?null:Object.assign({},x,{date:dayIn(fy,c.vencimento),cc:c})};
   recPrevistos(ymAdd(t.slice(0,7),-1),ate.slice(0,7)).map(pvC).filter(x=>x&&x.dono===pid&&x.date>=lo&&x.date<=ate).forEach(x=>out.push({k:x.tipo==='receita'?'rec':'fix',d:x.date,t:x.nome,s:x.cc?'na fatura '+x.cc.nome:x.tipo==='receita'?'receita prevista':x.N?(x.n===x.N?'última parcela':'parcela '+x.n+' de '+x.N):x.varia?'≈ '+recVTxt(x.r):'conta fixa',v:x.tipo==='receita'?x.valor:-x.valor,cor:x.tipo==='receita'?'var(--good)':'var(--bar)',nav:`rec:${x.r.id}|${x.ym}`}));
@@ -6632,7 +6641,7 @@ function vLanc(){
     const by={};its.forEach(x=>{const k=x.isC?'c|'+x.i.c.id+'|'+x.i.due:'a|'+((x.src||{}).id||'_');(by[k]=by[k]||[]).push(x)});
     h+=Object.keys(by).sort((a,b)=>(a[0]+(a.split('|')[2]||'')).localeCompare(b[0]+(b.split('|')[2]||''))).map(k=>{const g=by[k].sort((a,b)=>b.d.localeCompare(a.d)),f=g[0],tot=sum(g,x=>x.v);
       if(f.isC){const c=f.i.c,paga=fatPaga(c.id,f.i.ym),com=sum(g.filter(x=>x.i.comum),x=>x.i.valor),dd=diffD(t,f.i.due);
-        return `<div class="lxo"><div class="lxoh">${cardGlyph(c)}<span class="lxm"><b>${esc(cardName(c))}</b><small>vence ${fdate(f.i.due).slice(0,5)}${paga?` · <span class="ok">paga em ${fdate(fatPagaD(c.id,f.i.ym)||f.i.due).slice(0,5)}</span>`:dd<0?' · <span class="crit">vencida</span>':dd<=7?` · em ${dd} dia${dd===1?'':'s'}`:''}</small></span><span class="lxv n">${brl(Math.abs(tot))}</span></div>
+        return `<div class="lxo"><div class="lxoh">${cardGlyph(c)}<span class="lxm"><b>${esc(cardName(c))}</b><small>vence ${fdate(f.i.due).slice(0,5)}${paga?` · <span class="ok">paga em ${fdate(fatPagaD(c.id,f.i.ym)||f.i.due).slice(0,5)}</span>${Math.abs(fatTotQ(c.id,f.i.ym)-fatPagoV(c.id,f.i.ym))>=.01?` · dif. ${brl(r2(fatPagoV(c.id,f.i.ym)-fatTotQ(c.id,f.i.ym)))}`:''}`:fatParcial(c.id,f.i.ym)?` · <span class="warn">pago ${brl0(fatPagoV(c.id,f.i.ym))} de ${brl0(fatTotQ(c.id,f.i.ym))}</span>`:dd<0?' · <span class="crit">vencida</span>':dd<=7?` · em ${dd} dia${dd===1?'':'s'}`:''}</small></span><span class="lxv n">${brl(Math.abs(tot))}</span></div>
           ${g.map(lrow).join('')}<div class="lxof"><span>${com?`Comum ${brl0(com)} · sua parte ${brl0(com*cmP(ME()))}`:`${g.length} lançamento${g.length===1?'':'s'}`}</span>${paga?'<span class="tg ok">Fatura paga</span>':`<button class="btn sm" type="button" data-pf="${esc(c.id)}|${f.i.ym}">Pagar fatura</button>`}</div></div>`}
       const a=f.src;return `<div class="lxo"><div class="lxoh">${a&&a.id?bankBadge(a,a.tipo):`<span class="lxi">${ic('swap')}</span>`}<span class="lxm"><b>${esc(a&&a.nome||'Outros')}</b><small>${g.length} lançamento${g.length===1?'':'s'}</small></span><span class="lxv n ${tot>0?'pos':''}">${tot>0?'+':'−'}${brl(Math.abs(tot))}</span></div>${g.map(lrow).join('')}</div>`}).join('');
   }
@@ -7182,8 +7191,8 @@ function perRange(kind,off){const t=today(),ym=t.slice(0,7);
   if(kind==='mes'){const m=ymAdd(ym,off);return {a:dayIn(m,1),b:dayIn(m,31),lab:`${MESL[+m.slice(5)-1]} ${m.slice(0,4)}`,sub:'semanas'}}
   const span={tri:3,sem:6,ano:12}[kind]||3,y=+ym.slice(0,4),m0=+ym.slice(5)-1,blk=Math.floor(m0/span)+off,yy=y+Math.floor(blk*span/12),mm=((blk*span)%12+12)%12,a=`${yy}-${String(mm+1).padStart(2,'0')}-01`,b=dayIn(ymAdd(a.slice(0,7),span-1),31);
   return {a,b,lab:kind==='ano'?String(yy):kind==='sem'?`${mm<6?'1º':'2º'} semestre ${yy}`:`${Math.floor(mm/3)+1}º trimestre ${yy}`,sub:'meses'}}
-function perDados(a,b,me){const caixa=RREG==='caixa',dOf=i=>caixa?(i.src==='card'?(fatPagaD(i.c.id,i.ym)||i.due):(i.l.data||'')):(i.src==='card'?(i.j===(+i.l.parcela||1)?(i.l.data||''):dayIn(i.cym,+(i.l.data||'01').slice(8)||1)):(i.l.data||''));
-  const its=movs().filter(i=>{const d=dOf(i);return d>=a&&d<=b&&!(i.src==='conta'&&i.l.pend)&&!i.ben}),v=i=>share(i,me);
+function perDados(a,b,me){const caixa=RREG==='caixa',fr=i=>{if(!caixa||i.src!=='card')return 1;const t=fatTotQ(i.c.id,i.ym),p=fatPagoV(i.c.id,i.ym);return t>.005?Math.min(1,p/t):0},dOf=i=>caixa?(i.src==='card'?(fatPagaD(i.c.id,i.ym)||'9999-12-31'):(i.l.data||'')):(i.src==='card'?(i.j===(+i.l.parcela||1)?(i.l.data||''):dayIn(i.cym,+(i.l.data||'01').slice(8)||1)):(i.l.data||''));
+  const its=movs().filter(i=>{const d=dOf(i);return d>=a&&d<=b&&!(i.src==='conta'&&i.l.pend)&&!i.ben}),v=i=>share(i,me)*fr(i);
   const ent=r2(sum(its.filter(i=>i.tipo==='receita'&&i.src==='conta'),v)),sai=r2(sum(its.filter(i=>i.tipo==='despesa'),v)-sum(its.filter(i=>i.tipo==='receita'&&i.src==='card'),v));
   const cats={};its.filter(i=>i.tipo==='despesa'&&!(i.l.ign&&i.l.ign.stats)).forEach(i=>{const c=i.l.categoria||'Outros';cats[c]=(cats[c]||0)+v(i)});
   const vari=r2(sum(its.filter(ehVar),v));
