@@ -906,7 +906,8 @@ label.lr{cursor:pointer}.lr .psw{margin-left:auto}
 
 .dph{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin-bottom:12px}.dph div{display:grid;gap:1px;min-width:0}.dph b{font-size:14px;font-weight:600}.dph small{font-size:12px;color:var(--muted)}
 .dpp{display:grid;gap:6px;margin-bottom:12px}.dpb{height:10px;border-radius:6px;background:color-mix(in srgb,var(--crit) 22%,transparent);overflow:hidden}.dpb i{display:block;height:100%;background:var(--good);border-radius:6px}
-.dpl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}.dpl b{font-size:14px;font-weight:650}
+.dpl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.srb{width:100%;height:46px;display:block;margin:4px 0 0}.srb rect{fill:var(--muted);opacity:.35;cursor:pointer}.srb rect.pg{fill:var(--good);opacity:.7}.srb rect.cur{fill:var(--accent);opacity:1}.dpl b{font-size:14px;font-weight:650}
 .dpk div{background:var(--sunk);border-radius:12px;padding:9px 11px;display:grid;gap:1px}.dpk span{font-size:11.5px;color:var(--muted)}.dpk b{font-size:15px;font-weight:650}.dpk small{font-size:11px;color:var(--muted)}
 .dpi{display:grid;gap:6px;padding:12px 14px;border-radius:14px;background:var(--sunk);margin:4px 0 14px}.dpi p{margin:0;font-size:13px;line-height:1.5}
 .dps{display:grid;gap:4px;margin:0 0 20px}.kpis.dpk{margin-bottom:12px;border:0;border-radius:0;gap:8px;overflow:visible;grid-template-columns:1fr 1fr}.kpis.dpk div{border:0!important;border-radius:12px;background:var(--sunk)}.dps h3{margin:0;font-size:15px;font-weight:650}.dps>small{font-size:12px;color:var(--muted);margin-bottom:6px}
@@ -9511,6 +9512,21 @@ function lancNaCat(l){if(l.tipo!=='despesa'||!l.categoria)return '';const me=ME(
   return `<div class="lvp lcat"><div class="lvph"><b>Na categoria ${esc(c)}</b><span>${MESL[+ym.slice(5)-1].toLowerCase()}</span></div>
     <div class="lck"><div><small>Esta compra</small><b class="n">${pctf(mine/tot)}</b><em>do mês na categoria · ${rank===1?`a maior de ${nC}`:`${rank}ª maior de ${nC}`}</em></div><div><small>${cur?'Até hoje':'No mês'}</small><b class="n">${brl0(tot)}</b><em>${cur?`fecha ≈ ${brl0(P.prev)}`:'fechado'}</em></div><div><small>vs mediana</small><b class="n ${d==null?'':d>0?'neg':'pos'}">${d==null?'—':(d>0?'▲ ':'▼ ')+pctf(Math.abs(d))}</b><em>${med>0?brl0(med):'sem histórico'}</em></div></div>
     ${svg}<div class="sfg"><span><i class="lcdI"></i>esta compra</span><span><i style="background:${col}"></i>acumulado</span>${med>0?'<span><i class="slsI"></i>ritmo da mediana</span>':''}${cur&&P.prev>tot?'<span><i class="vprevI"></i>previsão</span>':''}</div></div>`}
+/* série manual: despesas lançadas uma a uma que formam uma mesma obrigação (ex.: financiamento com valor que varia).
+   Mesma categoria, conta/cartão, "pago a" e texto igual quando se ignoram números e datas; ou ligadas à mesma dívida. */
+function serieKey(l){return [l.categoria||'',l.subcategoria||'',l.para||'',l.conta||'',l.cartao||'',norm((l.desc||'')+' '+(l.obs||'')).replace(/[0-9]+/g,'#').replace(/\s+/g,' ').trim()].join('|')}
+function serieManual(l){if(!l||l.tipo!=='despesa'||(+l.parcelas||1)>1||l.rec)return null;
+  const k=l.divida?null:serieKey(l),L=S.lanc.filter(x=>x.tipo==='despesa'&&(+x.parcelas||1)<=1&&!x.rec&&(l.divida?x.divida===l.divida:serieKey(x)===k)).sort((a,b)=>(a.data||'').localeCompare(b.data||''));
+  if(L.length<3)return null;const t=today(),pagos=L.filter(x=>!x.pend&&(x.data||'')<=t),tx_=(l.desc||'')+' '+(l.obs||''),mx=tx_.match(/parcela\s*(\d{1,3})\s*\/\s*(\d{1,3})/i)||tx_.match(/(?:^|[^\d\/])(\d{1,3})\/(\d{1,3})(?![\d\/])/),Nd=mx?+mx[2]:0;
+  const tot=r2(sum(L,x=>+x.valor||0)),pg=r2(sum(pagos,x=>+x.valor||0)),i=L.findIndex(x=>x.id===l.id);return {L,pagos,tot,pg,falta:r2(tot-pg),i,N:Math.max(Nd,L.length),fim:(L[L.length-1].data||'').slice(0,7)}}
+function serieHTML(l){const S_=serieManual(l);if(!S_)return '';const {L,pagos,tot,pg,falta,i,N,fim}=S_,mx=Math.max(...L.map(x=>+x.valor||0),1),W=300,H=46,bw=Math.max(1.5,W/L.length-1.2);
+  const bars=L.map((x,j)=>{const h=Math.max(2,(+x.valor||0)/mx*(H-4)),cl=j===i?'cur':(!x.pend&&(x.data||'')<=today())?'pg':'';return `<rect x="${(j*(W/L.length)).toFixed(1)}" y="${(H-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="1" class="${cl}" data-sl="${esc(x.id)}"><title>${fdate(x.data||'')} · ${brl(+x.valor||0)}</title></rect>`}).join('');
+  const d=l.divida&&S.dividas.find(z=>z.id===l.divida);
+  return `<div class="lvp srm"><div class="lvph"><b>${d?esc(d.nome):esc(l.subcategoria||l.categoria||'Série')+' · todas as parcelas'}</b><span>parcela ${i+1} de ${N} · termina ${ymS(fim)}</span></div>
+    <div class="dpb"><i style="width:${(tot?pg/tot*100:0).toFixed(1)}%"></i></div>
+    <div class="dpl"><span><b class="n pos">${brl0(pg)}</b> pago · ${pagos.length}</span><span><b class="n">${brl0(falta)}</b> falta · ${L.length-pagos.length}</span></div>
+    <svg viewBox="0 0 ${W} ${H}" class="srb" role="img" aria-label="Valor de cada parcela; a atual em destaque">${bars}</svg>
+    <div class="dpl"><span>${L.length<N?`${L.length} de ${N} lançadas`:`${L.length} parcelas`} · total ${brl0(tot)}</span><span>${brl0(Math.min(...L.map(x=>+x.valor||0)))}–${brl0(mx)}/mês</span></div></div>`}
 function openLancView(l,o){
   if(!l)return;const pv=o&&o.pv;/* pv: recorrência ainda não lançada (prevista): mesma visão, ações de pagar/editar a recorrência */const me=ME(),O={transf:['swap','Transferência'],pagfat:['receipt','Pagamento de fatura'],ajuste:['coin','Ajuste de saldo']}[l.tipo];
   const T={despesa:'Despesa',receita:'Receita',transf:'Transferência',pagfat:'Pagamento de fatura',ajuste:'Ajuste de saldo'}[l.tipo]||'Lançamento';
@@ -9541,9 +9557,11 @@ function openLancView(l,o){
     <div class="lvv n ${l.tipo==='receita'?'pos':''}">${sign}${brl(Math.abs(v))}</div>
     <div class="lvl">${rows.join('')}</div>${(()=>{const rr=l.rec&&S.recs.find(x=>x.id===l.rec&&+x.parcelas>1),key=N>1&&l.tipo==='despesa'?'l:'+l.id:rr?'rec:'+rr.id:'';if(!key)return '';const D=debtPlan(key);if(!D||!D.rows.length)return '';const pc=D.total?D.pago/D.total:0;
       return `<div class="lvp"><div class="lvph"><b>Evolução da compra</b><span>${D.pagas.length}/${D.rows.length} parcelas · termina ${ymS(D.fim)}</span></div><div class="dpb"><i style="width:${pc*100}%"></i></div><div class="dpl"><span><b class="n pos">${brl0(D.pago)}</b> pago</span><span>${pctf(pc)}</span><span><b class="n neg">${brl0(D.falta)}</b> falta</span></div>${dpSaldoChart(D)}${mktParc(D)}<button class="btn" type="button" id="lv-dr" data-dk="${esc(key)}">${ic('chart')} Relatório completo</button></div>`})()}${(()=>{const r=l.rec&&S.recs.find(x=>x.id===l.rec);return r&&!(+r.parcelas>1)?`<div class="lvp"><div class="lvph"><b>Recorrência</b><span>${esc(r.nome)}</span></div>${mktRec(r)}</div>`:''})()}${tags}${anx}
+    ${(()=>{try{return serieHTML(l)}catch(e){console.error('serie',e);return ''}})()}
     ${(()=>{try{return lancNaCat(l)}catch(e){console.error('lancNaCat',e);return ''}})()}
     <div class="lva">${pv?`<button class="btn primary" type="button" id="lv-pg">${ic('check')} ${l.tipo==='receita'?'Marcar como recebido':'Marcar como pago'}</button>${l.tipo==='receita'?'':`<button class="btn" type="button" id="lv-aj">Ajustar previsão</button>`}<button class="btn" type="button" id="lv-ed">${ic('edit')} Editar recorrência</button>`:`${l.pend?`<button class="btn primary" type="button" id="lv-pg">${ic('check')} Marcar como pago</button>`:''}<button class="btn ${l.pend?'':'primary'}" type="button" id="lv-ed">${ic('edit')} Editar</button><button class="btn" type="button" id="lv-dp">${ic('copy')} Duplicar</button><button class="btn danger" type="button" id="lv-del">${ic('trash')} Excluir</button>`}</div></div>`,sh=>{
     const dr=sh.querySelector('#lv-dr');if(dr)dr.onclick=()=>openDebtReport(dr.dataset.dk);
+    sh.querySelectorAll('[data-sl]').forEach(b=>b.addEventListener('click',()=>{const x=S.lanc.find(z=>z.id===b.dataset.sl);if(x&&x.id!==l.id)openLancView(x)}));
     if(pv){const P={prev:{r:pv.r,date:pv.date,ym:pv.ym,nome:pv.nome},desc:pv.nome,v:+l.valor||0,due:pv.date,paid:false,cat:l.categoria||'Outros'};
       sh.querySelector('#lv-pg').onclick=()=>l.tipo==='receita'?openPrevRec(pv.id):openPagarG(P);sh.querySelector('#lv-ed').onclick=()=>openRec(pv.r);const aj=sh.querySelector('#lv-aj');if(aj)aj.onclick=()=>openAjustePrev(P.prev);return}
     const fm=mesFechado(l),ed=sh.querySelector('#lv-ed');if(fm)confirmBtn(ed,`${MES[+fm.slice(5)-1]} está fechado · toque de novo`,()=>openLanc(l,{edit:true}));else ed.onclick=()=>openLanc(l,{edit:true});
