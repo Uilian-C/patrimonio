@@ -1186,6 +1186,7 @@ nav.tabs .fab{width:58px;height:58px;border-radius:20px;top:-74px;background:lin
 .rcol{display:flex;gap:8px;margin:2px 0 4px}.rcol button{width:26px;height:26px;border-radius:50%;border:2px solid transparent}.rcol button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--surface) inset}
 .rfe{flex-wrap:wrap;overflow:visible}.fsh small{font-weight:500;color:var(--muted);font-size:12px;margin-left:6px}
 .rdeb{width:36px;height:36px;border-radius:12px;border:1px solid var(--hair);background:var(--surface);display:grid;place-items:center;color:var(--ink)}.rdeb svg{width:16px;height:16px}
+.rrs{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:10px 12px;border-radius:12px;border:1px solid var(--hair);background:var(--sunk);color:var(--ink);font:inherit;text-align:left}.rrs .ic{width:18px;height:18px;color:var(--good);flex:0 0 auto}.rrs span{display:grid;gap:2px;flex:1;min-width:0}.rrs b{font-size:14px}.rrs small{font-size:12px;color:var(--muted)}.rrs>i{font-style:normal;color:var(--muted)}.rrs.vazio .ic{color:var(--warn)}
 .lvp{margin:14px 0 4px;padding:12px;border-radius:var(--r-md);background:var(--sunk);display:grid;gap:8px}.lvph{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.lvph b{font-size:14px}.lvph span{font-size:12px;color:var(--muted)}.lvp .dpc{width:100%;height:auto}.lvp .btn{justify-self:start}
 .pdk{grid-template-columns:repeat(4,minmax(0,1fr));margin:6px 0 4px}.pdk small{font-size:11px;color:var(--muted)}
 
@@ -7503,7 +7504,7 @@ function contaDetHTML(a,ym){
       <div class="hxs">${bankBadge(a,a.tipo)}<span>${esc(TCONTA[a.tipo||'corrente'])}${pad?' · padrão':''}${a.conf&&a.conf.d?` · <span class="ok">${ic('check')} conferida ${fdate(a.conf.d).slice(0,5)}</span>`:''}</span></div>
       <span class="hxk">${cur?'Saldo atual':'Saldo em '+lastDay(ym)+'/'+ym.slice(5)}</span>
       <div class="hxv n ${val<0?'neg':''}">${brl(val)}</div>
-      <div class="hxm">${R.it.length||cur?`<span>Previsto em ${lastDay(ym)}/${ym.slice(5)} <b class="n ${R.prevFim<0?'neg':''}">${brl(R.prevFim)}</b></span>`:''}${ce?`<span>Com cheque especial <b class="n">${brl(v+ce)}</b></span>`:''}${m?`<span>Meta <b class="n">${pctf(v/m)}</b> de ${brl0(m)}</span>`:''}${rcf(a).tipo?`<span>${rendLabel(a)}</span>`:''}</div>
+      <div class="hxm">${R.it.length||cur?`<span>Previsto em ${lastDay(ym)}/${ym.slice(5)} <b class="n ${R.prevFim<0?'neg':''}">${brl(R.prevFim)}</b></span>`:''}${ce?`<span>Com cheque especial <b class="n">${brl(v+ce)}</b></span>`:''}${m?`<span>Meta <b class="n">${pctf(v/m)}</b> de ${brl0(m)}</span>`:''}${rcf(a).tipo?'':''}</div>${rendResumo(a)}
     </div>
     <div class="acts"><button type="button" data-cda="ext">${ic('list')}Extrato</button><button type="button" data-cda="conf">${ic('check')}Conciliar</button><button type="button" data-cda="aj">${ICN.swap}Reajustar</button><button type="button" data-cda="an">${ic('spark')}Analisar</button></div>
     <div class="mper"><button class="navb" type="button" data-pm="-1" aria-label="Mês anterior"></button><b>${MESL[+ym.slice(5)-1]} ${ym.slice(0,4)}</b><button class="navb" type="button" data-pm="1" aria-label="Próximo mês"></button></div>
@@ -7533,7 +7534,7 @@ let HJQ=0;function hojeScan(){HJQ=0;const ps=new Set();document.querySelectorAll
 new MutationObserver(()=>{if(!HJQ)HJQ=requestAnimationFrame(hojeScan)}).observe(document.documentElement,{childList:true,subtree:true});
 function openContaDet(a){
   if(!a)return;if(isBen(a))return openBenDet(a);let ym=today().slice(0,7);
-  const draw=sh=>{const R=periodoConta(a,ym),v=saldoConta(a),ce=+a.chequeEspecial||0,cur=ym===today().slice(0,7),m=+a.meta||0;
+  const draw=sh=>{a=S.contas.find(x=>x.id===a.id)||a;const R=periodoConta(a,ym),v=saldoConta(a),ce=+a.chequeEspecial||0,cur=ym===today().slice(0,7),m=+a.meta||0;
     const cats=Object.entries(R.cats).sort((x,y)=>y[1]-x[1]).slice(0,4),cmx=cats.length?cats[0][1]:1;
     const ln=(lab,val,sign,cls)=>Math.abs(val)<.005?'':`<span>${lab}</span><b class="n ${cls||''}">${sign}${brl(Math.abs(val))}</b>`;
     sh.querySelector('#cdx').innerHTML=contaDetHTML(a,ym);
@@ -7550,7 +7551,7 @@ function openContaDet(a){
     <div class="dact"><button class="btn sm" type="button" id="d-aj" hidden></button><button class="btn sm" type="button" id="d-tr">Transferir</button><button class="btn sm primary" type="button" id="d-ln">${ic('plus')} Lançamento</button></div>`,sh=>{
     draw(sh);sh.querySelector('#d-aj').onclick=()=>isCaixa(a)?openConferir(a):openAjuste(a);sh.querySelector('#d-tr').onclick=()=>openLanc({tipo:'transf',conta:a.id,data:today()});
     sh.querySelector('#d-ln').onclick=()=>openLanc({tipo:'despesa',conta:a.id,divisao:'pessoal',categoria:'Outros',data:today()});
-  },false,{icon:'edit',label:'Editar conta',fn:()=>openConta(a)});
+  },false,{icon:'edit',label:'Editar conta',fn:()=>openConta(S.contas.find(x=>x.id===a.id)||a)});
 }
 /* ---------- cartão v2 (inspirado no Minhas Finanças): resumo, ações, histórico de faturas ---------- */
 function fatTot(c,ym){return r2(sum(movs().filter(i=>i.src==='card'&&i.c===c&&i.ym===ym),i=>i.tipo==='receita'?-i.valor:i.valor))}
@@ -8975,7 +8976,7 @@ const wireCor=(sh,o)=>sh.querySelectorAll('[data-cor]').forEach(b=>b.onclick=()=
 /* ---------- rendimento automático (estimado) de investimentos e reservas ---------- */
 const RTIPOS=[['','Não calcular'],['cdi','% do CDI'],['cdimais','CDI + % a.a.'],['pre','Prefixado % a.a.']];
 let CDI=(()=>{try{return JSON.parse(localStorage.getItem('pt-cdi')||'null')}catch(e){return null}})()||{dias:{},em:''};
-const cdiAA=()=>+((S.cfg||{}).cdiAA)||14.15; /* reserva, em % a.a., editável no cadastro do investimento */
+const cdiAA=()=>{const ds=Object.keys((typeof CDI!=='undefined'&&CDI.dias)||{}).sort(),dl=ds.length?+CDI.dias[ds[ds.length-1]]:0;if(dl>0)return Math.round((Math.pow(1+dl/100,252)-1)*10000)/100;const c=+((S.cfg||{}).cdiAA);return c>0&&c<40?c:13.65}; /* CDI anual: do Banco Central; reserva informada só se plausível */
 let CDITRY=false;
 async function cdiLoad(){
   if(CDI.em===today()||CDITRY)return;CDITRY=true;const ini=addD(today(),-400),f=d=>d.slice(8)+'/'+d.slice(5,7)+'/'+d.slice(0,4);
@@ -9006,6 +9007,10 @@ async function rendAuto(){const t=today(),pm=ymAdd(t.slice(0,7),-1),ld=dayIn(pm,
     const b=rendBase(a);if(b>=ld||saldoConta(a,ld)<=0)continue;const v=rendEstAte(a,ld);if(v<.01)continue;
     try{await (S.db0||S.db).doc('lanc/rend-'+a.id+'-'+pm).set({tipo:'ajuste',conta:a.id,data:ld,valor:v,desc:'Rendimento ('+rendLabel(a)+')',categoria:'Rendimentos',auto:true,rendAuto:true,obs:`Estimado pelo ${Object.keys(CDI.dias||{}).length?'CDI do Banco Central':'CDI informado'} de ${fdate(b)} a ${fdate(ld)}. Ajuste na conciliação se o banco mostrar outro valor.`,criadoEm:new Date().toISOString()})}catch(e){}}}
 /* cartão no topo do investimento: confirmar ou escolher como rende */
+function rendResumo(a){if(!(a.tipo==='investimento'||a.tipo==='reserva'))return '';const R=rcf(a);
+  if(!R.tipo||!+R.taxa)return `<button type="button" class="rrs vazio" data-rsete="${esc(a.id)}">${ic('trend')}<span><b>Rentabilidade não informada</b><small>toque para dizer quanto rende</small></span></button>`;
+  const mes=taxaMesInv(a),v=saldoConta(a),E=rendEst(a),rsv=naReserva(a);
+  return `<button type="button" class="rrs" data-rsete="${esc(a.id)}">${ic('trend')}<span><b>${rendLabel(a)}${R.inf?' · deduzido':''}</b><small>${R.tipo==='pre'?'':`CDI hoje ${cdiAA().toLocaleString('pt-BR',{maximumFractionDigits:2})}% a.a. · `}≈ ${brl(v*mes)}/mês${E&&E.v>.005?` · ${brl(E.v)} rendendo desde ${fdate(E.desde).slice(0,5)}`:''}${rsv?' · reserva de emergência':''}</small></span><i>›</i></button>`}
 function rendSetup(a){if(!(a.tipo==='investimento'||a.tipo==='reserva'))return '';const R=a.rend||{};if(R.tipo&&R.tipo!=='nao'&&R.auto!==false)return '';if(R.tipo==='nao')return '';
   const I=rcf(a);return `<div class="rnd rset"><div class="rndh"><span>${ic('spark')} ${I.tipo?`Rende ${rendLabel(a)}?`:'Como este investimento rende?'}</span></div>
   <p class="note">${I.tipo?'Deduzido pelo nome. Confirme':'Escolha a taxa'} e o app calcula o rendimento todo dia e lança sozinho no fim de cada mês — sem digitar nada.</p>
@@ -9023,6 +9028,7 @@ function rendBox(a){const E=rendEst(a);if(!E)return '';return `<div class="rnd">
   ${E.v>=.01?`<button class="btn sm primary" type="button" data-rreg="${esc(a.id)}">Registrar ${brl(E.v)} de rendimento</button>`:''}</div>`}
 async function rendReg(a){const E=rendEst(a);if(!E||E.v<.01)return;try{await S.db.collection('lanc').add({tipo:'ajuste',conta:a.id,data:today(),valor:E.v,desc:'Rendimento ('+rendLabel(a)+')',categoria:'Rendimentos',auto:true,criadoEm:new Date().toISOString()});toast(`+${brl(E.v)} de rendimento registrado`)}catch(e){toast(writeErr(e))}}
 function openConta(a){
+  if(a&&a.id){const f=S.contas.find(x=>x.id===a.id);if(f)a=f}
   const isNew=!a||!a.id;a=Object.assign({tipo:'corrente',dono:ME(),saldoIni:0,dataIni:today(),cor:'#17708F',ativo:true},a||{});const o={cor:a.cor};
   openSheet(`<h2>${isNew?({beneficio:'Novo benefício',reserva:'Nova reserva',investimento:'Novo investimento',dinheiro:'Nova carteira'}[a.tipo]||'Nova conta'):a.tipo==='beneficio'?'Editar benefício':'Editar conta'}</h2>
     <form class="form" id="fa" novalidate>
@@ -9035,7 +9041,7 @@ function openConta(a){
     <p class="note">Use Instituição para a operadora (Alelo, Pluxee, VR, Ticket, Caju, Flash…).</p></div>
     <div class="f2" id="a-cm" ${a.tipo==='beneficio'?'hidden':''}><div class="field"><label for="a-ce">Cheque especial (R$)</label><input id="a-ce" type="number" inputmode="decimal" step="0.01" value="${a.chequeEspecial||''}" placeholder="Opcional"></div><div class="field" id="a-mw"><label for="a-m">Meta (R$)</label><input id="a-m" type="number" inputmode="decimal" step="0.01" value="${a.meta||''}" placeholder="Opcional"></div></div>
     <div id="a-rd2" ${a.tipo==='investimento'||a.tipo==='reserva'?'':'hidden'}><div class="f2"><div class="field"><label for="a-rt">Rendimento automático</label><select id="a-rt">${opts(RTIPOS,rcf(a).tipo||'')}</select></div><div class="field"><label for="a-rx">Taxa (%)</label><input id="a-rx" type="text" inputmode="decimal" value="${rcf(a).taxa?String(rcf(a).taxa).replace('.',','):''}" placeholder="Ex.: 120"></div></div>
-    <div class="f2"><div class="field"><label for="a-cdi">CDI de reserva (% a.a.)</label><input id="a-cdi" type="text" inputmode="decimal" value="${String(cdiAA()).replace('.',',')}"></div><p class="note" style="align-self:end">Usado só se o app não conseguir buscar o CDI no Banco Central.</p></div>
+    <div class="f2"><div class="field"><label for="a-cdi">CDI anual de reserva (% a.a.)</label><input id="a-cdi" type="text" inputmode="decimal" value="${String(cdiAA()).replace('.',',')}"></div><p class="note" style="align-self:end">É a taxa do CDI no ano (ex.: 13,65), não o “% do CDI”. Usada só se o app não conseguir buscar no Banco Central.</p></div>
     <div class="field"><label for="a-rsv">Faz parte da reserva de emergência?</label><select id="a-rsv">${opts([['','Automático (liquidez diária entra)'],['s','Sim'],['n','Não']],a.reserva===true?'s':a.reserva===false?'n':'')}</select></div></div>
     ${corPick(a.cor)}
     <label class="chk"><input type="checkbox" id="a-pd" ${!isNew&&PADR().conta===a.id?'checked':''}> Conta padrão (receitas, transferências e pagamentos)</label>
@@ -9048,7 +9054,7 @@ function openConta(a){
       let d={nome,tipo:sh.querySelector('#a-t').value,instituicao:sh.querySelector('#a-i').value.trim(),dono:sh.querySelector('#a-d').value,dataIni:sh.querySelector('#a-dt').value,saldoIni:r2(parseFloat(sh.querySelector('#a-s').value)||0),meta:r2(parseFloat(sh.querySelector('#a-m').value)||0),chequeEspecial:r2(parseFloat(sh.querySelector('#a-ce').value)||0),cor:o.cor,ativo:sh.querySelector('#a-a').checked};
       if(d.tipo==='beneficio'){Object.assign(d,{modalidade:sh.querySelector('#a-mo').value,recarga:r2(parseFloat(sh.querySelector('#a-rv').value)||0),diaRecarga:Math.min(Math.max(parseInt(sh.querySelector('#a-rd').value)||1,1),31),auto:sh.querySelector('#a-au').checked,final:(sh.querySelector('#a-fn').value.match(/\d/g)||[]).join('').slice(-4),chequeEspecial:0,meta:0})}
       if(d.tipo==='investimento'||d.tipo==='reserva'){const rv0=(sh.querySelector('#a-rsv')||{}).value;if(rv0==='s')d.reserva=true;else if(rv0==='n')d.reserva=false;else delete d.reserva;const rt=sh.querySelector('#a-rt').value,rx=brNum(sh.querySelector('#a-rx').value);d.rend=rt&&rx>0?{tipo:rt,taxa:rx,auto:(a.rend||{}).auto!==false}:{tipo:'nao'};
-        const cv=brNum(sh.querySelector('#a-cdi').value);if(cv>0&&Math.abs(cv-cdiAA())>.001){try{await S.db.doc('config/app').set(Object.assign({},S.cfg||{},{cdiAA:cv}))}catch(e){}}}
+        const cv=brNum(sh.querySelector('#a-cdi').value);if(cv>0&&cv<40&&Math.abs(cv-cdiAA())>.001){try{await S.db.doc('config/app').set(Object.assign({},S.cfg||{},{cdiAA:cv}))}catch(e){}}}
       if(!isNew){const cur=S.contas.find(x=>x.id===a.id);if(cur){const keep=Object.assign({},cur);delete keep.id;d=Object.assign(keep,d)}}
       try{const r=await save('contas',isNew?null:a.id,d);const id=isNew?(r&&r.id):a.id,pdd=sh.querySelector('#a-pdd').checked,pd=sh.querySelector('#a-pd').checked||pdd,P0=PADR(),P1=Object.assign({},P0);if(id){if(pd)P1.conta=id;else if(P0.conta===id)P1.conta='';if(pdd)P1.desp='conta';else if(P0.desp==='conta'&&P0.conta===id)P1.desp='';if(JSON.stringify(P1)!==JSON.stringify(P0))await S.db.doc('config/app').set(Object.assign({},S.cfg||{},{padrao:P1}))}closeSheet();toast('Salvo')}catch(err){toast(writeErr(err))}};
     const aj=sh.querySelector('#aj');if(aj)aj.onclick=()=>openAjuste(a);const tr=sh.querySelector('#tr');if(tr)tr.onclick=()=>openLanc({tipo:'transf',conta:a.id,data:today()});
