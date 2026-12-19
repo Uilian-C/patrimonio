@@ -3092,6 +3092,8 @@ span>.dlab+.drel,span>.drel:last-child:not(:first-child){margin-left:6px}
 .fpa2 button{cursor:pointer;background:var(--accent-soft)}.fpa2 small{font-size:12px;color:var(--muted)}.fpa2 .big{font-size:24px;letter-spacing:-.03em}.fpa2 em{font-style:normal;font-size:11.5px;color:var(--muted)}
 .fpap{margin:10px 0 4px;font-size:13.5px;line-height:1.45;color:var(--muted)}.fpap b{color:var(--ink)}.fpap .neg{color:var(--crit)}.fpap .pos{color:var(--good)}
 .fpa .fpah{margin-top:8px}
+.pfk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 4px}.pfk span{display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:var(--sunk)}.pfk small{font-size:11.5px;color:var(--muted)}
+.pfr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--hair)}.pfr span{display:grid;min-width:0}.pfr small{color:var(--muted);font-size:12px}
 .seg.prlado{display:grid;grid-template-columns:1fr 1fr;margin:14px 0 6px}.seg.prlado button{font-size:13px;white-space:nowrap}
 .chips.rp{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px!important;padding:3px!important;border-radius:14px;background:var(--tile);border:1px solid var(--hair);overflow:visible!important;flex-wrap:nowrap}
 .chips.rp .chip{min-width:0;height:38px;padding:0 2px!important;border:0!important;border-radius:11px;background:none;font-size:13px!important;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;justify-content:center;text-align:center}
@@ -9191,10 +9193,24 @@ function faturasAbertas(){const t=today(),cm=t.slice(0,7),out=[];S.cards.filter(
 function openFatPick(){const F=faturasAbertas(),stL={vencida:['crit','vencida'],fechada:['warn','fechada'],aberta:['acc','aberta']},dI=d=>Math.round((new Date(d+'T12:00:00')-new Date(today()+'T12:00:00'))/864e5);
   openSheet(`<h2>Pagar fatura</h2><div class="fpk">${F.length?F.map(f=>{const s=stL[f.st]||['','—'],n=dI(f.due);return `<button type="button" class="cxr" data-pfk="${esc(f.c.id)}|${f.ym}">${cardGlyph(f.c)}<span class="cxm"><strong>${esc(f.c.nome)}${f.c.dono!==ME()?` <small>· ${esc(P(f.c.dono).nome.split(' ')[0])}</small>`:''}</strong><small>Fatura de ${MESL[+f.ym.slice(5)-1].toLowerCase()} · vence ${fdate(f.due).slice(0,5)} · <span class="${s[0]==='crit'?'neg':''}">${n<0?'venceu há '+(-n)+' dia'+(n===-1?'':'s'):n===0?'vence hoje':n===1?'amanhã':'em '+n+' dias'}</span></small></span><span class="fpkv"><b class="n">${brl(f.tot)}</b><span class="cst ${s[0]}">${s[1]}</span></span></button>`}).join('')+'<p class="note">O valor vem preenchido com o total da fatura; dá para ajustar se pagar só uma parte.</p>':'<p class="note">Nenhuma fatura em aberto.</p>'}</div>`,sh=>{
     sh.querySelectorAll('[data-pfk]').forEach(b=>b.onclick=()=>{const [cid,ym]=b.dataset.pfk.split('|');closeSheet();setTimeout(()=>openPagFat(card(cid),ym),180)})})}
+/* pagar fatura: sugere só o que falta (descontando pagamentos já feitos) e sai de uma conta, nunca do próprio cartão.
+   Se a fatura já foi paga e cresceu depois, mostra o que entrou após o pagamento e permite mandar para a próxima fatura. */
+function pagFatConta(c){const ult=S.lanc.filter(l=>l.tipo==='pagfat'&&l.cartao===c.id&&conta(l.conta)).sort((a,b)=>(b.data||'').localeCompare(a.data||''))[0];
+  return (c.conta&&conta(c.conta)?c.conta:'')||(ult?ult.conta:'')||contaPadrao()}
 function openPagFat(c,ym){
-  const tot=r2(sum(movs().filter(i=>i.c===c&&i.ym===ym),i=>i.tipo==='receita'?-i.valor:i.valor));
-  openLanc({tipo:'pagfat',cartao:c.id,conta:c.conta||'',fatura:ym,valor:tot,data:dayIn(ym,c.vencimento)<=today()?dayIn(ym,c.vencimento):today(),desc:'Fatura '+c.nome+' '+ymL(ym)});
-}
+  const tot=r2(sum(movs().filter(i=>i.c===c&&i.ym===ym),i=>i.tipo==='receita'?-i.valor:i.valor)),pg=fatPagoV(c.id,ym),resta=r2(Math.max(0,tot-pg));
+  const abrir=v=>openLanc({tipo:'pagfat',cartao:c.id,conta:pagFatConta(c),fatura:ym,valor:v,data:dayIn(ym,c.vencimento)<=today()?dayIn(ym,c.vencimento):today(),desc:'Fatura '+c.nome+' '+ymL(ym)+(pg>0?' · restante':'')});
+  if(!(pg>0))return abrir(tot);
+  const pd=fatPagaD(c.id,ym),nx=ymAdd(ym,1),its=movs().filter(i=>i.c===c&&i.ym===ym&&i.tipo==='despesa').sort((a,b)=>(b.l.data||'').localeCompare(a.l.data||'')),dep=its.filter(i=>(i.l.data||'')>=(pd||'9999'));
+  const lst=(dep.length?dep:its.slice(0,4)).map(i=>`<div class="pfr"><span><b>${esc(descSemParc(i.l.desc||''))}</b><small>${fdate(i.l.data||'').slice(0,5)} · ${brl(i.valor)}</small></span>${i.N===1?`<button type="button" class="btn sm" data-pfmv="${esc(i.l.id)}">Mover p/ ${ymS(nx)}</button>`:''}</div>`).join('');
+  openSheet(`<h2>Fatura ${esc(c.nome)} · ${ymS(ym)}</h2>
+    <div class="pfk"><span><small>Total</small><b class="n">${brl(tot)}</b></span><span><small>Pago${pd?' em '+fdate(pd).slice(0,5):''}</small><b class="n pos">${brl(pg)}</b></span><span><small>Resta</small><b class="n ${resta>0?'neg':''}">${brl(resta)}</b></span></div>
+    <p class="note">${dep.length?`Depois do pagamento entrou nesta fatura:`:`A fatura soma mais do que foi pago. Compras mais recentes dela:`}</p>${lst}
+    <p class="note">Se o banco já cobrou isso na fatura seguinte, mova a compra. Se ainda deve, pague o restante.</p>
+    <div class="btnrow"><button class="btn primary" type="button" id="pf-rest">Pagar restante · ${brl(resta)}</button></div>`,sh=>{
+    sh.querySelector('#pf-rest').onclick=()=>abrir(resta);
+    sh.querySelectorAll('[data-pfmv]').forEach(b=>b.onclick=async()=>{const l=S.lanc.find(z=>z.id===b.dataset.pfmv);if(!l)return;const n=Object.assign({},l,{fatura:nx,atualizadoEm:new Date().toISOString()});delete n.id;b.disabled=true;
+      try{await save('lanc',l.id,n);toast('Compra movida para a fatura de '+ymS(nx));if(fatParcial(c.id,ym))openPagFat(c,ym);else closeAll()}catch(e){b.disabled=false;toast('Não foi possível mover')}})},true)}
 
 /* ---------- lançamento ---------- */
 function tagInput(sel){return `<div class="field"><label for="l-tg">Etiquetas</label><input id="l-tg" value="${esc((sel||[]).join(', '))}" placeholder="obra, viagem" autocomplete="off"><div class="chips" id="l-tgs">${cfg().tags.map(t=>`<button class="chip" type="button" data-tg="${esc(t.nome)}" aria-pressed="${(sel||[]).includes(t.nome)}">#${esc(t.nome)}</button>`).join('')}</div></div>`}
@@ -9590,7 +9606,7 @@ function openLanc(l,opts){
   if(isNew&&!l.cartao&&!l.conta&&l.tipo==='despesa'&&conta(PADR().conta)&&conta(PADR().conta).ativo!==false)l.conta=PADR().conta;
   if(isNew&&!l.cartao&&!l.conta&&(l.tipo==='receita'||l.tipo==='transf'||l.tipo==='pagfat')&&contaPadrao())l.conta=contaPadrao();
   if(isNew&&!l.cartao&&!l.conta&&l.tipo==='despesa'){const bc=bestCards(S.cards.filter(c=>c.ativo!==false&&c.dono===ME()).map(cardStats))[0],c=bc?bc.c:S.cards.find(c=>c.dono===ME()&&c.ativo!==false);if(c)l.cartao=c.id;else l.conta=(S.contas[0]||{}).id}
-  const st={lemb:lembNorm(l.lemb),pend:!!l.pend,venc:l.venc||'',tipo:l.tipo,valor:Math.abs(+l.valor||0),neg:(+l.valor||0)<0,desc:l.desc||'',src:l.cartao?'card:'+l.cartao:l.conta?'acct:'+l.conta:'',dest:l.destino||'',data:l.data||today(),
+  const st={lemb:lembNorm(l.lemb),pend:!!l.pend,venc:l.venc||'',tipo:l.tipo,valor:Math.abs(+l.valor||0),neg:(+l.valor||0)<0,desc:l.desc||'',src:l.cartao&&l.tipo!=='pagfat'?'card:'+l.cartao:l.conta?'acct:'+l.conta:'',dest:l.destino||'',data:l.data||today(),
     n:+l.parcelas||1,k:+l.parcela||1,div:l.divisao==='pessoal'?'pessoal':'comum',cat:l.categoria||'Outros',sub:l.subcategoria||'',tags:(l.tags||[]).slice(),fatura:l.fatura||'',obs:l.obs||'',open:'',
     rep:'unica',rn:2,rfim:'',pm:'div',gab:!!l.para,enc:+l.encargos||0,desc2:+l.desconto||0,adj:(+l.encargos?'enc':+l.desconto?'desc':''),ign:Object.assign({},l.ign||{}),anexos:(l.anexos||[]).slice(),cont:!!(opts&&opts.cont),
     more:!!(l.obs||l.fatura||(+l.parcela||1)>1||l.para||+l.encargos||+l.desconto||(l.anexos||[]).length||l.ign)};
