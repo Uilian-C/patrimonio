@@ -696,6 +696,12 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
         T.S.lanc.push(...L); T.openLancView(L[1]); await w(500); const sh = document.querySelector('.sheet .srm'), tx = sh ? sh.innerText : '', bars = sh ? sh.querySelectorAll('.srb rect').length : 0;
         T.closeAll(); await w(300); T.S.lanc.splice(T.S.lanc.length - 6, 6); return { tem: !!sh, p2: /parcela 2 de 48/.test(tx), bars } });
       ok(sr.tem && sr.p2 && sr.bars === 6, 'parcelas lançadas uma a uma: a parcela mostra a série inteira (pago, falta, valor de cada mês)', JSON.stringify(sr)) }
+    { const dd = await p.evaluate(() => { const T = window.__T, me = T.ME(), t = T.today(), a = T.S.contas.find(c => (c.tipo || 'corrente') === 'corrente' && T.fracOf(c.dono, me) > 0) || T.S.contas[0], m1 = T.ymAdd(t.slice(0, 7), 1), m3 = T.ymAdd(t.slice(0, 7), 3);
+        const d = { id: 'zzdv', nome: 'Empréstimo CAIXA', valor: 160000, prazo: 48, sistema: 'livre', parcela: 5927.37, primeiro: m1 + '-07', status: 'ativa' }; T.S.dividas.push(d);
+        const L = [1, 2].map(n => ({ id: 'zzdl' + n, tipo: 'despesa', categoria: 'Dívidas', conta: a.id, valor: 2963.69, data: T.ymAdd(t.slice(0, 7), n) + '-07', pend: true, desc: 'Metade da prestação Caixa' })); T.S.lanc.push(...L);
+        const A = T.agendaPessoal(me, T.dayIn(m3, 31), t, { cv: 0, z: Date.now() }).filter(x => x.k === 'div' && x.nav === 'dv:zzdv').map(x => x.d.slice(0, 7));
+        T.S.lanc.splice(T.S.lanc.length - 2, 2); T.S.dividas.pop(); return { meses: A, m3, m1 } });
+      ok(!dd.meses.includes(dd.m1) && dd.meses.includes(dd.m3), 'projeção: parcela da dívida não soma em dobro com a parcela já lançada (pendente) no mesmo mês', JSON.stringify(dd)) }
     { const rr = await p.evaluate(async () => { const T = window.__T, w = ms => new Promise(r => setTimeout(r, ms)), a = { id: 'zzcf', nome: 'Cofrinho Teste', tipo: 'reserva', dono: T.ME(), saldoIni: 1000, dataIni: T.addD(T.today(), -5), ativo: true, rend: { tipo: 'cdi', taxa: 96 } };
         T.S.contas.push(a); T.openContaDet(a); await w(500); const tx = (document.querySelector('.sheet .rrs') || {}).innerText || '';
         const old = Object.assign({}, a); T.S.contas[T.S.contas.length - 1] = Object.assign({}, a, { rend: { tipo: 'cdi', taxa: 101 } }); T.openConta(old); await w(500); const tx2 = (document.querySelector('#a-rx') || {}).value;
