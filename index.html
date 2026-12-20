@@ -2957,6 +2957,11 @@ button.hfc{border:0;background:none;color:inherit;font:inherit;text-align:left;p
 .sbdt{display:grid;gap:1px;padding:8px 10px;border-radius:12px;border:1px solid var(--hair);background:none;color:var(--ink);font:inherit;text-align:left;min-width:0;cursor:pointer}
 .sbdt small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sbdt b{font-size:15px;white-space:nowrap}
 .sbdt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.cvx{display:grid;gap:4px;margin:4px 0 14px;padding:12px;border-radius:14px;background:var(--sunk)}
+.cvxh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;font-weight:600}.cvxh small{font-weight:400;color:var(--muted)}
+.cvxm{display:flex;gap:16px;margin:4px 0 6px}.cvxm span{display:grid}.cvxm small{font-size:11.5px;color:var(--muted)}.cvxm b{font-size:14px;font-weight:600}
+.cvxc{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--sep);font-size:13px;cursor:pointer}.cvxc input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.cvxc span{display:grid}.cvxc small{font-size:11.5px;color:var(--muted)}.cvxc.off span{color:var(--muted)}
 .pqz{display:grid;gap:2px;margin:8px 0 10px;padding:10px 12px;border-radius:14px;background:var(--sunk)}
 .pqzh{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;font-weight:600;margin-bottom:4px}.pqzh small{font-weight:400;color:var(--muted)}
 .pqzi{position:relative;display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0 9px;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
@@ -3672,8 +3677,12 @@ const ehVar=i=>i.tipo==='despesa'&&!i.proj&&i.N<=1&&!i.ben&&!i.l.rec&&!i.l.divid
 const mediana=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n?(n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2):0};
 let VARM={k:'',v:null};
 function varModel(me,ym){ym=ym||today().slice(0,7);const key=me+'|'+ym+'|'+DV+'|'+today();if(VARM.k===key)return VARM.v;
-  const t=today(),its=movs().filter(ehVar),cym=i=>(i.l.data||i.cym||i.ym).slice(0,7);
+  const t=today(),cym=i=>(i.l.data||i.cym||i.ym).slice(0,7);
   const ok=mesesOk(ym,3),h6=[...Array(6)].map((_,k)=>ymAdd(ym,k-6)).filter(mesOk);
+  /* premissa: dia a dia é o gasto miúdo que se repete. Compra pontual grande (acima do limite) e categoria que você marcou
+     como "não é dia a dia" ficam fora; senão um mês de obra, viagem ou móvel vira o padrão de todos os meses seguintes. */
+  const exc=new Set((cfg().cvExc)||[]),renda=mediana(ok.map(m=>sum(movs().filter(i=>i.tipo==='receita'&&!i.proj&&cym(i)===m),i=>share(i,me)))),L=Math.max(1500,Math.round(renda*.15/100)*100);
+  const evs=[],its=movs().filter(ehVar).filter(i=>{const c=i.l.categoria||'Outros';if(exc.has(c)){evs.push({i,why:'cat'});return false}if(share(i,me)>=L){evs.push({i,why:'grande'});return false}return true});
   const tot=m=>r2(sum(its.filter(i=>cym(i)===m),i=>share(i,me)));
   const meses=ok.map(m=>({ym:m,v:tot(m)})),med=r2(mediana(meses.map(x=>x.v))),mn=meses.length?Math.min(...meses.map(x=>x.v)):0,mx=meses.length?Math.max(...meses.map(x=>x.v)):0;
   const cur=its.filter(i=>cym(i)===ym&&(i.l.data||'')<=t),gasto=r2(sum(cur,i=>share(i,me))),nd=lastDay(ym),dia=ym===t.slice(0,7)?+t.slice(8):nd,rest=nd-dia;
@@ -3684,7 +3693,8 @@ function varModel(me,ym){ym=ym||today().slice(0,7);const key=me+'|'+ym+'|'+DV+'|
   C.forEach(x=>{if(!isFinite(x.min))x.min=0});
   const gc=sum(its.filter(i=>ok.includes(cym(i))&&i.src==='card'),i=>share(i,me)),ga=sum(its.filter(i=>ok.includes(cym(i))),i=>share(i,me)),pc=ga>0?gc/ga:.5;
   const hist=(()=>{const h=h6.map(m=>({ym:m,v:tot(m)})),i=h.findIndex(x=>x.v>0);return i<0?[]:h.slice(i)})();
-  const out={ok:meses.length,meses,med,mn,mx,gasto,prev,rest,porDia:r2(porDia),pc,cats:C,hist,ym,restV:r2(porDia*rest),base};VARM={k:key,v:out};return out}
+  const ev=evs.filter(x=>ok.includes(cym(x.i))||cym(x.i)===ym).map(x=>({l:x.i.l,v:r2(share(x.i,me)),ym:cym(x.i),why:x.why,c:x.i.l.categoria||'Outros'}));
+  const out={ok:meses.length,meses,med,mn,mx,gasto,prev,rest,porDia:r2(porDia),pc,cats:C,hist,ym,restV:r2(porDia*rest),base,L,ev,exc:[...exc],okM:ok};VARM={k:key,v:out};return out}
 let VARON=LS('pt-varon','1')!=='0';
 /* painel na página Decidir */
 function iniVariaveis(me,ym){const V=varModel(me,ym);if(!V.ok&&!V.gasto)return '';
@@ -3780,16 +3790,26 @@ function dreBlock(J){
 }
 function openCustoVida(){
   const cv=custoVida(ME()),est=(()=>{const c=S.cfg&&S.cfg.custoVida;if(!c)return cv;const o=S.cfg.custoVida;S.cfg.custoVida=0;const e=custoVida(ME());S.cfg.custoVida=o;return e})();
-  openSheet(`<h2>Custo de vida</h2><p class="note">Quanto sai por mês no dia a dia, fora parcelas e contas fixas cadastradas: mercado, combustível, contas da casa, lazer, farmácia. É a premissa que mais pesa na projeção.</p>
-    <form class="form" id="fcv" novalidate><div class="field"><label for="cv-v">Valor por mês (R$)</label><input id="cv-v" type="number" inputmode="decimal" step="50" min="0" value="${cv.est?'':cv.v}" placeholder="${brl0(est.v)}"></div>
-    <p class="note">${est.dias>=30?`Lançamentos dos últimos 30 dias: ${brl0(est.base)}.`:`Lançamentos dos últimos ${est.dias} dias: ${brl0(est.base)} → ${brl0(est.v)}/mês.`} ${est.dias<60?'Com pouco histórico, prefira o valor que você conhece.':''}</p>
+  let V=null;try{V=varModel(ME())}catch(e){}
+  const mL=V&&V.okM?V.okM.slice().sort().map(m=>MES[+m.slice(5)-1]).join(' · '):'',evT=V?sum(V.ev,x=>x.v):0;
+  const comp=V&&est.mod?`<div class="cvx"><div class="cvxh"><span>Como chegamos em ${brl0(est.v)}</span><small>${V.ok?'mediana de '+mL:'ritmo deste mês'}</small></div>
+      ${V.meses.length?`<div class="cvxm">${V.meses.slice().sort((a,b)=>a.ym.localeCompare(b.ym)).map(m=>`<span><small>${MES[+m.ym.slice(5)-1]}</small><b class="n">${brl0(m.v)}</b></span>`).join('')}</div>`:''}
+      ${V.cats.slice(0,8).map(x=>`<label class="cvxc"><input type="checkbox" data-cvc="${esc(x.c)}" checked><span>${esc(x.c)}<small>mediana ${brl0(x.med)}</small></span></label>`).join('')}
+      ${V.exc.map(c=>`<label class="cvxc off"><input type="checkbox" data-cvc="${esc(c)}"><span>${esc(c)}<small>fora do dia a dia</small></span></label>`).join('')}
+      <p class="note">Desmarque o que não é gasto de todo mês. ${V.ev.filter(x=>x.why==='grande').length?`Compras acima de ${brl0(V.L)} já ficam fora (eventuais): ${brl0(sum(V.ev.filter(x=>x.why==='grande'),x=>x.v))} em ${V.ev.filter(x=>x.why==='grande').length} lançamento${V.ev.filter(x=>x.why==='grande').length>1?'s':''}, como ${esc(V.ev.filter(x=>x.why==='grande').sort((a,b)=>b.v-a.v)[0].l.desc||'')}.`:`Compras acima de ${brl0(V.L)} contam como eventuais e ficam fora.`}</p></div>`:'';
+  openSheet(`<h2>Custo de vida</h2><p class="note">Quanto sai por mês no dia a dia, fora parcelas, dívidas e contas fixas: mercado, combustível, lazer, farmácia. É a premissa que mais pesa na projeção.</p>
+    ${comp}
+    <form class="form" id="fcv" novalidate><div class="field"><label for="cv-v">Ou informe o valor por mês (R$)</label><input id="cv-v" type="number" inputmode="decimal" step="50" min="0" value="${cv.est?'':cv.v}" placeholder="${brl0(est.v)}"></div>
+    ${est.mod?'':`<p class="note">${est.dias>=30?`Lançamentos dos últimos 30 dias: ${brl0(est.base)}.`:`Lançamentos dos últimos ${est.dias} dias: ${brl0(est.base)} → ${brl0(est.v)}/mês.`} ${est.dias<60?'Com pouco histórico, prefira o valor que você conhece.':''}</p>`}
     <div class="btnrow"><button class="btn primary" type="submit">Salvar</button>${cv.est?'':'<button class="btn" type="button" id="cv-x">Usar estimativa</button>'}</div></form>`,sh=>{
     const put=async v=>{try{await S.db.doc('config/app').set(Object.assign({},S.cfg||{},{custoVida:v}));closeSheet();toast(v?'Custo de vida salvo':'Voltou a usar a estimativa')}catch(err){toast(writeErr(err))}};
     sh.querySelector('#fcv').onsubmit=e=>{e.preventDefault();const v=parseFloat(sh.querySelector('#cv-v').value);if(!(v>=0)){toast('Informe um valor');return}put(r2(v))};
     const x=sh.querySelector('#cv-x');if(x)x.onclick=()=>put(0);
+    sh.querySelectorAll('[data-cvc]').forEach(b=>b.onchange=async()=>{const c=b.dataset.cvc,cur=new Set((S.cfg&&S.cfg.cvExc)||[]);b.checked?cur.delete(c):cur.add(c);
+      try{await S.db.doc('config/app').set(Object.assign({},S.cfg||{},{cvExc:[...cur]}));toast(b.checked?c+' volta ao dia a dia':c+' saiu do dia a dia')}catch(err){toast(writeErr(err))}});
   },true);
 }
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#cvb,[data-rtx]');if(!b)return;e.preventDefault();if(b.id==='cvb')return openCustoVida();const r=S.recs.find(x=>x.id===b.dataset.rtx);if(r)openRec(r)});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#cvb,[data-cvb],[data-rtx]');if(!b)return;e.preventDefault();if(b.id==='cvb'||b.dataset.cvb)return openCustoVida();const r=S.recs.find(x=>x.id===b.dataset.rtx);if(r)openRec(r)});
 
 /* ---------- componentes ---------- */
 const loading=t=>`<div class="card empty"><strong>Carregando</strong>${t||'Buscando seus dados…'}</div>`;
@@ -7425,6 +7445,7 @@ function vRel(){document.querySelectorAll('body>.acsel').forEach(x=>x.remove());
     const J=projecao(me,{cv:1}),rs=J.rows.slice(0,7),ent=r=>r.rec,sai=r=>r.cvm+r.fix+r.parc+r.fat+r.gab-r.ac-(r.res||0),cvM=custoVida(me).v;
     h+=`<div class="card"><div class="ch"><h2>Fluxo de caixa projetado</h2></div><div class="fxl"><div class="fxr hd"><span>Hoje</span><b class="n">${brl0(realBal(me,today()))}</b></div>
       ${rs.map(r=>`<div class="fxr"><span><strong>${ymL(r.ym)}</strong><small><span class="pos">+${brl0(ent(r))}</span> · <span class="neg">−${brl0(sai(r))}</span>${r.cvm>.5?` <em class="fxcv">(${brl0(r.cvm)} dia a dia)</em>`:''}</small></span><b class="n ${r.cash<0?'neg':''}">${brl0(r.cash)}</b></div>`).join('')}</div>
+      <button type="button" class="cvr" data-cvb="1"><span><strong>Dia a dia estimado</strong><small>a premissa que mais pesa · toque para ver de onde vem</small></span><b class="n">${brl0(cvM)}/mês</b>${ic('chev','chev')}</button>
       <details class="fxn"><summary>Como é calculado</summary><p class="note">Caixa no fim = caixa anterior + entradas − saídas. Saídas: contas fixas, parcelas, faturas já compradas e o dia a dia estimado (≈ ${brl0(cvM)}/mês, mediana dos seus gastos variáveis). Cada item conta na data de vencimento.</p></details></div>`;
     h+=mesCard(me);
     h+=pvConfirmar(me);
