@@ -2969,6 +2969,10 @@ button.hfc{border:0;background:none;color:inherit;font:inherit;text-align:left;p
 .pfxc{display:flex;gap:6px;align-items:center;flex:none}.pfxc select{padding:7px 8px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px}
 .pfxc input{width:86px;text-align:right;padding:7px 8px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:13px;color:var(--ink)}
 .pfxe{font-size:12.5px;color:var(--good)}.pfxn{margin-top:4px}
+.pdv{display:grid;gap:8px;margin:4px 0 6px}.pdvr{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;font-size:14px}.pdvr>*:last-child{justify-self:end;max-width:100%}
+.pdvr select{width:100%;min-width:0;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px}
+.pdvr input{width:140px;text-align:right;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-weight:600;color:var(--ink)}
+.pdvo{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;border-radius:14px;background:var(--sunk)}.pdvo span{display:grid;gap:1px}.pdvo small{font-size:11.5px;color:var(--muted)}.pdvo b{font-size:18px;font-weight:650}.pdvo em{font-style:normal;font-size:11.5px;color:var(--muted)}
 .plin{margin:-4px 0 10px;font-size:12.5px;color:var(--muted);text-align:center}
 .fxpv{display:grid;justify-items:end;gap:1px}.fxpv small{font-size:11.5px;color:var(--good)}.fxpv small.neg{color:var(--crit)}
 .fxlg{display:flex;gap:14px;font-size:11.5px;color:var(--muted);margin:-2px 0 6px}.fxlg i{display:inline-block;width:14px;height:0;border-top:2px dashed var(--accent);vertical-align:middle;margin-right:5px}.fxlg i.p{border-top-color:var(--good)}
@@ -3747,7 +3751,7 @@ function projecao(pid,op){/* o.cv: conta o dia a dia estimado (custo de vida) me
   const passApos=ym=>sum(F.filter(f=>f.ym>ym),f=>f.v/Math.pow(1+f.i,mdiff(ym,f.ym)));
   const fimD=F.length?F.map(f=>f.ym).sort().pop():cur,H=ymAdd(cur,Math.min(Math.max(mdiff(cur,fimD)+1,5),24));
   const ag=agendaPessoal(pid,dayIn(H,31),t,{cv:1,force:op&&op.cv?true:undefined,plano:op&&op.plano?1:undefined}),CV=custoVida(pid),outros=Pt.ben+Pt.res+Pt.inv;
-  const isParc=x=>{if(x.k==='div'||x.k==='pend')return true;if(x.k!=='fix')return false;const r=S.recs.find(z=>'rec:'+z.id===String(x.nav||'').split('|')[0]);return !!(r&&+r.parcelas>0)};
+  const isParc=x=>{if(x.k==='div'||x.k==='pend'||x.k==='amx')return true;if(x.k!=='fix')return false;const r=S.recs.find(z=>'rec:'+z.id===String(x.nav||'').split('|')[0]);return !!(r&&+r.parcelas>0)};
   let cash=realBal(pid,t),min={d:t,v:cash};const rows=[];
   /* dia a dia, para achar o ponto mais baixo do caixa */
   const byD={};ag.forEach(x=>{const d=x.d<t?t:x.d;byD[d]=(byD[d]||0)+x.v});
@@ -3880,7 +3884,8 @@ function agendaPessoal0(pid,ate,de,o){
   else{let k=perOf(t);for(let n=0;n<80;n++){const qd=qDate(k);if(qd>ate)break;if(qd>=t){const A=acerto(k);if(A.net&&!A.done&&(A.de===pid||A.para===pid))out.push({k:'ac',d:qd,t:'Acerto com '+other(pid).nome,s:A.de===pid?'você transfere':'você recebe',v:A.de===pid?-A.net:A.net,cor:'var(--g)',nav:'ac:'+k})}k=nextP(k)}}
   /* acerto do casal não é projetado; abatimento pendente entra na data em que você vai transferir menos */
   if(pid===ME()&&gabId())S.acertos.filter(x=>isAbat(x)&&abForma(x)==='abat'&&!x.pago&&x.para===pid).forEach(x=>{const d=(x.data||t)<t?t:x.data;if(d<=ate)out.push({k:'abt',d,t:'Abatimento no repasse',s:'você transfere menos',v:+x.valor||0,cor:'var(--good)',nav:'ab:'+x.id})});
-  return dedupAg((o&&o.plano?planoRecAplica(out):out).filter(x=>x.k!=='ac'),pid).sort((a,b)=>a.d.localeCompare(b.d)||a.v-b.v);
+  const D0=dedupAg((o&&o.plano?planoRecAplica(out):out).filter(x=>x.k!=='ac'),pid);
+  return (o&&o.plano?planoDivAplica(D0,pid,ate):D0).sort((a,b)=>a.d.localeCompare(b.d)||a.v-b.v);
 }
 /* premissa: cada saída entra uma vez só. Parcela de dívida ou conta fixa prevista no mesmo mês em que já existe um lançamento
    pendente ou agendado da mesma coisa (mesmo nome, ou mesmo valor: inteiro, sua parte ou metade) é duplicidade: vale o lançamento. */
@@ -3892,7 +3897,7 @@ function dedupAg(out,pid){const conc=out.filter(x=>(x.k==='pend'||(x.k==='agd'&&
     out=out.filter(x=>{if(!(x.k==='div'||x.k==='fix')||x.v>=0)return true;const ym=x.d.slice(0,7),v=-x.v;let nome='',full=v,did='';
       if(x.k==='div'){did=String(x.nav||'').replace(/^dv:/,'');const d=S.dividas.find(z=>z.id===did);nome=d?d.nome:x.t;const pt=d?((d.parte||{})[pid]??100)/100:1;full=pt>0?v/pt:v}else nome=x.t;
       const w=tkn(nome),m=C.find(c=>c.x.d.slice(0,7)===ym&&(c.l.divida&&c.l.divida===did||((x.k==='div'||[...w].some(t=>c.w.has(t)))&&[v,full,full/2,v*2].some(z=>near(-c.x.v,z)))||(x.k==='div'&&[...w].some(t=>c.w.has(t)))));
-      if(m){sk.push({d:x.d,t:x.t,v:x.v,por:m.l.desc||m.x.t,k:x.k});return false}return true})}
+      if(m){if(x.k==='div')m.x.dv=did;sk.push({d:x.d,t:x.t,v:x.v,por:m.l.desc||m.x.t,k:x.k});return false}return true})}
   DVSK.set(pid,sk);return out}
 /* ---------- mês: saldo inicial → movimentos → saldo final ---------- */
 const scopeContas=pid=>{const pj=pjSep();return S.contas.filter(a=>a.ativo!==false&&(a.tipo==='corrente'||a.tipo==='dinheiro'||!a.tipo)&&fracOf(a.dono,pid)>0&&!(pj&&pjConta(a.id)))};
@@ -6139,6 +6144,22 @@ const planoRecA=(rid,ym)=>{const p=planoOf(ym),a=p&&p.recs&&p.recs[rid];return a
 const recPlanavel=(r,me)=>r&&r.ativo!==false&&r.tipo==='despesa'&&!(+r.parcelas>0)&&(r.dono||ME())===me;
 function planoRecAplica(out){return out.flatMap(x=>{if(x.k!=='fix'||x.v>=0||!String(x.nav||'').startsWith('rec:'))return [x];const [id,ym]=String(x.nav).slice(4).split('|'),a=planoRecA(id,ym||x.d.slice(0,7));
   if(!a)return [x];if(a.a==='cancelar')return [];return [Object.assign({},x,{v:-(+a.v),s:'plano: reduzir'})]})}
+/* economia do plano por mês: dia a dia abaixo da tendência + contas fixas canceladas ou reduzidas */
+function planoEco(me,ym){const p=planoOf(ym);if(!p)return 0;const CV=custoVida(me),dv=Math.max(CV.v-planoVarM(me,ym,CV),0);
+  const fx=sum(S.recs.filter(r=>recPlanavel(r,me)),r=>{const a=planoRecA(r.id,ym);return !a?0:a.a==='cancelar'?recV(r):Math.max(recV(r)-(+a.v||0),0)});return r2(dv+fx)}
+/* amortização extra: o plano manda E por mês para uma dívida a partir de ym0. Mantém a amortização do contrato, os juros caem com o saldo
+   e o prazo encurta (como "reduzir prazo" no banco). Sem taxa cadastrada, só o prazo muda. */
+function amortSim(d,E,ym0){const s0=sched(d),i=d.sistema==='livre'?0:(+d.taxaAm||0)/100,R0=s0.rows.filter(r=>!r.pg);let sd=s0.saldo,jur=0;const rows=[];
+  for(const r of R0){if(sd<=.005)break;const ym=r.date?r.date.slice(0,7):'',j=r2(sd*i),am=Math.min(r.amort,sd),ex=ym&&ym>=ym0?Math.min(E,Math.max(sd-am,0)):0;
+    sd=r2(sd-am-ex);jur+=j;rows.push({n:r.n,date:r.date,ex:r2(ex),sd})}
+  const fimB=R0.length?R0[R0.length-1].date:'',fim=rows.length?rows[rows.length-1].date:'';
+  return {rows,fim,fimB,meses:Math.max(mdiff((fim||fimB||'2000-01').slice(0,7),(fimB||fim||'2000-01').slice(0,7)),0),jur:r2(jur),jurB:r2(sum(R0,r=>r.juros)),eco:r2(Math.max(sum(R0,r=>r.juros)-jur,0)),taxa:i>0}}
+function planoAmort(me,ym){const p=planoOf(ym),a=p&&p.amort;if(!a||!a.d)return null;const d=DVX().find(z=>z.id===a.d&&z.status!=='quitada');if(!d)return null;
+  const E=+a.v>0?+a.v:planoEco(me,ym);if(!(E>=1))return null;return {d,E:r2(E),desde:planoSrc(ym)||ym,auto:!(+a.v>0)}}
+/* cenário com o plano: paga o extra e, depois da quitação, a dívida (e o lançamento que a representa) sai da projeção */
+function planoDivAplica(out,pid,ate){const A=planoAmort(pid,today().slice(0,7));if(!A)return out;const Sm=amortSim(A.d,A.E,A.desde),fim=(Sm.fim||'').slice(0,7),id=A.d.id;
+  const o2=out.filter(x=>{const dv=x.k==='div'&&String(x.nav||'')==='dv:'+id||x.dv===id;return !(dv&&fim&&x.d.slice(0,7)>fim)});
+  Sm.rows.filter(r=>r.ex>0&&r.date&&r.date>=today()&&r.date<=ate).forEach(r=>o2.push({k:'amx',d:r.date,t:'Amortização extra · '+(A.d.nome||'dívida'),s:'plano',v:-r.ex,cor:'var(--bar)',nav:'dv:'+id}));return o2}
 /* dia a dia do mês no cenário do plano: a tendência, trocando o normal de cada categoria planejada pelo valor do plano */
 function planoVarM(pid,ym,CV){const p=planoOf(ym);if(!p)return CV.v;let V=null;try{V=varModel(pid)}catch(e){}const exc=new Set(cfg().cvExc||[]),E=Object.entries(p.cats||{}).filter(([c])=>!exc.has(c));
   if(!V||!V.ok)return Math.max(r2(sum(E,([,v])=>+v||0)),CV.v);const md=c=>{const x=V.cats.find(z=>z.c===c);return x?x.med:0};
@@ -6157,7 +6178,7 @@ function planoCalc(ym,me){
 function planoCalc0(ym,me){const o={};movs().filter(i=>i.tipo==='despesa'&&i.cym===ym&&!(i.l.ign&&i.l.ign.orc)&&!i.l.rec&&i.N<=1&&!i.l.divida).forEach(i=>{const v=share(i,me);if(v>0){const c=i.l.categoria||'Outros';o[c]=(o[c]||0)+v}});return o}
 function openPlano(ym0){
   let ym=ym0||today().slice(0,7),draft=null;
-  const load=()=>{const p=planoOf(ym);draft={cats:Object.assign({},(p||{}).cats||{}),guardar:+(p||{}).guardar||0,recs:JSON.parse(JSON.stringify((p||{}).recs||{}))}};load();
+  const load=()=>{const p=planoOf(ym);draft={cats:Object.assign({},(p||{}).cats||{}),guardar:+(p||{}).guardar||0,recs:JSON.parse(JSON.stringify((p||{}).recs||{})),amort:Object.assign({},(p||{}).amort||{})}};load();
   const fmt=v=>v?String(r2(v)).replace('.',','):'';
   const draw=sh=>{const me=ME(),base=planoCalc(ym,me),src=planoSrc(ym);let VM=null;try{VM=varModel(me)}catch(e){}const nrmC=c=>{const x=VM&&VM.cats.find(z=>z.c===c);return x?x.med:0};
     const cats=[...new Set([...Object.keys(draft.cats),...base.cats.map(x=>x.c)])].map(c=>{const b=base.cats.find(x=>x.c===c)||{g:0,ro:0};const d=+draft.cats[c]||0;return {c,d,g:b.g,ro:b.ro,disp:r2(d+b.ro-b.g)}}).sort((a,b)=>(b.d||b.g)-(a.d||a.g));
@@ -6178,6 +6199,14 @@ function openPlano(ym0){
         <div class="pfx">${RS.map(x=>{const k=x.a?x.a.a:'manter';return `<div class="pfxr ${k}"><span class="pfxm"><strong>${esc(x.r.nome||x.r.categoria||'Conta')}</strong><small>${brl0(x.v)}/mês${x.r.cartao?' · cartão':''}${x.r.categoria?' · '+esc(x.r.categoria):''}</small></span>
           <span class="pfxc"><select data-pra="${esc(x.r.id)}" aria-label="Ação para ${esc(x.r.nome||'')}"><option value="manter"${k==='manter'?' selected':''}>Manter</option><option value="reduzir"${k==='reduzir'?' selected':''}>Reduzir</option><option value="cancelar"${k==='cancelar'?' selected':''}>Cancelar</option></select>${k==='reduzir'?`<input type="text" inputmode="decimal" data-prv="${esc(x.r.id)}" value="${fmt(+x.a.v)}" placeholder="novo valor" aria-label="Novo valor">`:''}</span></div>`}).join('')}</div>
         <p class="note pfxn">A ação entra no caixa “com o plano” a partir de ${MES[+ym.slice(5)-1]}. Quando você fizer de verdade, edite a conta fixa: até lá, ela aparece em Decisões.</p>`})()}
+      ${(()=>{const DS=DVX().filter(d=>d.status!=='quitada'&&sched(d).saldo>1).sort((a,b)=>(+b.taxaAm||0)-(+a.taxaAm||0));if(!DS.length)return '';
+        /* economia que este rascunho gera: dia a dia abaixo do normal + contas fixas */
+        const CV=custoVida(me),nrm=c=>nrmC(c),dvE=sum(Object.entries(draft.cats),([c,v])=>nrm(c)>0&&+v>0?Math.max(nrm(c)-(+v),0):0),fxE=sum(Object.entries(draft.recs||{}),([id,a])=>{const r=S.recs.find(z=>z.id===id);if(!r)return 0;return a.a==='cancelar'?recV(r):Math.max(recV(r)-(+a.v||0),0)}),eco=r2(dvE+fxE);
+        const sel=draft.amort&&draft.amort.d,d=DS.find(x=>x.id===sel),E=d?(+draft.amort.v>0?+draft.amort.v:eco):0,Sm=d&&E>=1?amortSim(d,E,ym):null,ml=x=>x?ymL(x.slice(0,7)):'—';
+        return `<div class="plt"><h3>Dívidas</h3><span class="pfxe">${eco>=1?`o plano libera <b class="n">${brl0(eco)}</b>/mês`:'baixe envelopes ou contas para liberar'}</span></div>
+        <div class="pdv"><label class="pdvr"><span>Amortizar</span><select data-pdd="1" aria-label="Dívida para amortizar"><option value="">não direcionar (fica no caixa)</option>${DS.map((x,k)=>`<option value="${esc(x.id)}"${x.id===sel?' selected':''}>${esc(x.nome||'Dívida')}${+x.taxaAm>0?` · ${String(+x.taxaAm).replace('.',',')}% a.m.`:''}${k===0&&+x.taxaAm>0?' · mais cara':''}</option>`).join('')}</select></label>
+          ${d?`<label class="pdvr"><span>Por mês</span><input type="text" inputmode="decimal" data-pdv="1" value="${+draft.amort.v>0?fmt(+draft.amort.v):''}" placeholder="${brl0(eco)}"></label>`:''}
+          ${Sm?`<div class="pdvo"><span><small>Quita em</small><b class="n">${ml(Sm.fim)}</b><em>em vez de ${ml(Sm.fimB)}${Sm.meses?` · ${Sm.meses} ${Sm.meses>1?'meses':'mês'} antes`:''}</em></span><span><small>Juros evitados</small><b class="n pos">${Sm.taxa?brl0(Sm.eco):'—'}</b><em>${Sm.taxa?`de ${brl0(Sm.jurB)} até o fim`:'cadastre a taxa da dívida para ver'}</em></span></div>`:d?'<p class="note">Defina quanto vai por mês ou libere economia no plano.</p>':`<p class="note">${DS.some(x=>+x.taxaAm>0)?`Pela lógica de custo, a economia rende mais em ${esc(DS[0].nome||'')}, a dívida de juros mais altos.`:'Escolha a dívida para ver quando ela quita.'}</p>`}</div>`})()}
       <div class="plt"><h3>Envelopes</h3><div class="plbt"><button class="lk" type="button" id="pl-sug">Partir da tendência</button></div></div>
       <div class="plc">${cats.map(x=>{const pc=x.d+x.ro>0?Math.min(x.g/(x.d+x.ro),1.2):x.g>0?1.2:0;return `<div class="ple ${x.disp<0?'over':x.g>=.9*((x.d+x.ro)||1e9)?'quase':''}">${catBubble(x.c,'sm')}<span class="plm"><strong>${esc(x.c)}</strong><small>gasto ${brl0(x.g)}${nrmC(x.c)?` · normal ${brl0(nrmC(x.c))}`:''}${x.ro?` · ${x.ro>0?'sobra':'falta'} de ${MES[+ymAdd(ym,-1).slice(5)-1]} ${brl0(Math.abs(x.ro))}`:''}</small><span class="plbar"><i style="width:${Math.min(pc,1)*100}%"></i></span></span>
         <span class="plv"><input type="text" inputmode="decimal" data-pc="${esc(x.c)}" value="${fmt(x.d)}" placeholder="0" aria-label="Destinar para ${esc(x.c)}"><small class="${x.disp<0?'neg':'pos'}">${x.disp<0?'passou ':'livre '}${brl0(Math.abs(x.disp))}</small></span></div>`}).join('')}</div>
@@ -6190,12 +6219,14 @@ function openPlano(ym0){
       sh.querySelectorAll('[data-prv]').forEach(i=>{const v=brNum(i.value);if(draft.recs[i.dataset.prv])draft.recs[i.dataset.prv].v=isNaN(v)?0:r2(v)})};
     sh.querySelectorAll('[data-pra]').forEach(i=>i.onchange=()=>{rd();const id=i.dataset.pra;if(i.value==='manter')delete draft.recs[id];else{const r=S.recs.find(z=>z.id===id);draft.recs[id]={a:i.value,v:i.value==='reduzir'?(draft.recs[id]&&+draft.recs[id].v)||r2(recV(r)*.5):0}}draw(sh)});
     sh.querySelectorAll('[data-prv]').forEach(i=>i.onchange=()=>{rd();draw(sh)});
+    const pdd=sh.querySelector('[data-pdd]');if(pdd)pdd.onchange=()=>{rd();draft.amort=pdd.value?{d:pdd.value,v:draft.amort&&draft.amort.d===pdd.value?draft.amort.v:0}:{};draw(sh)};
+    const pdv=sh.querySelector('[data-pdv]');if(pdv)pdv.onchange=()=>{rd();const v=brNum(pdv.value);draft.amort.v=isNaN(v)?0:r2(v);draw(sh)};
     sh.querySelectorAll('[data-pc],[data-pg]').forEach(i=>i.onchange=()=>{rd();draw(sh)});
     sh.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{ym=ymAdd(ym,+b.dataset.pm);load();draw(sh)});
     sh.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>{rd();draft.cats[b.dataset.pa]=0;draw(sh)});
     sh.querySelector('#pl-sug').onclick=()=>{rd();(VM?VM.cats:[]).forEach(x=>{if(!(+draft.cats[x.c]>0)&&x.med>=1)draft.cats[x.c]=Math.ceil(x.med/10)*10});draw(sh);toast(VM&&VM.ok?'Cada envelope começa no normal da categoria: baixe onde vai agir':'Sem histórico suficiente: preencha os valores')};
     const del=sh.querySelector('#pl-del');if(del)confirmBtn(del,'Toque de novo para excluir o plano de '+MES[+ym.slice(5)-1],async()=>{const plano=Object.assign({},cfg().plano||{});delete plano[ym];try{await S.db.doc('config/app').set(Object.assign({},S.cfg||{},{plano}));draft={cats:{},guardar:0};toast('Plano excluído');setTimeout(()=>draw(sh),300)}catch(e){toast(writeErr(e))}});
-    sh.querySelector('#pl-sv').onclick=async()=>{rd();const cats={};Object.entries(draft.cats).forEach(([c,v])=>{if(+v>0)cats[c]=r2(+v)});const recs={};Object.entries(draft.recs||{}).forEach(([id,a])=>{if(a&&(a.a==='cancelar'||a.a==='reduzir'))recs[id]=a.a==='cancelar'?{a:'cancelar'}:{a:'reduzir',v:r2(+a.v||0)}});const plano=Object.assign({},cfg().plano||{});plano[ym]={cats,guardar:r2(draft.guardar),recs};
+    sh.querySelector('#pl-sv').onclick=async()=>{rd();const cats={};Object.entries(draft.cats).forEach(([c,v])=>{if(+v>0)cats[c]=r2(+v)});const recs={};Object.entries(draft.recs||{}).forEach(([id,a])=>{if(a&&(a.a==='cancelar'||a.a==='reduzir'))recs[id]=a.a==='cancelar'?{a:'cancelar'}:{a:'reduzir',v:r2(+a.v||0)}});const plano=Object.assign({},cfg().plano||{});plano[ym]={cats,guardar:r2(draft.guardar),recs};if(draft.amort&&draft.amort.d)plano[ym].amort={d:draft.amort.d,v:r2(+draft.amort.v||0)};
       try{await S.db.doc('config/app').set(Object.assign({},S.cfg||{},{plano}));toast('Plano salvo');setTimeout(()=>draw(sh),300)}catch(e){toast(writeErr(e))}};
   };
   openSheet(`<h2>Plano de gastos</h2><div id="plx" class="plx"></div>`,sh=>draw(sh));
@@ -7372,12 +7403,15 @@ function fpaCalc(me,ym){const t=today(),cur=ym===t.slice(0,7),fut=ym>t.slice(0,7
   /* decisões, cada uma com impacto anual */
   const D=[],est=x=>x.dif>Math.max(30,x.base*.1),past0=m=>m<t.slice(0,7);
   cats.filter(x=>!x.meta&&x.med>0&&est(x)).forEach(x=>D.push({k:'stop',c:x.c,v:Math.round(x.med/10)*10||Math.round(x.med),imp:r2(x.dif*12),t:`Pôr <b>${esc(x.c)}</b> no plano`,s:`previsto ${brl0(x.proj)} · normal ${brl0(x.med)}`}));
-  cats.filter(x=>x.meta&&x.proj>x.meta+.5).forEach(x=>{const rest=cur?Math.max(lastDay(ym)-+t.slice(8)+1,1):0,disp=r2(x.meta-x.g);D.push({k:'seg',c:x.c,imp:r2((x.proj-x.meta)*12),t:`<b>${esc(x.c)}</b> vai passar do plano`,s:disp>0&&rest?`restam ${brl0(disp)} · ${brl0(disp/rest)}/dia`:`passou ${brl0(-disp)} do plano`})});
+  cats.filter(x=>x.meta&&x.proj>x.meta+.5).forEach(x=>{const rest=cur?Math.max(lastDay(ym)-+t.slice(8)+1,1):0,disp=r2(x.meta-x.g);D.push({k:'seg',c:x.c,imp:r2((x.proj-x.meta)*12),t:`<b>${esc(x.c)}</b> vai passar do plano`,s:!cur?`previsto ${brl0(x.proj)} para um plano de ${brl0(x.meta)}`:disp>0&&rest?`restam ${brl0(disp)} · ${brl0(disp/rest)}/dia`:`passou ${brl0(-disp)} do plano`})});
   cats.filter(x=>x.s.length===3&&x.s[0]>0&&x.s[0]<x.s[1]&&x.s[1]<x.s[2]&&x.s[2]-x.s[0]>=50&&!D.some(d=>d.c===x.c)).forEach(x=>D.push({k:'tend',c:x.c,v:Math.round(x.s[0]/10)*10,imp:r2((x.s[2]-x.s[0])*12),t:`<b>${esc(x.c)}</b> sobe há 3 meses`,s:x.s.map(brl0).join(' → ')}));
   if(renda>0&&tx!=null&&tx<.2){const falta=r2(renda*.2-sobra),acima=cats.filter(x=>x.dif>0).slice(0,3);D.push({k:'pou',imp:r2(falta*12),t:`Para guardar 20% faltam <b>${brl0(falta)}</b>`,s:acima.length?`${acima.map(x=>`${esc(x.c)} +${brl0(x.dif)}`).join(' · ')}`:'variáveis no normal: a folga vem dos fixos ou da renda'})}
   /* plano de ação: conta fixa que o plano manda cancelar ou reduzir e que ainda vai ser cobrada como antes */
   if(!past0(ym))recPrevistos(ym,ym).filter(x=>x.tipo==='despesa'&&recPlanavel(x.r,me)).forEach(x=>{const a=planoRecA(x.r.id,ym);if(!a)return;const nv=a.a==='cancelar'?0:+a.v,eco=r2(x.valor-nv);if(eco<1)return;
     D.push({k:'acao',rid:x.r.id,imp:r2(eco*12),t:`${a.a==='cancelar'?'Cancelar':'Reduzir'} <b>${esc(x.r.nome||'conta fixa')}</b>`,s:`está no plano · ${a.a==='cancelar'?'cobra '+brl0(x.valor):brl0(x.valor)+' → '+brl0(nv)} em ${fdate(x.date).slice(0,5)}`})});
+  /* economia do plano sem destino, com dívida com juros: sugere amortizar a mais cara */
+  try{if(!past0(ym)&&planoOf(ym)&&!planoAmort(me,ym)){const E=planoEco(me,ym),dd=DVX().filter(d=>d.status!=='quitada'&&+d.taxaAm>0&&sched(d).saldo>1).sort((a,b)=>+b.taxaAm-+a.taxaAm)[0];
+    if(E>=50&&dd){const Sm=amortSim(dd,E,ym);if(Sm.eco>=1||Sm.meses>0)D.push({k:'amz',imp:r2(Sm.eco/Math.max(mdiff(ym,(Sm.fimB||ym).slice(0,7)),1)*12),t:`Use a economia do plano para quitar <b>${esc(dd.nome||'a dívida')}</b> antes`,s:`${brl0(E)}/mês · quita ${Sm.meses} ${Sm.meses===1?'mês':'meses'} antes · ${brl0(Sm.eco)} de juros evitados`})}}}catch(e){}
   if(renda>0&&fixo/renda>.5)D.push({k:'fix',imp:0,t:`Fixos e parcelas levam <b>${pctf(fixo/renda)}</b> da renda`,s:'referência: até 50%'});
   D.sort((a,b)=>b.imp-a.imp);
   return {ym,cur,fut,renda,fixo,varF,desp,sobra,tx,ref,refN:ok.length,cats,D,O,V,real:r2(O.gasto)}}
@@ -7396,7 +7430,7 @@ function fpaHTML(me,ym){const F=fpaCalc(me,ym),past=!F.cur&&!F.fut,lab=past?'Res
     ${bar}
     ${Fx?`<div class="plq"><span class="fxc">veio de ${pmN} ${brl0(Fx.inicial)}</span><span class="fxc ${F.sobra<0?'neg':''}">${F.sobra<0?'colchão cobre o que passa':'colchão intacto'}</span><span class="fxc">despesas ${brl0(F.desp)}</span></div>`:''}</div>`;
   const lib=sum(F.D.slice(0,5),d=>Math.max(0,d.imp||0))/12;
-  h+=`<div class="card plc"><div class="ch"><h2>Decisões</h2>${lib>=1?`<span class="pdx">libera <b class="n">${brl0(lib)}</b>/mês</span>`:''}</div>${F.D.length?`<div class="fpad">${F.D.slice(0,5).map((d,i)=>`<div class="fpai ${d.k}"><span class="fpan">${i+1}</span><span class="fpat"><span>${d.t}</span><small>${d.s}</small></span><span class="fpar">${d.imp>0?`<b class="n">${brl0(d.imp/12)}<em>/mês</em></b>`:''}${d.k==='acao'?`<button class="btn sm" type="button" data-rtx="${esc(d.rid)}">Fazer</button>`:d.k==='stop'||d.k==='tend'?`<button class="btn sm" type="button" data-fst="${esc(d.c)}" data-fv="${d.v}">Plano ${brl0(d.v)}</button>`:d.c?`<button class="lk" type="button" data-fck="${esc(d.c)}">ver</button>`:''}</span></div>`).join('')}</div>`:`<p class="note">${F.cats.length?'Tudo dentro da referência neste mês. Nenhuma ação necessária.':'Sem gastos variáveis neste mês.'}</p>`}</div>`;
+  h+=`<div class="card plc"><div class="ch"><h2>Decisões</h2>${lib>=1?`<span class="pdx">libera <b class="n">${brl0(lib)}</b>/mês</span>`:''}</div>${F.D.length?`<div class="fpad">${F.D.slice(0,5).map((d,i)=>`<div class="fpai ${d.k}"><span class="fpan">${i+1}</span><span class="fpat"><span>${d.t}</span><small>${d.s}</small></span><span class="fpar">${d.imp>0?`<b class="n">${brl0(d.imp/12)}<em>/mês</em></b>`:''}${d.k==='amz'?`<button class="btn sm" type="button" data-pln="1">Planejar</button>`:d.k==='acao'?`<button class="btn sm" type="button" data-rtx="${esc(d.rid)}">Fazer</button>`:d.k==='stop'||d.k==='tend'?`<button class="btn sm" type="button" data-fst="${esc(d.c)}" data-fv="${d.v}">Plano ${brl0(d.v)}</button>`:d.c?`<button class="lk" type="button" data-fck="${esc(d.c)}">ver</button>`:''}</span></div>`).join('')}</div>`:`<p class="note">${F.cats.length?'Tudo dentro da referência neste mês. Nenhuma ação necessária.':'Sem gastos variáveis neste mês.'}</p>`}</div>`;
   const C=F.cats.slice(0,FPAALL?99:8),mx=Math.max(1,...C.map(x=>Math.max(x.proj,x.base)));
   const acima=F.cats.filter(x=>x.dif>Math.max(30,x.base*.1)),ac=sum(acima,x=>x.dif);
   h+=`<div class="card plc"><div class="ch"><h2>Previsto × normal</h2>${acima.length?`<span class="pdx up">+${brl0(ac)} em ${acima.length} categoria${acima.length>1?'s':''}</span>`:'<span class="pdx">no normal</span>'}</div>
