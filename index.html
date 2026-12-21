@@ -2969,10 +2969,12 @@ button.hfc{border:0;background:none;color:inherit;font:inherit;text-align:left;p
 .pfxc{display:flex;gap:6px;align-items:center;flex:none}.pfxc select{padding:7px 8px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px}
 .pfxc input{width:86px;text-align:right;padding:7px 8px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:13px;color:var(--ink)}
 .pfxe{font-size:12.5px;color:var(--good)}.pfxn{margin-top:4px}
-.mcpv{display:flex;align-items:baseline;gap:10px;width:100%;margin:10px 0 2px;padding:10px 12px;border:0;border-radius:12px;background:color-mix(in srgb,var(--good) 12%,transparent);font:inherit;color:inherit;text-align:left;cursor:pointer}
+.mcpv{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;width:100%;margin:10px 0 2px;padding:10px 12px;border:0;border-radius:12px;background:color-mix(in srgb,var(--good) 12%,transparent);font:inherit;color:inherit;text-align:left;cursor:pointer}
 .mcpv span{font-size:13px;color:var(--muted);white-space:nowrap}.mcpv em{margin-left:auto;white-space:nowrap}.mcpv span i{display:inline-block;width:16px;border-top:2px dashed var(--good);vertical-align:middle;margin-right:7px}.mcpv b{font-size:18px;font-weight:650}.mcpv em{font-style:normal;font-size:12px}.mcpv em.pos{color:var(--good)}.mcpv em.neg{color:var(--crit)}
 .hpl{font-size:10.5px;font-weight:600;fill:var(--good)}
 .cxplv{font-size:10.5px;font-weight:600;fill:var(--good)}
+.pltd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:2px 0 14px;padding:10px 12px;border-radius:12px;background:var(--sunk);font-size:13px}.pltd span{display:grid;gap:2px}.pltd small{font-size:11.5px;color:var(--muted)}.pltd b{font-size:15px;font-weight:650;white-space:nowrap}
+.mcpvx{display:block;width:100%;margin-top:4px;font-size:11.5px;color:var(--muted);text-align:left}
 .plin{margin:-4px 0 10px;font-size:12.5px;color:var(--muted);text-align:center}
 .fxpv{display:grid;justify-items:end;gap:1px}.fxpv small{font-size:11.5px;color:var(--good)}.fxpv small.neg{color:var(--crit)}
 .fxlg{display:flex;gap:14px;font-size:11.5px;color:var(--muted);margin:-2px 0 6px}.fxlg i{display:inline-block;width:14px;height:0;border-top:2px dashed var(--accent);vertical-align:middle;margin-right:5px}.fxlg i.p{border-top-color:var(--good)}
@@ -4136,7 +4138,8 @@ function mesCard(me){
     <div class="m3"><div><span>Inicial</span><b class="n">${brl0(F.inicial)}</b><small>fim de ${prv}</small></div>
       <div class="mc"><span>${F.cur?'Saldo hoje':F.past?'Final':'Previsto'}</span><b class="n ${(F.cur?F.balHoje:F.final)<0?'neg':''}">${brl0(F.cur?F.balHoje:F.final)}</b><small>${F.cur?'dia '+(+today().slice(8)):'em '+lastDay(MYM)+'/'+MYM.slice(5)}</small></div>
       <div><span>${F.cur?'Previsto':'Vira para'}</span><b class="n ${F.final<0?'neg':''}">${brl0(F.final)}</b><small>${F.cur?'vira para '+nxt:nxt}</small></div></div>
-    ${(()=>{const v=planoFimMes(me,MYM);return v==null||Math.abs(v-F.final)<1?'':`<button type="button" class="mcpv" data-pln="1"><span><i></i>Com o plano</span><b class="n ${v<0?'neg':''}">${v<0?'−':''}${brl0(Math.abs(v))}</b><em class="${v>=F.final?'pos':'neg'}">${v>=F.final?'+':'−'}${brl0(Math.abs(v-F.final))} vs previsto</em></button>`})()}
+    ${(()=>{const v=planoFimMes(me,MYM);return v==null||Math.abs(v-F.final)<1?'':`<button type="button" class="mcpv" data-pln="1"><span><i></i>Com o plano</span><b class="n ${v<0?'neg':''}">${v<0?'−':''}${brl0(Math.abs(v))}</b><em class="${v>=F.final?'pos':'neg'}">${v>=F.final?'+':'−'}${brl0(Math.abs(v-F.final))} vs previsto</em>${(()=>{try{const CV=custoVida(me),d=r2(CV.v-planoVarM(me,MYM,CV));if(Math.abs(d)<1)return '';const nx=MES[+ymAdd(MYM,1).slice(5)-1].toLowerCase(),ca=r2(d*(1-CV.pc)),cc=r2(d*CV.pc);
+      return `<small class="mcpvx">${d>0?'Dia a dia':'Dia a dia acima'} ${brl0(Math.abs(d))}/mês ${d>0?'abaixo':''} da tendência: ${brl0(Math.abs(ca))} no pix e débito deste mês${cc>=1?` e ${brl0(Math.abs(cc))} no cartão, que só aparece na fatura de ${nx}`:''}.</small>`}catch(e){return ''}})()}</button>`})()}
     <div class="chart mch">${mesChart(F)}</div>
     <div class="key"><span><i style="background:var(--accent)"></i>realizado</span><span><i class="kd"></i>previsto</span><span><i style="background:var(--good);opacity:.5;width:2px"></i>dias de entrada</span>${F.min&&F.min.v<0?`<span class="tg crit">fica negativo em ${fdate(F.min.d).slice(0,5)}</span>`:''}</div>
     <div class="mt3"><span class="th">Movimento</span><span class="th n">Realizado</span><span class="th n">${F.past?'':'A realizar'}</span><span class="th n">Total</span>
@@ -6190,6 +6193,8 @@ function openPlano(ym0){
         <div><span>Compromissos fixos<small>contas fixas, parcelas e dívidas: já têm destino</small></span><b class="n">−${brl(base.fixo)}</b></div>
         <div class="plg"><span>${ic('spark')} Guardar e investir<small>${base.guardFeito?`aportado no mês: ${brl(base.guardFeito)}`:'transferências para investimentos e reservas'}</small></span><input type="text" inputmode="decimal" data-pg="1" value="${fmt(draft.guardar)}" placeholder="0,00" aria-label="Guardar no mês"></div>
         <div><span>Envelopes do dia a dia</span><b class="n">−${brl(dest)}</b></div></div>
+      ${(()=>{if(!VM||!VM.ok)return '';const E=Object.entries(draft.cats).filter(([,v])=>+v>0),dlt=r2(sum(E,([c,v])=>(+v)-nrmC(c))),sem=E.filter(([c])=>!nrmC(c));
+        return `<div class="pltd"><span>Plano × tendência no dia a dia<small>${E.length} categorias planejadas; as outras seguem o normal${sem.length?` · sem histórico (entram inteiras): ${sem.map(([c,v])=>esc(c)+' '+brl0(+v)).join(', ')}`:''}</small></span><b class="n ${dlt<=0?'pos':'neg'}">${dlt<=0?'−':'+'}${brl0(Math.abs(dlt))}/mês</b></div>`})()}
       ${(()=>{const RS=S.recs.filter(r=>recPlanavel(r,me)&&(!r.fim||r.fim>=ym)).map(r=>({r,v:recV(r),a:draft.recs[r.id]||null})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);if(!RS.length)return '';
         const eco=sum(RS,x=>!x.a?0:x.a.a==='cancelar'?x.v:Math.max(x.v-(+x.a.v||0),0));
         return `<div class="plt"><h3>Contas fixas</h3>${eco>=1?`<span class="pfxe">plano economiza <b class="n">${brl0(eco)}</b>/mês</span>`:''}</div>
