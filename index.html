@@ -2969,7 +2969,10 @@ button.hfc{border:0;background:none;color:inherit;font:inherit;text-align:left;p
 .pfxc{display:flex;gap:6px;align-items:center;flex:none}.pfxc select{padding:7px 8px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px}
 .pfxc input{width:86px;text-align:right;padding:7px 8px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:13px;color:var(--ink)}
 .pfxe{font-size:12.5px;color:var(--good)}.pfxn{margin-top:4px}
-.mcpl{display:flex;justify-content:flex-end;margin-top:8px}
+.mcpv{display:flex;align-items:baseline;gap:10px;width:100%;margin:10px 0 2px;padding:10px 12px;border:0;border-radius:12px;background:color-mix(in srgb,var(--good) 12%,transparent);font:inherit;color:inherit;text-align:left;cursor:pointer}
+.mcpv span{font-size:13px;color:var(--muted);white-space:nowrap}.mcpv em{margin-left:auto;white-space:nowrap}.mcpv span i{display:inline-block;width:16px;border-top:2px dashed var(--good);vertical-align:middle;margin-right:7px}.mcpv b{font-size:18px;font-weight:650}.mcpv em{font-style:normal;font-size:12px}.mcpv em.pos{color:var(--good)}.mcpv em.neg{color:var(--crit)}
+.hpl{font-size:10.5px;font-weight:600;fill:var(--good)}
+.cxplv{font-size:10.5px;font-weight:600;fill:var(--good)}
 .plin{margin:-4px 0 10px;font-size:12.5px;color:var(--muted);text-align:center}
 .fxpv{display:grid;justify-items:end;gap:1px}.fxpv small{font-size:11.5px;color:var(--good)}.fxpv small.neg{color:var(--crit)}
 .fxlg{display:flex;gap:14px;font-size:11.5px;color:var(--muted);margin:-2px 0 6px}.fxlg i{display:inline-block;width:14px;height:0;border-top:2px dashed var(--accent);vertical-align:middle;margin-right:5px}.fxlg i.p{border-top-color:var(--good)}
@@ -4105,7 +4108,7 @@ function saudeKPI(me){const D=saudeData(me),sp=D.serie,mx=Math.max(...sp.map(x=>
     ['Dívida mais cara',D.atrC.length?'Fatura atrasada':top?esc(top.nome):'Nenhuma',D.atrC.length?'rotativo ≈ 10–15% a.m. · pague primeiro':top?(top.tx>0?`${top.tx.toLocaleString('pt-BR',{maximumFractionDigits:2})}% a.m. · ${brl0(top.v)} · quite primeiro`:`${brl0(top.v)} · sem juros cadastrados`):'sem juros correndo',D.atrC.length?'neg':top&&top.tx>=2?'neg':top&&top.tx>0?'warn':'pos','dividas']];
   return `<div class="card skc"><div class="ch"><h2>Saúde em 4 números</h2></div><div class="skg">${k.map(([l,v,s,c,go,ex])=>`<${go?`button type="button" ${go==='decisoes'?'data-go="relatorios" data-rp="decisoes"':'data-skd="1"'}`:'div'} class="ski"><small>${l}</small><b class="n ${c}">${v}</b>${ex||''}<em>${s}</em></${go?'button':'div'}>`).join('')}</div></div>`}
 function mesChart(F){
-  const W=340,H=156,L=4,R=W-4,T=24,B=H-22,vals=F.serie.map(x=>x.v),mx=Math.max(...vals,F.inicial,0),mn=Math.min(...vals,F.inicial,0),rg=(mx-mn)||1,n=F.serie.length;
+  const PL=planoSerie(ME(),F),W=340,H=156,L=4,R=W-4,T=24,B=H-22,vals=F.serie.map(x=>x.v).concat(PL?PL.map(x=>x.v):[]),mx=Math.max(...vals,F.inicial,0),mn=Math.min(...vals,F.inicial,0),rg=(mx-mn)||1,n=F.serie.length;
   const xs=i=>L+i*(R-L)/(n-1),ys=v=>B-((v-mn)/rg)*(B-T);
   const real=F.serie.map((x,i)=>x.real?[xs(i),ys(x.v)]:null).filter(Boolean),proj=F.serie.map((x,i)=>[xs(i),ys(x.v)]).slice(Math.max(real.length-1,0));
   const ti=real.length-1,ticks=[1,8,15,22,n];
@@ -4115,6 +4118,7 @@ function mesChart(F){
     ${[Q().q1.dia,Math.min(Q().q2.dia,n)].map(d=>`<line x1="${xs(d-1)}" x2="${xs(d-1)}" y1="${T-4}" y2="${B}" stroke="var(--good)" stroke-opacity=".35" stroke-dasharray="1 3"/>`).join('')}
     ${area}${real.length>1?`<polyline points="${real.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round"/>`:''}
     ${proj.length>1?`<polyline points="${proj.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 4" stroke-opacity=".7"/>`:''}
+    ${PL?(()=>{const i0=Math.max(ti,0),q=PL.map((x,i)=>i).slice(i0),pv=PL[n-1].v,vn=F.serie[n-1].v,lm=Math.max(ys(vn)-8,T+2);let yl=pv>=vn?Math.min(ys(pv)-8,lm-13):Math.max(ys(pv)+15,ys(vn)+17);if(yl<T-10)yl=Math.max(ys(pv),ys(vn))+17;yl=Math.min(yl,B+10);return `<polyline points="${q.map(i=>xs(i).toFixed(1)+','+ys(PL[i].v).toFixed(1)).join(' ')}" fill="none" stroke="var(--good)" stroke-width="2" stroke-dasharray="3 4" stroke-linecap="round"/><circle cx="${xs(n-1)}" cy="${ys(pv)}" r="3" fill="var(--good)"/>${cvT(R,yl,'plano ≈ '+kn(pv),'end','pos')}`})():''}
     ${ti>=0&&!F.past?`<circle cx="${real[ti][0]}" cy="${real[ti][1]}" r="4.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>`:''}
     ${F.min&&F.min.v<F.final-1?`<circle cx="${xs(+F.min.d.slice(8)-1)}" cy="${ys(F.min.v)}" r="3.5" fill="${F.min.v<0?'var(--crit)':'var(--warn)'}"/><text x="${Math.min(Math.max(xs(+F.min.d.slice(8)-1),40),R-40)}" y="${Math.min(ys(F.min.v)+14,B-2)}" text-anchor="middle" class="mt">menor ${kf(F.min.v)}</text>`:''}
     ${(()=>{const o=[],v0=F.serie[0].v,vn=F.serie[n-1].v;o.push(cvT(L,Math.max(ys(v0)-8,T+2),kn(v0),'start'));
@@ -4132,6 +4136,7 @@ function mesCard(me){
     <div class="m3"><div><span>Inicial</span><b class="n">${brl0(F.inicial)}</b><small>fim de ${prv}</small></div>
       <div class="mc"><span>${F.cur?'Saldo hoje':F.past?'Final':'Previsto'}</span><b class="n ${(F.cur?F.balHoje:F.final)<0?'neg':''}">${brl0(F.cur?F.balHoje:F.final)}</b><small>${F.cur?'dia '+(+today().slice(8)):'em '+lastDay(MYM)+'/'+MYM.slice(5)}</small></div>
       <div><span>${F.cur?'Previsto':'Vira para'}</span><b class="n ${F.final<0?'neg':''}">${brl0(F.final)}</b><small>${F.cur?'vira para '+nxt:nxt}</small></div></div>
+    ${(()=>{const v=planoFimMes(me,MYM);return v==null||Math.abs(v-F.final)<1?'':`<button type="button" class="mcpv" data-pln="1"><span><i></i>Com o plano</span><b class="n ${v<0?'neg':''}">${v<0?'−':''}${brl0(Math.abs(v))}</b><em class="${v>=F.final?'pos':'neg'}">${v>=F.final?'+':'−'}${brl0(Math.abs(v-F.final))} vs previsto</em></button>`})()}
     <div class="chart mch">${mesChart(F)}</div>
     <div class="key"><span><i style="background:var(--accent)"></i>realizado</span><span><i class="kd"></i>previsto</span><span><i style="background:var(--good);opacity:.5;width:2px"></i>dias de entrada</span>${F.min&&F.min.v<0?`<span class="tg crit">fica negativo em ${fdate(F.min.d).slice(0,5)}</span>`:''}</div>
     <div class="mt3"><span class="th">Movimento</span><span class="th n">Realizado</span><span class="th n">${F.past?'':'A realizar'}</span><span class="th n">Total</span>
@@ -4144,7 +4149,7 @@ function mesCard(me){
       ${row('Acerto','com '+esc(other(me).nome),F.R.ac,F.Pv.ac)}
       ${row('Reservas','aportes e resgates',F.R.res,F.Pv.res||0)}
       ${row('Ajustes','correções',F.R.aj,F.Pv.aj||0)}
-      <span class="tt"><b>${F.past?'Saldo final':'Saldo previsto'}</b><small>vira para ${nxt}</small></span><span class="tt"></span><span class="tt"></span><b class="n tt ${F.final<0?'neg':''}">${brl0(F.final)}</b></div>${(()=>{const pc=planoChip(me,F);return pc?`<div class="mcpl">${pc}</div>`:''})()}
+      <span class="tt"><b>${F.past?'Saldo final':'Saldo previsto'}</b><small>vira para ${nxt}</small></span><span class="tt"></span><span class="tt"></span><b class="n tt ${F.final<0?'neg':''}">${brl0(F.final)}</b></div>
     ${F.past?'':`<div class="stx"><span class="k">Situação das saídas do mês</span><div class="stb">${st.filter(x=>x[1]>.5).map(x=>`<i style="flex:${x[1]/tot};background:${x[2]}"></i>`).join('')}</div>
       <div class="stl">${st.map(x=>`<button type="button" class="sti" data-st="${x[0]}"><span><i style="background:${x[2]}"></i>${x[0]}</span><b class="n">${brl0(x[1])}</b><small>${pctf(x[1]/tot)}</small></button>`).join('')}</div></div>`}
   </div>`;
@@ -4318,7 +4323,7 @@ function lancAtrasoView(me){const A=atrasos(me);if(!A.pag.length&&!A.rec.length)
     ${A.rec.length?`<div class="lxd atrd"><div class="lxdh"><span>A receber sem confirmação</span><span class="n pos">+${brl(A.tr)}</span></div>${A.rec.map(atrRow).join('')}</div>`:''}
     <p class="note lxatn"><b>Paguei / Recebi</b> dá baixa com a data de hoje e o valor previsto (dá para desfazer). Pagou em outra data ou outro valor? Toque no item para ajustar.</p>`}
 function heroChart(F,ym){
-  const sr=F.serie,n=sr.length;if(n<2)return '';const W=320,H=122,L=3,R=W-3,T=18,B=98,vs=sr.map(x=>x.v),mx=Math.max(...vs,F.inicial,0),mn=Math.min(...vs,0),rg=(mx-mn)||1;
+  const sr=F.serie,n=sr.length;if(n<2)return '';const PL=planoSerie(ME(),F),W=320,H=122,L=3,R=W-3,T=18,B=98,vs=sr.map(x=>x.v).concat(PL?PL.map(x=>x.v):[]),mx=Math.max(...vs,F.inicial,0),mn=Math.min(...vs,0),rg=(mx-mn)||1;
   const xs=i=>L+i*(R-L)/(n-1),ys=v=>B-((v-mn)/rg)*(B-T),pt=i=>`${xs(i).toFixed(1)},${ys(sr[i].v).toFixed(1)}`;
   const ri=sr.filter(x=>x.real).length-1,P1=sr.map((x,i)=>i).slice(0,ri+1),P2=sr.map((x,i)=>i).slice(Math.max(ri,0));
   const ent=sr.map((x,i)=>({i,d:i?x.v-sr[i-1].v:0})).filter(x=>x.d>50).sort((a,b)=>b.d-a.d).reduce((k,e)=>(k.length<3&&k.every(o=>Math.abs(o.i-e.i)*(R-L)/(n-1)>=38)?k.concat(e):k),[]);
@@ -4331,6 +4336,7 @@ function heroChart(F,ym){
     ${ent.map(e=>`<line x1="${xs(e.i)}" x2="${xs(e.i)}" y1="${T-2}" y2="${B}" style="stroke:var(--good)" stroke-opacity="${e.i>ri?.75:.4}" stroke-width="${e.i>ri?1.2:1}" stroke-dasharray="${e.i>ri?'3 3':'1 3'}"/><text x="${xs(e.i)}" y="${T-6}" text-anchor="${e.i>n*.85?'end':e.i<n*.1?'start':'middle'}" class="he">+${kf(e.d).replace(/R\$\s*/,'')}</text>`).join('')}
     ${P2.length>1?`<path d="M${xs(P2[0])},${B} L${P2.map(pt).join(' L')} L${xs(P2[P2.length-1])},${B} Z" fill="url(#hcg2)"/><polyline points="${P2.map(pt).join(' ')}" fill="none" style="stroke:var(--hero-acc)" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"/>`:''}
     ${P1.length>1?`<path d="M${xs(0)},${B} L${P1.map(pt).join(' L')} L${xs(P1[P1.length-1])},${B} Z" fill="url(#hcg)"/><polyline points="${P1.map(pt).join(' ')}" fill="none" style="stroke:var(--hero-acc)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`:''}
+    ${PL?(()=>{const i0=Math.max(ri,0),q=PL.map((x,i)=>i).slice(i0),pv=PL[n-1].v,vn=sr[n-1].v,yl=Math.min(Math.max(ys(pv)+(pv<vn?14:-7),T+2),B+12);return `<polyline points="${q.map(i=>xs(i).toFixed(1)+','+ys(PL[i].v).toFixed(1)).join(' ')}" fill="none" style="stroke:var(--good)" stroke-width="2" stroke-dasharray="3 4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${xs(n-1)}" cy="${ys(pv)}" r="3" style="fill:var(--good)"/><text x="${R}" y="${yl}" text-anchor="end" class="hpl">plano ${kf(pv).replace(/R\$\s*/,'')}</text>`})():''}
     ${mi>=0?`<circle cx="${xs(mi)}" cy="${ys(sr[mi].v)}" r="4" style="fill:var(--hero-warn);stroke:var(--hero-bg)" stroke-width="1.5"/><text x="${xs(mi)}" y="${Math.min(ys(sr[mi].v)+15,B+1)}" text-anchor="middle" class="hm">menor ${kf(sr[mi].v).replace(/R\$\s*/,'')}</text>`:''}
     ${(()=>{if(ri<0)return '';const o=[],tx=xs(ri),ty=ys(sr[ri].v),nearE=x=>ent.some(e=>Math.abs(xs(e.i)-x)<46),up=ty>T+16&&!(nearE(tx)&&ty<T+30);
       const mx=mi>=0?xs(mi):-999,side=!up&&Math.abs(mx-tx)<56;
@@ -6144,6 +6150,11 @@ function planoRecAplica(out){return out.flatMap(x=>{if(x.k!=='fix'||x.v>=0||!Str
 const planoAtivo=()=>{const cm=today().slice(0,7);return !!planoOf(cm)||Object.keys(cfg().plano||{}).some(k=>k>cm&&(cfg().plano||{})[k])};
 /* saldo no fim do mês com o plano (mesma conta do saldo previsto, com o dia a dia e as contas fixas do plano) */
 function planoFimMes(me,ym){const t=today(),fim=dayIn(ym,31);if(fim<t||!planoOf(ym))return null;try{const ag=agendaPessoal(me,fim,t,{cv:1,plano:1});return r2(realBal(me,t)+sum(ag.filter(x=>x.d<=fim),x=>x.v))}catch(e){return null}}
+const PLS=new Map();
+function planoSerie(me,F){if(!F||F.past||!planoOf(F.ym))return null;const k=[me,F.ym,EPO,DV,today(),JSON.stringify(cfg().plano||{})].join('|');if(PLS.has(k))return PLS.get(k);if(PLS.size>40)PLS.clear();
+  let out=null;try{const t=today(),fim=dayIn(F.ym,31),ag=agendaPessoal(me,fim,t,{cv:1,plano:1}),b0=realBal(me,t);let acc=0,j=0;const A=ag.slice().sort((a,b)=>a.d.localeCompare(b.d));
+    out=F.serie.map(x=>{if(x.real)return {d:x.d,v:x.v};while(j<A.length&&A[j].d<=x.d){acc+=A[j].v;j++}return {d:x.d,v:r2(b0+acc)}});
+    if(Math.abs(out[out.length-1].v-F.serie[F.serie.length-1].v)<1)out=null}catch(e){out=null}PLS.set(k,out);return out}
 function planoChip(me,F){if(!F||F.past)return '';const v=planoFimMes(me,F.ym);if(v==null||Math.abs(v-F.final)<1)return '';
   return `<button type="button" class="fxc ${v<0?'neg':'pos'}" data-pln="1">com o plano vira p/ ${MES[+ymAdd(F.ym,1).slice(5)-1].toLowerCase()} ${v<0?'−':''}${brl0(Math.abs(v))}</button>`}
 /* dia a dia do mês no cenário do plano: a tendência, trocando o normal de cada categoria planejada pelo valor do plano */
@@ -8885,7 +8896,7 @@ function caixaChart(C,sel){const S_=C.S,n=S_.length;if(n<2)return '';const W=340
     <line x1="${sx}" x2="${sx}" y1="${top-8}" y2="${vb+vh}" class="cxcur"/>
     ${S_.map((s,i)=>{const hE=s.ent/mx*vh,hS=s.sai/mx*vh;return `<rect x="${(x(i)-bw-.5).toFixed(1)}" y="${(vb+vh-hE).toFixed(1)}" width="${bw}" height="${hE.toFixed(1)}" rx="1.5" class="cxve"/><rect x="${(x(i)+.5).toFixed(1)}" y="${(vb+vh-hS).toFixed(1)}" width="${bw}" height="${hS.toFixed(1)}" rx="1.5" class="cxvs"/>`}).join('')}
     ${pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i===si?5:2.5}" class="cxp ${i===si?'on':''} ${S_[i].v<0?'neg':''} ${S_[i].ym>cm?'fu':''}"/>`).join('')}
-    <text x="${Math.min(Math.max(sx,30),W-30).toFixed(1)}" y="${(Math.max(pts[si][1]-10,12)).toFixed(1)}" text-anchor="middle" class="cxlab ${sv.v<0?'neg':''}">${sv.prev?'≈ ':''}${sv.v<0?'−':''}${kn(Math.abs(sv.v))}</text>
+    <text x="${Math.min(Math.max(sx,30),W-30).toFixed(1)}" y="${(Math.max(pts[si][1]-10,12)).toFixed(1)}" text-anchor="middle" class="cxlab ${sv.v<0?'neg':''}">${sv.prev?'≈ ':''}${sv.v<0?'−':''}${kn(Math.abs(sv.v))}</text>${sv.pl!=null&&Math.abs(sv.pl-sv.v)>=1?(()=>{const py=y(sv.pl),up=sv.pl>sv.v;const lm=Math.max(pts[si][1]-10,12);let yy=up?Math.min(py-8,lm-13):Math.max(py+14,pts[si][1]+16);if(yy<9)yy=Math.max(py,pts[si][1])+16;yy=Math.min(yy,base-1);return `<circle cx="${sx.toFixed(1)}" cy="${py.toFixed(1)}" r="3.5" fill="var(--good)"/><text x="${Math.min(Math.max(sx,34),W-34).toFixed(1)}" y="${yy.toFixed(1)}" text-anchor="middle" class="cxplv">plano ${sv.pl<0?'−':''}${kn(Math.abs(sv.pl))}</text>`})():''}
   </svg><div class="cxhit">${S_.map((s,i)=>`<button type="button" data-cmo="${s.ym}" aria-pressed="${s.ym===sel}" aria-label="${ml(s.ym)}: ${brl0(s.v)}" style="left:${(x(i)/W*100).toFixed(2)}%;width:${((W-2*P)/(n-1)/W*100).toFixed(2)}%"><span>${MES[+s.ym.slice(5)-1].toLowerCase()}${s.ym.slice(5)==='01'?`<small>${s.ym.slice(2,4)}</small>`:''}</span></button>`).join('')}</div></div>`}
 function caixaResumo(C,sel){const x=C.S.find(z=>z.ym===sel);if(!x)return '';const res=r2(x.ent-x.sai),ml=MESL[+sel.slice(5)-1].toLowerCase();
   return `<div class="fxq"><span class="fxc pos">entra ${brl0(x.ent)}</span><span class="fxc neg">sai ${brl0(x.sai)}</span><span class="fxc ${res<0?'neg':''}">${res<0?'−':'+'}${brl0(Math.abs(res))} no mês</span>${x.prev&&x.min?`<span class="fxc ${x.min.v<0?'neg':''}">menor ${x.min.v<0?'−':''}${brl0(Math.abs(x.min.v))} em ${fdate(x.min.d).slice(0,5)}</span>`:''}${x.prev?premChip(ME()):''}${x.pl!=null&&Math.abs(x.pl-x.v)>=1?`<button type="button" class="fxc ${x.pl<0?'neg':'pos'}" data-pln="1">com o plano ${x.pl<0?'−':''}${brl0(Math.abs(x.pl))}</button>`:''}<button type="button" class="fxc fxgo" data-cgsd="${sel}">ver ${ml} ›</button></div>`}
