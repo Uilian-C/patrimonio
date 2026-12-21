@@ -2969,6 +2969,7 @@ button.hfc{border:0;background:none;color:inherit;font:inherit;text-align:left;p
 .pfxc{display:flex;gap:6px;align-items:center;flex:none}.pfxc select{padding:7px 8px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px}
 .pfxc input{width:86px;text-align:right;padding:7px 8px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:13px;color:var(--ink)}
 .pfxe{font-size:12.5px;color:var(--good)}.pfxn{margin-top:4px}
+.mcpl{display:flex;justify-content:flex-end;margin-top:8px}
 .plin{margin:-4px 0 10px;font-size:12.5px;color:var(--muted);text-align:center}
 .fxpv{display:grid;justify-items:end;gap:1px}.fxpv small{font-size:11.5px;color:var(--good)}.fxpv small.neg{color:var(--crit)}
 .fxlg{display:flex;gap:14px;font-size:11.5px;color:var(--muted);margin:-2px 0 6px}.fxlg i{display:inline-block;width:14px;height:0;border-top:2px dashed var(--accent);vertical-align:middle;margin-right:5px}.fxlg i.p{border-top-color:var(--good)}
@@ -3809,7 +3810,7 @@ function dreBlock(J){
 function openCustoVida(){
   const cv=custoVida(ME()),est=(()=>{const c=S.cfg&&S.cfg.custoVida;if(!c)return cv;const o=S.cfg.custoVida;S.cfg.custoVida=0;const e=custoVida(ME());S.cfg.custoVida=o;return e})();
   let V=null;try{V=varModel(ME())}catch(e){}
-  const pl=planoOf(today().slice(0,7)),plT=pl?planoVarM(ME(),today().slice(0,7),est):null;
+  const ymP=planoOf(today().slice(0,7))?today().slice(0,7):(Object.keys(cfg().plano||{}).filter(k=>k>today().slice(0,7)).sort()[0]||today().slice(0,7)),pl=planoOf(ymP),plT=pl?planoVarM(ME(),ymP,est):null;
   const mL=V&&V.okM?V.okM.slice().sort().map(m=>MES[+m.slice(5)-1]).join(' · '):'',evT=V?sum(V.ev,x=>x.v):0;
   const comp=V&&est.mod?`<div class="cvx"><div class="cvxh"><span>Como chegamos em ${brl0(est.v)}</span><small>${V.ok?'normal de '+mL:'ritmo deste mês'}</small></div>
       ${V.meses.length?`<div class="cvxm">${V.meses.slice().sort((a,b)=>a.ym.localeCompare(b.ym)).map(m=>`<span><small>${MES[+m.ym.slice(5)-1]}</small><b class="n">${brl0(m.v)}</b></span>`).join('')}</div>`:''}
@@ -4143,7 +4144,7 @@ function mesCard(me){
       ${row('Acerto','com '+esc(other(me).nome),F.R.ac,F.Pv.ac)}
       ${row('Reservas','aportes e resgates',F.R.res,F.Pv.res||0)}
       ${row('Ajustes','correções',F.R.aj,F.Pv.aj||0)}
-      <span class="tt"><b>${F.past?'Saldo final':'Saldo previsto'}</b><small>vira para ${nxt}</small></span><span class="tt"></span><span class="tt"></span><b class="n tt ${F.final<0?'neg':''}">${brl0(F.final)}</b></div>
+      <span class="tt"><b>${F.past?'Saldo final':'Saldo previsto'}</b><small>vira para ${nxt}</small></span><span class="tt"></span><span class="tt"></span><b class="n tt ${F.final<0?'neg':''}">${brl0(F.final)}</b></div>${(()=>{const pc=planoChip(me,F);return pc?`<div class="mcpl">${pc}</div>`:''})()}
     ${F.past?'':`<div class="stx"><span class="k">Situação das saídas do mês</span><div class="stb">${st.filter(x=>x[1]>.5).map(x=>`<i style="flex:${x[1]/tot};background:${x[2]}"></i>`).join('')}</div>
       <div class="stl">${st.map(x=>`<button type="button" class="sti" data-st="${x[0]}"><span><i style="background:${x[2]}"></i>${x[0]}</span><b class="n">${brl0(x[1])}</b><small>${pctf(x[1]/tot)}</small></button>`).join('')}</div></div>`}
   </div>`;
@@ -4447,7 +4448,7 @@ function iniHero(X){
         ${HPER==='m'&&!cur?`<button type="button" class="hmb t" data-hym="0">↺ hoje</button>`:''}</div>
       ${HPER==='m'?`<div class="hmr" role="tablist" aria-label="Escolher mês">${Array.from({length:25},(_,i)=>ymAdd(ym,i-12)).map(m=>`<button type="button" role="tab" data-hymset="${m}" aria-selected="${m===hy}" class="${m===ym?'hj':m<ym?'ps':''}">${MES[+m.slice(5)-1]}${m===ym?'<small>hoje</small>':m.slice(5)==='01'?`<small>'${m.slice(2,4)}</small>`:''}</button>`).join('')}</div>`:''}
       ${HPER==='m'?`<span class="hfs">${heroChart(F,hy)}${(()=>{try{return barsSaidas(me,dayIn(hy,1),dayIn(hy,31),(i,n)=>3+i*314/Math.max(n-1,1))}catch(e){return ''}})()}</span>
-      <span class="hfq"><button type="button" class="fxc" data-sdet="ini" data-sdy="${hy}">veio de ${pm} ${brl0(F.inicial)}</button>${cur?'':`<button type="button" class="fxc" data-sdet="${F.past?'hoje':'fim'}" data-sdy="${hy}">${F.past?'virou':'vira'} p/ ${nm} ${brl0(F.final)}</button>`}<span class="fxc pos">entra ${brl0(ent)}</span><span class="fxc neg">sai ${brl0(sai)}</span><span class="fxc ${dv<0?'neg':''}">${dv>=0?'+':'−'}${brl0(Math.abs(dv))} no mês</span>${F.min&&!F.past?`<span class="fxc ${F.min.v<0?'neg':''}">menor ${F.min.v<0?'−':''}${brl0(Math.abs(F.min.v))} em ${fdate(F.min.d).slice(0,5)}</span>`:''}${F.past?'':premChip(me)}</span>`:heroPeriodo(me)}
+      <span class="hfq"><button type="button" class="fxc" data-sdet="ini" data-sdy="${hy}">veio de ${pm} ${brl0(F.inicial)}</button>${cur?'':`<button type="button" class="fxc" data-sdet="${F.past?'hoje':'fim'}" data-sdy="${hy}">${F.past?'virou':'vira'} p/ ${nm} ${brl0(F.final)}</button>`}<span class="fxc pos">entra ${brl0(ent)}</span><span class="fxc neg">sai ${brl0(sai)}</span><span class="fxc ${dv<0?'neg':''}">${dv>=0?'+':'−'}${brl0(Math.abs(dv))} no mês</span>${F.min&&!F.past?`<span class="fxc ${F.min.v<0?'neg':''}">menor ${F.min.v<0?'−':''}${brl0(Math.abs(F.min.v))} em ${fdate(F.min.d).slice(0,5)}</span>`:''}${F.past?'':premChip(me)}${planoChip(me,F)}</span>`:heroPeriodo(me)}
       ${heroComp(F,me,hy)}</div>`,true,'hmes')}
   </section>`;
 }
@@ -6139,13 +6140,19 @@ const planoRecA=(rid,ym)=>{const p=planoOf(ym),a=p&&p.recs&&p.recs[rid];return a
 const recPlanavel=(r,me)=>r&&r.ativo!==false&&r.tipo==='despesa'&&!(+r.parcelas>0)&&(r.dono||ME())===me;
 function planoRecAplica(out){return out.flatMap(x=>{if(x.k!=='fix'||x.v>=0||!String(x.nav||'').startsWith('rec:'))return [x];const [id,ym]=String(x.nav).slice(4).split('|'),a=planoRecA(id,ym||x.d.slice(0,7));
   if(!a)return [x];if(a.a==='cancelar')return [];return [Object.assign({},x,{v:-(+a.v),s:'plano: reduzir'})]})}
+/* há plano valendo agora ou a partir de um mês futuro: é o que liga o cenário "com o plano" nas telas */
+const planoAtivo=()=>{const cm=today().slice(0,7);return !!planoOf(cm)||Object.keys(cfg().plano||{}).some(k=>k>cm&&(cfg().plano||{})[k])};
+/* saldo no fim do mês com o plano (mesma conta do saldo previsto, com o dia a dia e as contas fixas do plano) */
+function planoFimMes(me,ym){const t=today(),fim=dayIn(ym,31);if(fim<t||!planoOf(ym))return null;try{const ag=agendaPessoal(me,fim,t,{cv:1,plano:1});return r2(realBal(me,t)+sum(ag.filter(x=>x.d<=fim),x=>x.v))}catch(e){return null}}
+function planoChip(me,F){if(!F||F.past)return '';const v=planoFimMes(me,F.ym);if(v==null||Math.abs(v-F.final)<1)return '';
+  return `<button type="button" class="fxc ${v<0?'neg':'pos'}" data-pln="1">com o plano vira p/ ${MES[+ymAdd(F.ym,1).slice(5)-1].toLowerCase()} ${v<0?'−':''}${brl0(Math.abs(v))}</button>`}
 /* dia a dia do mês no cenário do plano: a tendência, trocando o normal de cada categoria planejada pelo valor do plano */
 function planoVarM(pid,ym,CV){const p=planoOf(ym);if(!p)return CV.v;let V=null;try{V=varModel(pid)}catch(e){}const exc=new Set(cfg().cvExc||[]),E=Object.entries(p.cats||{}).filter(([c])=>!exc.has(c));
   if(!V||!V.ok)return Math.max(r2(sum(E,([,v])=>+v||0)),CV.v);const md=c=>{const x=V.cats.find(z=>z.c===c);return x?x.med:0};
   return Math.max(r2(CV.v+sum(E,([c,v])=>(+v||0)-md(c))),0)}
 function planoCalc(ym,me){
   const O=orcCalc(ym,me),M=mesCalc(ym,me),vc={};
-  movs().filter(i=>i.tipo==='despesa'&&i.cym===ym&&!(i.l.ign&&i.l.ign.orc)&&!i.l.rec&&i.N<=1&&!i.l.divida).forEach(i=>{const v=share(i,me);if(v>0){const c=i.l.categoria||'Outros';vc[c]=(vc[c]||0)+v}});
+  movs().filter(i=>i.tipo==='despesa'&&i.cym===ym&&!(i.l.ign&&i.l.ign.orc)&&!i.l.rec&&i.N<=1&&!i.l.divida&&!/^d[ií]vidas?$/i.test(i.l.categoria||'')).forEach(i=>{const v=share(i,me);if(v>0){const c=i.l.categoria||'Outros';vc[c]=(vc[c]||0)+v}});
   const varT=sum(Object.values(vc),v=>v),fixo=r2(Math.max(O.prev-varT,0));
   const pl=planoOf(ym)||{cats:{},guardar:0},pv=planoOf(ymAdd(ym,-1));
   let pvc={};if(pv&&ymAdd(ym,-1)<=today().slice(0,7)){const P2=planoCalc0(ymAdd(ym,-1),me);Object.entries(pv.cats||{}).forEach(([c,v])=>{pvc[c]=r2((+v||0)-(P2[c]||0))})}
@@ -6154,7 +6161,7 @@ function planoCalc(ym,me){
   const dest=sum(cats,x=>x.d),guard=+pl.guardar||0,rest=r2(M.rec-fixo-dest-guard);
   return {ym,renda:r2(M.rec),fixo,cats,dest:r2(dest),guard,guardFeito:r2(guardFeito),rest,varT:r2(varT),tem:!!planoOf(ym)};
 }
-function planoCalc0(ym,me){const o={};movs().filter(i=>i.tipo==='despesa'&&i.cym===ym&&!(i.l.ign&&i.l.ign.orc)&&!i.l.rec&&i.N<=1&&!i.l.divida).forEach(i=>{const v=share(i,me);if(v>0){const c=i.l.categoria||'Outros';o[c]=(o[c]||0)+v}});return o}
+function planoCalc0(ym,me){const o={};movs().filter(i=>i.tipo==='despesa'&&i.cym===ym&&!(i.l.ign&&i.l.ign.orc)&&!i.l.rec&&i.N<=1&&!i.l.divida&&!/^d[ií]vidas?$/i.test(i.l.categoria||'')).forEach(i=>{const v=share(i,me);if(v>0){const c=i.l.categoria||'Outros';o[c]=(o[c]||0)+v}});return o}
 function openPlano(ym0){
   let ym=ym0||today().slice(0,7),draft=null;
   const load=()=>{const p=planoOf(ym);draft={cats:Object.assign({},(p||{}).cats||{}),guardar:+(p||{}).guardar||0,recs:JSON.parse(JSON.stringify((p||{}).recs||{}))}};load();
@@ -7486,7 +7493,7 @@ function vRel(){document.querySelectorAll('body>.acsel').forEach(x=>x.remove());
       <div class="card"><div class="ch"><h2>Balanço patrimonial</h2></div>${patComp(Pt,me)}</div>
       <p class="note">Linha cheia: meses já registrados. Tracejado: projeção com o que está registrado e o dia a dia estimado. Salário futuro não entra no patrimônio de hoje; ele aparece na projeção, mês a mês.</p>`;
   }else if(RP==='fluxo'){
-    const J=projecao(me,{cv:1}),PLJ=planoOf(today().slice(0,7))?projecao(me,{cv:1,plano:1}):null,rs=J.rows.slice(0,7),ent=r=>r.rec,sai=r=>r.cvm+r.fix+r.parc+r.fat+r.gab-r.ac-(r.res||0),cvM=custoVida(me).v;
+    const J=projecao(me,{cv:1}),PLJ=planoAtivo()?projecao(me,{cv:1,plano:1}):null,rs=J.rows.slice(0,7),ent=r=>r.rec,sai=r=>r.cvm+r.fix+r.parc+r.fat+r.gab-r.ac-(r.res||0),cvM=custoVida(me).v;
     h+=`<div class="card"><div class="ch"><h2>Fluxo de caixa projetado</h2></div><div class="fxl"><div class="fxr hd"><span>Hoje</span><b class="n">${brl0(realBal(me,today()))}</b></div>
       ${rs.map((r,i)=>`<div class="fxr"><span><strong>${ymL(r.ym)}</strong><small><span class="pos">+${brl0(ent(r))}</span> · <span class="neg">−${brl0(sai(r))}</span>${r.cvm>.5?` <em class="fxcv">(${brl0(r.cvm)} dia a dia)</em>`:''}</small></span><span class="fxpv"><b class="n ${r.cash<0?'neg':''}">${brl0(r.cash)}</b>${PLJ&&PLJ.rows[i]&&Math.abs(PLJ.rows[i].cash-r.cash)>=1?`<small class="n ${PLJ.rows[i].cash<0?'neg':''}">com o plano ${brl0(PLJ.rows[i].cash)}</small>`:''}</span></div>`).join('')}</div>
       <button type="button" class="cvr" data-cvb="1"><span><strong>Dia a dia: tendência</strong><small>se nada mudar · toque para ver de onde vem</small></span><b class="n">${brl0(cvM)}/mês</b>${ic('chev','chev')}</button>
@@ -8863,7 +8870,7 @@ function caixaMeses(me){const cm=today().slice(0,7),key='cx|'+me+'|'+DV+'|'+EPO+
     const mn=F.min?F.min.v:F.final,st=ym<cm?(F.final<-.5?'neg':'ok'):mn<-.5?'neg':mn<cz?'aperta':'ok';
     r.push({ym,v:r2(F.final),tot:r2(F.final),ent,sai:Math.max(sai,0),ini:F.inicial,min:F.min,prev:ym>=cm,fut:ym>cm,st,F})}
   /* cenário com o plano: mesmo cálculo do saldo projetado, com o dia a dia do plano */
-  if(planoOf(cm)){try{const t=today(),b0=realBal(me,t),ag=agendaPessoal(me,dayIn(ymAdd(cm,3),31),t,{cv:1,plano:1});r.forEach(x=>{if(x.ym>=cm)x.pl=r2(b0+sum(ag.filter(z=>z.d<=dayIn(x.ym,31)),z=>z.v))})}catch(e){}}
+  if(planoAtivo()){try{const t=today(),b0=realBal(me,t),ag=agendaPessoal(me,dayIn(ymAdd(cm,3),31),t,{cv:1,plano:1});r.forEach(x=>{if(x.ym>=cm&&planoOf(x.ym))x.pl=r2(b0+sum(ag.filter(z=>z.d<=dayIn(x.ym,31)),z=>z.v))})}catch(e){}}
   const out={S:r,med:null,ref0:r.some(x=>x.v<0),nMed:0};FSM[key]=out;return out}
 function caixaChart(C,sel){const S_=C.S,n=S_.length;if(n<2)return '';const W=340,H=150,P=10,top=22,base=96,vb=118,vh=16,cm=today().slice(0,7),yr=cm.slice(0,4);
   const vs=S_.map(x=>x.v).concat(S_.filter(x=>x.pl!=null).map(x=>x.pl)),hi=Math.max(...vs,0),lo=Math.min(...vs,0),rg=(hi-lo)||1,x=i=>P+i*(W-2*P)/(n-1),y=v=>top+(hi-v)/rg*(base-top),y0=y(0);
