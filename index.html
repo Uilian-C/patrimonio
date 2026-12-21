@@ -2960,6 +2960,8 @@ button.hfc{border:0;background:none;color:inherit;font:inherit;text-align:left;p
 .cvx{display:grid;gap:4px;margin:4px 0 14px;padding:12px;border-radius:14px;background:var(--sunk)}
 .cvxh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;font-weight:600}.cvxh small{font-weight:400;color:var(--muted)}
 .cvxm{display:flex;gap:16px;margin:4px 0 6px}.cvxm span{display:grid}.cvxm small{font-size:11.5px;color:var(--muted)}.cvxm b{font-size:14px;font-weight:600}
+.cvxp{display:grid;margin-top:8px;padding-top:8px;border-top:1px solid var(--sep)}
+.cvxi{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}.cvxi span{display:grid;font-size:13px;min-width:0}.cvxi small{font-size:11.5px;color:var(--muted)}.cvxi b{font-size:13px;font-weight:600;color:var(--muted)}
 .cvxc{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--sep);font-size:13px;cursor:pointer}.cvxc input{width:18px;height:18px;accent-color:var(--accent);flex:none}
 .cvxc span{display:grid}.cvxc small{font-size:11.5px;color:var(--muted)}.cvxc.off span{color:var(--muted)}
 .pqz{display:grid;gap:2px;margin:8px 0 10px;padding:10px 12px;border-radius:14px;background:var(--sunk)}
@@ -3679,21 +3681,28 @@ let VARM={k:'',v:null};
 function varModel(me,ym){ym=ym||today().slice(0,7);const key=me+'|'+ym+'|'+DV+'|'+today();if(VARM.k===key)return VARM.v;
   const t=today(),cym=i=>(i.l.data||i.cym||i.ym).slice(0,7);
   const ok=mesesOk(ym,3),h6=[...Array(6)].map((_,k)=>ymAdd(ym,k-6)).filter(mesOk);
-  /* premissa: dia a dia é o gasto miúdo que se repete. Compra pontual grande (acima do limite) e categoria que você marcou
-     como "não é dia a dia" ficam fora; senão um mês de obra, viagem ou móvel vira o padrão de todos os meses seguintes. */
+  /* premissa: dia a dia é o gasto que se repete. Fica fora:
+     · gasto pontual: valor acima do padrão da categoria (3x o valor típico dela nos últimos 6 meses, mínimo R$ 400), de categoria rara
+       (menos de 3 compras em 6 meses, a partir de R$ 300) ou acima de 15% da renda, desde que não se repita (algo de valor parecido em
+       2 outros meses é padrão, não pontual);
+     · categoria que você marcou como "não é dia a dia".
+     O valor do mês é a soma da mediana de cada categoria nos últimos 3 meses fechados: o que aparece em um mês só não vira padrão. */
   const exc=new Set((cfg().cvExc)||[]),renda=mediana(ok.map(m=>sum(movs().filter(i=>i.tipo==='receita'&&!i.proj&&cym(i)===m),i=>share(i,me)))),L=Math.max(1500,Math.round(renda*.15/100)*100);
-  const evs=[],its=movs().filter(ehVar).filter(i=>{const c=i.l.categoria||'Outros';if(exc.has(c)){evs.push({i,why:'cat'});return false}if(share(i,me)>=L){evs.push({i,why:'grande'});return false}return true});
+  const cat=i=>i.l.categoria||'Outros',jan=new Set([...h6,ym]),tk={};movs().filter(ehVar).forEach(i=>{const m=cym(i);if(!jan.has(m))return;(tk[cat(i)]=tk[cat(i)]||[]).push({v:share(i,me),m})});
+  const pontual=i=>{const v=share(i,me),m=cym(i),A=tk[cat(i)]||[];if(v<300)return '';if(new Set(A.filter(x=>x.m!==m&&x.v>=v*.5).map(x=>x.m)).size>=2)return '';
+    if(v>=L)return 'grande';if(A.length<3)return 'raro';return v>=Math.max(400,3*mediana(A.map(x=>x.v)))?'fora':''};
+  const evs=[],its=movs().filter(ehVar).filter(i=>{if(exc.has(cat(i))){evs.push({i,why:'cat'});return false}const w=pontual(i);if(w){evs.push({i,why:w});return false}return true});
   const tot=m=>r2(sum(its.filter(i=>cym(i)===m),i=>share(i,me)));
-  const meses=ok.map(m=>({ym:m,v:tot(m)})),med=r2(mediana(meses.map(x=>x.v))),mn=meses.length?Math.min(...meses.map(x=>x.v)):0,mx=meses.length?Math.max(...meses.map(x=>x.v)):0;
+  const meses=ok.map(m=>({ym:m,v:tot(m)})),mn=meses.length?Math.min(...meses.map(x=>x.v)):0,mx=meses.length?Math.max(...meses.map(x=>x.v)):0;
   const cur=its.filter(i=>cym(i)===ym&&(i.l.data||'')<=t),gasto=r2(sum(cur,i=>share(i,me))),nd=lastDay(ym),dia=ym===t.slice(0,7)?+t.slice(8):nd,rest=nd-dia;
-  /* ritmo: o que falta do mês segue a mediana diária; se o mês já está acima, segue o ritmo atual */
-  const porDia=med>0?med/30:(dia>=5?gasto/dia:0),prev=r2(gasto+porDia*rest),base=med>0?'hist':'ritmo';
   const cats={};its.forEach(i=>{const m=cym(i),c=i.l.categoria||'Outros';if(m!==ym&&!ok.includes(m))return;const o=cats[c]=cats[c]||{c,by:{},gasto:0};const v=share(i,me);if(m===ym){if((i.l.data||'')<=t)o.gasto+=v}else o.by[m]=(o.by[m]||0)+v});
   const C=Object.values(cats).map(o=>{const vs=ok.map(m=>o.by[m]||0),md=r2(mediana(vs)),g=r2(o.gasto),pr=r2(g+(md>0?md/30:(dia>=5?g/dia:0))*rest);return {c:o.c,med:md,min:Math.min(...vs,0===vs.length?0:Infinity),max:Math.max(...vs,0),gasto:g,prev:pr,dif:r2(pr-md)}}).filter(x=>x.med>0||x.gasto>0).sort((a,b)=>Math.max(b.prev,b.med)-Math.max(a.prev,a.med));
   C.forEach(x=>{if(!isFinite(x.min))x.min=0});
+  /* ritmo: o que falta do mês segue o normal (soma das medianas); sem histórico, o ritmo atual */
+  const med=meses.length?r2(sum(C,x=>x.med)):0,porDia=med>0?med/30:(dia>=5?gasto/dia:0),prev=r2(gasto+porDia*rest),base=med>0?'hist':'ritmo';
   const gc=sum(its.filter(i=>ok.includes(cym(i))&&i.src==='card'),i=>share(i,me)),ga=sum(its.filter(i=>ok.includes(cym(i))),i=>share(i,me)),pc=ga>0?gc/ga:.5;
   const hist=(()=>{const h=h6.map(m=>({ym:m,v:tot(m)})),i=h.findIndex(x=>x.v>0);return i<0?[]:h.slice(i)})();
-  const ev=evs.filter(x=>ok.includes(cym(x.i))||cym(x.i)===ym).map(x=>({l:x.i.l,v:r2(share(x.i,me)),ym:cym(x.i),why:x.why,c:x.i.l.categoria||'Outros'}));
+  const ev=evs.filter(x=>ok.includes(cym(x.i))||cym(x.i)===ym).sort((a,b)=>share(b.i,me)-share(a.i,me)).map(x=>({l:x.i.l,v:r2(share(x.i,me)),ym:cym(x.i),why:x.why,c:x.i.l.categoria||'Outros'}));
   const out={ok:meses.length,meses,med,mn,mx,gasto,prev,rest,porDia:r2(porDia),pc,cats:C,hist,ym,restV:r2(porDia*rest),base,L,ev,exc:[...exc],okM:ok};VARM={k:key,v:out};return out}
 let VARON=LS('pt-varon','1')!=='0';
 /* painel na página Decidir */
@@ -3704,12 +3713,12 @@ function iniVariaveis(me,ym){const V=varModel(me,ym);if(!V.ok&&!V.gasto)return '
   const bars=all.map((m,i)=>{const x=pad+gx*i+(gx-bw)/2,h=m.v/mx*hb;return `${m.cur?`<rect x="${x}" y="${Y(V.prev)}" width="${bw}" height="${Math.max(Y(m.v)-Y(V.prev),0)}" rx="3" class="vprev"/>`:''}<rect x="${x}" y="${Y(m.v)}" width="${bw}" height="${Math.max(h,0)}" rx="3" class="${m.cur?'sfn':'sfe'}"/><text x="${x+bw/2}" y="${(m.cur?Y(V.prev):Y(m.v))-4}" class="sft">${m.cur?'≈'+k(V.prev):k(m.v)}</text><text x="${x+bw/2}" y="${H-12}" class="sfl">${ymS(m.ym)}</text>`}).join('');
   const st=V.ok?(V.prev>V.mx?'neg':V.prev>V.med*1.05?'warn':'pos'):'';
   return `<div class="card vcard"><div class="ch"><h2>Dia a dia</h2></div>
-    <div class="vk"><div><small>Gasto até hoje</small><b class="n">${brl0(V.gasto)}</b></div><div><small>Fecha o mês em</small><b class="n ${st}">≈ ${brl0(V.prev)}</b></div><div><small>Mediana (3 meses)</small><b class="n">${V.ok?brl0(V.med):'—'}</b><em>${V.ok?`faixa ${brl0(V.mn)}–${brl0(V.mx)}`:'sem histórico'}</em></div></div>
+    <div class="vk"><div><small>Gasto até hoje</small><b class="n">${brl0(V.gasto)}</b></div><div><small>Fecha o mês em</small><b class="n ${st}">≈ ${brl0(V.prev)}</b></div><div><small>Normal do mês</small><b class="n">${V.ok?brl0(V.med):'—'}</b><em>${V.ok?`faixa ${brl0(V.mn)}–${brl0(V.mx)}`:'sem histórico'}</em></div></div>
     <p class="mgn">${V.ok?`≈ <b class="n">${brl0(V.porDia)}</b>/dia · ${V.rest} dias${V.prev>V.med*1.05?` · <b class="neg">${brl0(V.prev-V.med)} acima</b> do normal`:V.prev<V.med*.95?` · <b class="pos">${brl0(V.med-V.prev)} abaixo</b> do normal`:' · no normal'}`:V.porDia>0?`≈ <b class="n">${brl0(V.porDia)}</b>/dia no ritmo deste mês · faltam ${V.rest} dias.`:'Ainda não há histórico suficiente; a previsão melhora com o tempo.'}</p>
     ${foldH('vcd',`<span class="fol">Por categoria e meses anteriores${V.cats.length?` · ${V.cats.length}`:''}</span>`,`    <svg viewBox="0 0 ${W} ${H}" class="sfc vchart" role="img" aria-label="Gastos variáveis por mês">${band}${bars}</svg>
     <div class="sfg"><span><i class="sfe"></i>meses anteriores</span><span><i class="sfn"></i>gasto do mês</span><span><i class="vprevI"></i>previsto até o fim</span>${V.ok?'<span><i class="vbandI"></i>faixa normal</span>':''}</div>
     ${V.cats.length?`<div class="vcl"><p class="vleg"><span><i class="g"></i>até hoje</span><span><i class="r"></i>faixa normal</span><span><i class="p"></i>fechamento previsto</span></p><div class="vch"><span>Categoria</span><span>Até hoje</span><span>Fecha em</span></div>${V.cats.slice(0,6).map(x=>{const s=x.med?(x.prev>x.max&&x.max>0?'neg':x.prev>x.med*1.1?'warn':'pos'):'';const w=Math.max(x.max,x.prev,1);return `<button type="button" class="vcr" data-wcat="${esc(x.c)}"><span class="vcn">${catBubble(x.c,'sm')}<span><b>${esc(x.c)}</b><small>${x.med?`mediana ${brl0(x.med)}`:'pelo ritmo do mês'}</small></span></span><span class="n">${brl0(x.gasto)}</span><span class="n vcp ${s}">≈ ${brl0(x.prev)}</span><span class="vcb"><i class="r" style="left:${x.min/w*100}%;width:${Math.max((x.max-x.min)/w*100,1)}%"></i><i class="g" style="width:${Math.min(x.gasto/w,1)*100}%"></i><i class="p" style="left:${Math.min(x.prev/w,1)*100}%"></i></span></button>`}).join('')}</div>`:''}
-    <p class="sdm">Estimativa pelo seu histórico: mediana dos últimos 3 meses completos (ou o ritmo do mês, enquanto não houver), pela data da compra. Não entra parcela, conta fixa, recorrência nem acerto.</p>`,false,'fcat')}</div>`}
+    <p class="sdm">Estimativa pelo seu histórico: soma da mediana de cada categoria nos últimos 3 meses completos (ou o ritmo do mês, enquanto não houver), pela data da compra. Não entra parcela, conta fixa, recorrência, acerto nem gasto pontual.</p>`,false,'fcat')}</div>`}
 function custoVida(pid){
   const t=today(),ini=[addD(t,-29),histIni()].sort()[1],dias=diffD(ini,t)+1;
   const its=movs().filter(i=>i.tipo==='despesa'&&!i.proj&&i.N<=1&&!i.ben&&!i.l.rec&&!i.l.divida&&!isGab(i.l)&&(i.l.data||'')>=ini&&(i.l.data||'')<=t);
@@ -3792,11 +3801,12 @@ function openCustoVida(){
   const cv=custoVida(ME()),est=(()=>{const c=S.cfg&&S.cfg.custoVida;if(!c)return cv;const o=S.cfg.custoVida;S.cfg.custoVida=0;const e=custoVida(ME());S.cfg.custoVida=o;return e})();
   let V=null;try{V=varModel(ME())}catch(e){}
   const mL=V&&V.okM?V.okM.slice().sort().map(m=>MES[+m.slice(5)-1]).join(' · '):'',evT=V?sum(V.ev,x=>x.v):0;
-  const comp=V&&est.mod?`<div class="cvx"><div class="cvxh"><span>Como chegamos em ${brl0(est.v)}</span><small>${V.ok?'mediana de '+mL:'ritmo deste mês'}</small></div>
+  const comp=V&&est.mod?`<div class="cvx"><div class="cvxh"><span>Como chegamos em ${brl0(est.v)}</span><small>${V.ok?'normal de '+mL:'ritmo deste mês'}</small></div>
       ${V.meses.length?`<div class="cvxm">${V.meses.slice().sort((a,b)=>a.ym.localeCompare(b.ym)).map(m=>`<span><small>${MES[+m.ym.slice(5)-1]}</small><b class="n">${brl0(m.v)}</b></span>`).join('')}</div>`:''}
       ${V.cats.slice(0,8).map(x=>`<label class="cvxc"><input type="checkbox" data-cvc="${esc(x.c)}" checked><span>${esc(x.c)}<small>mediana ${brl0(x.med)}</small></span></label>`).join('')}
       ${V.exc.map(c=>`<label class="cvxc off"><input type="checkbox" data-cvc="${esc(c)}"><span>${esc(c)}<small>fora do dia a dia</small></span></label>`).join('')}
-      <p class="note">Desmarque o que não é gasto de todo mês. ${V.ev.filter(x=>x.why==='grande').length?`Compras acima de ${brl0(V.L)} já ficam fora (eventuais): ${brl0(sum(V.ev.filter(x=>x.why==='grande'),x=>x.v))} em ${V.ev.filter(x=>x.why==='grande').length} lançamento${V.ev.filter(x=>x.why==='grande').length>1?'s':''}, como ${esc(V.ev.filter(x=>x.why==='grande').sort((a,b)=>b.v-a.v)[0].l.desc||'')}.`:`Compras acima de ${brl0(V.L)} contam como eventuais e ficam fora.`}</p></div>`:'';
+      ${(()=>{const P=V.ev.filter(x=>x.why!=='cat');return P.length?`<div class="cvxp"><div class="cvxh"><span>Pontuais, fora da conta</span><small>${brl0(sum(P,x=>x.v))} · ${P.length}</small></div>${P.slice(0,5).map(x=>`<button type="button" class="cvxi" data-l="${esc(x.l.id)}"><span>${esc(x.l.desc||x.c)}<small>${esc(x.c)} · ${MES[+x.ym.slice(5)-1]} · ${x.why==='raro'?'categoria rara':x.why==='grande'?'acima de 15% da renda':'bem acima do normal da categoria'}</small></span><b class="n">${brl0(x.v)}</b></button>`).join('')}</div>`:''})()}
+      <p class="note">O normal de cada categoria é a mediana dos 3 meses; o que aparece em um mês só não vira padrão. Compra bem acima do valor típico da categoria conta como pontual, a menos que se repita. Desmarque a categoria que não é de todo mês.</p></div>`:'';
   openSheet(`<h2>Custo de vida</h2><p class="note">Quanto sai por mês no dia a dia, fora parcelas, dívidas e contas fixas: mercado, combustível, lazer, farmácia. É a premissa que mais pesa na projeção.</p>
     ${comp}
     <form class="form" id="fcv" novalidate><div class="field"><label for="cv-v">Ou informe o valor por mês (R$)</label><input id="cv-v" type="number" inputmode="decimal" step="50" min="0" value="${cv.est?'':cv.v}" placeholder="${brl0(est.v)}"></div>
@@ -3805,6 +3815,7 @@ function openCustoVida(){
     const put=async v=>{try{await S.db.doc('config/app').set(Object.assign({},S.cfg||{},{custoVida:v}));closeSheet();toast(v?'Custo de vida salvo':'Voltou a usar a estimativa')}catch(err){toast(writeErr(err))}};
     sh.querySelector('#fcv').onsubmit=e=>{e.preventDefault();const v=parseFloat(sh.querySelector('#cv-v').value);if(!(v>=0)){toast('Informe um valor');return}put(r2(v))};
     const x=sh.querySelector('#cv-x');if(x)x.onclick=()=>put(0);
+    sh.querySelectorAll('.cvxi[data-l]').forEach(b=>b.onclick=()=>{const l=S.lanc.find(x=>x.id===b.dataset.l);if(l)openLanc(l)});
     sh.querySelectorAll('[data-cvc]').forEach(b=>b.onchange=async()=>{const c=b.dataset.cvc,cur=new Set((S.cfg&&S.cfg.cvExc)||[]);b.checked?cur.delete(c):cur.add(c);
       try{await S.db.doc('config/app').set(Object.assign({},S.cfg||{},{cvExc:[...cur]}));toast(b.checked?c+' volta ao dia a dia':c+' saiu do dia a dia')}catch(err){toast(writeErr(err))}});
   },true);

@@ -704,11 +704,11 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
       ok(!dd.meses.includes(dd.m1) && dd.meses.includes(dd.m3), 'projeção: parcela da dívida não soma em dobro com a parcela já lançada (pendente) no mesmo mês', JSON.stringify(dd)) }
     { const v0 = await p.evaluate(() => { const T = window.__T, V = T.varModel(T.ME()); return { med: V.med, L: V.L, ok: V.okM } });
       await p.evaluate(async ok => { const T = window.__T, me = T.ME(), a = T.S.contas.find(c => (c.tipo || 'corrente') === 'corrente' && T.fracOf(c.dono, me) > 0);
-        for (const m of ok) await T.S.db.doc('lanc/zzev' + m).set({ tipo: 'despesa', categoria: 'Casa', conta: a.id, valor: 40000, data: m + '-12', desc: 'Material de obra' }) }, v0.ok);
+        await T.S.db.doc('lanc/zzev' + ok[1]).set({ tipo: 'despesa', categoria: 'Mercado', conta: a.id, valor: 1900, data: ok[1] + '-12', desc: 'Compra pontual' }) }, v0.ok);
       await p.waitForTimeout(400);
-      const v1 = await p.evaluate(() => { const T = window.__T, V = T.varModel(T.ME()); return { med: V.med, ev: V.ev.filter(x => x.why === 'grande').length } });
-      await p.evaluate(async ok => { for (const m of ok) await window.__T.S.db.doc('lanc/zzev' + m).delete() }, v0.ok); await p.waitForTimeout(300);
-      ok(v0.ok.length === 3 && Math.abs(v1.med - v0.med) < 1 && v1.ev >= 3, 'dia a dia: compra pontual grande (acima do limite) não vira o padrão de todo mês', JSON.stringify({ v0, v1 })) }
+      const v1 = await p.evaluate(() => { const T = window.__T, V = T.varModel(T.ME()); return { med: V.med, ev: V.ev.filter(x => x.why !== 'cat').length } });
+      await p.evaluate(async ok => { await window.__T.S.db.doc('lanc/zzev' + ok[1]).delete() }, v0.ok); await p.waitForTimeout(300);
+      ok(v0.ok.length === 3 && Math.abs(v1.med - v0.med) < 1 && v1.ev >= 1, 'dia a dia: compra pontual (bem acima do valor típico da categoria) não vira o padrão de todo mês', JSON.stringify({ v0, v1 })) }
     { const rr = await p.evaluate(async () => { const T = window.__T, w = ms => new Promise(r => setTimeout(r, ms)), a = { id: 'zzcf', nome: 'Cofrinho Teste', tipo: 'reserva', dono: T.ME(), saldoIni: 1000, dataIni: T.addD(T.today(), -5), ativo: true, rend: { tipo: 'cdi', taxa: 96 } };
         T.S.contas.push(a); T.openContaDet(a); await w(500); const tx = (document.querySelector('.sheet .rrs') || {}).innerText || '';
         const old = Object.assign({}, a); T.S.contas[T.S.contas.length - 1] = Object.assign({}, a, { rend: { tipo: 'cdi', taxa: 101 } }); T.openConta(old); await w(500); const tx2 = (document.querySelector('#a-rx') || {}).value;
