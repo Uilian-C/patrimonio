@@ -22,12 +22,12 @@ function montarApp({ db, auth, emails }) {
 
   app.post('/mcp', async (req, res, next) => {
     try {
-      const email = await O.conferir(db, lista(), req);
-      if (!email) {
+      const quem = await O.conferir(db, lista(), req);
+      if (!quem) {
         res.set('WWW-Authenticate', `Bearer resource_metadata="${O.base(req)}/.well-known/oauth-protected-resource"`);
         return res.status(401).json({ error: 'invalid_token', error_description: 'Conecte o Patrimônio de novo no Claude.' });
       }
-      const server = F.criar(db, email);
+      const server = F.criar(db, quem);
       const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
       res.on('close', () => { transport.close(); server.close(); });
       await server.connect(transport);

@@ -6,8 +6,15 @@ direto no Firestore, sem abrir o site. Roda no próprio Firebase (projeto `patri
 ## Ações
 - `patrimonio_contexto`: contas, cartões, categorias, etiquetas e pessoas.
 - `patrimonio_lancar`: confere (`confirmar=false`) e grava (`confirmar=true`) até 30 itens.
+- `patrimonio_editar`: edita lançamentos de qualquer origem; em compra parcelada pede `escopo` (`parcela`, `restantes` ou `compra`), como o app.
+- `patrimonio_recorrentes`: contas fixas com a próxima ocorrência ainda não lançada.
+- `patrimonio_recorrente_editar`: dia, valor, conta ou cartão, categoria, pausar/reativar; mostra as próximas ocorrências antes e depois. Só mexe no lançamento já gerado do mês com `aplicar_no_mes_atual=true`.
+- `patrimonio_recorrente_criar`: nova conta fixa.
 - `patrimonio_listar`, `patrimonio_saldo`: só leitura, com as mesmas regras do app.
-- `patrimonio_desfazer`: apaga só o que o conector lançou (`origem: 'claude'`).
+- `patrimonio_desfazer`: apaga só o que o conector lançou (`origem: 'conector'`).
+
+Toda escrita tem dois passos (conferir e gravar), grava tudo ou nada e recusa se o documento mudou no app depois da conferência.
+Cada documento gravado leva `conector: { cliente: 'claude' | 'muse', acao, em }`.
 
 ## Segurança
 - Login Google pela página `conectar.html` (mesmo site do app); só os e-mails de `EMAILS_PERMITIDOS` entram.

@@ -11,7 +11,7 @@ test('despesa em conta grava os mesmos campos do formulário do app', async () =
   const { doc, tags } = R.montarLanc({ tipo: 'despesa', valor: 82.4, descricao: 'Farmácia', conta_id: 'bb', divisao: 'comum', categoria: 'farmacia', subcategoria: 'remedios', etiquetas: ['#g.q2', 'Nova'] }, await D(), agora);
   assert.deepEqual(Object.keys(doc).sort(), ['atualizadoEm', 'cartao', 'categoria', 'conta', 'criadoEm', 'data', 'desc', 'divisao', 'fatura', 'obs', 'origem', 'parcela', 'parcelas', 'subcategoria', 'tags', 'tipo', 'valor'].sort());
   assert.equal(doc.data, '2026-12-23'); assert.equal(doc.categoria, 'Farmácia'); assert.equal(doc.subcategoria, 'Remédios');
-  assert.deepEqual(tags, ['G.Q2', 'Nova']); assert.equal(doc.cartao, ''); assert.equal(doc.fatura, ''); assert.equal(doc.origem, 'claude');
+  assert.deepEqual(tags, ['G.Q2', 'Nova']); assert.equal(doc.cartao, ''); assert.equal(doc.fatura, ''); assert.equal(doc.origem, 'conector');
 });
 
 test('cartão parcelado divide o total e deixa a fatura para o app', async () => {
@@ -52,9 +52,9 @@ test('recusa o que o app não aceitaria', async () => {
 
 test('saldo usa o mesmo cálculo do app', async () => {
   const s = R.saldos(await D());
-  /* 1000 - 100 + 500 - 200 (transf) + 30 (acerto) ; pendente e futuro fora */
-  assert.equal(s.find(x => x.id === 'bb').saldo, 1230);
-  assert.equal(s.find(x => x.id === 'nu').saldo, 200);
+  /* 1000 - 100 + 500 - 200 (transf) + 30 (acerto) - 100 (pagamento de fatura) ; pendente e futuro fora */
+  assert.equal(s.find(x => x.id === 'bb').saldo, 1130);
+  assert.equal(s.find(x => x.id === 'nu').saldo, 80); /* 200 da transferência - 120 da internet */
   assert.equal(s.some(x => x.id === 'velha'), false);
 });
 
@@ -70,7 +70,8 @@ test('preparar avisa duplicado e gravar põe etiqueta nova em config/app', async
   const ids = await B.gravar(db, P);
   const cfg = (await db.doc('config/app').get()).data();
   assert.deepEqual(cfg.tags.map(t => t.nome), ['G.Q1', 'G.Q2', 'Obra']); assert.equal(cfg.tags[2].cor, '#7A5BD0'); assert.equal(cfg.eu, 'p1');
-  assert.equal((await db.doc('lanc/' + ids[0]).get()).data().origem, 'claude');
+  assert.equal((await db.doc('lanc/' + ids[0]).get()).data().origem, 'conector');
+  assert.equal((await db.doc('lanc/' + ids[0]).get()).data().conector.cliente, 'claude');
   const r = await B.desfazer(db, [ids[0], 'a1']);
   assert.equal(r[0].ok, true); assert.equal(r[1].ok, false);
   assert.equal((await db.doc('lanc/a1').get()).exists, true);

@@ -28,9 +28,10 @@ const Item = z.object({
   pago_para_outra_pessoa: z.boolean().optional().describe('Despesa que você paga para a outra pessoa do app (entra em Relatórios › Pagar).')
 });
 
-function criar(db, email) {
+function criar(db, quem) {
+  const email = quem.email, ctx = () => ({ cliente: quem.cliente || 'claude', quando: new Date().toISOString() });
   const s = new McpServer({ name: 'patrimonio', version: '1.0.0' }, {
-    instructions: 'Conector do Patrimônio, o app de finanças pessoais do usuário. Antes de lançar, chame patrimonio_contexto para pegar os ids de contas e cartões, as categorias e as etiquetas. Para lançar: chame patrimonio_lancar com confirmar=false, mostre ao usuário a lista que voltou (data, descrição, valor, onde, divisão, categoria, etiquetas, fatura) e só chame de novo com confirmar=true depois do sim dele. Não invente ids nem categorias.'
+    instructions: 'Conector do Patrimônio, o app de finanças pessoais do usuário. Antes de lançar, chame patrimonio_contexto para pegar os ids de contas e cartões, as categorias e as etiquetas. Toda escrita (lançar, editar, criar ou editar conta fixa) tem dois passos: primeiro com confirmar=false, que só confere e devolve o que vai mudar (antes/depois e avisos); mostre isso ao usuário e só chame de novo com confirmar=true depois do sim dele. Se algum item tiver erro, nada é gravado. Não invente ids nem categorias.'
   });
 
   s.registerTool('patrimonio_contexto', {
@@ -45,17 +46,17 @@ function criar(db, email) {
     inputSchema: { itens: z.array(Item).min(1).max(30), confirmar: z.boolean().optional() },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false }
   }, seguro(async ({ itens, confirmar }) => {
-    const D = await B.carregar(db), P = B.preparar(itens, D), ruins = P.filter(p => !p.ok);
+    const D = await B.carregar(db), P = B.preparar(itens, D, ctx()), ruins = P.filter(p => !p.ok);
     if (!confirmar || ruins.length) return texto({ gravado: false, motivo: ruins.length ? 'há itens com erro; corrija e confira de novo' : 'conferência: mostre ao usuário e peça o sim', itens: P.map(p => p.ok ? Object.assign({ n: p.n }, p.resumo) : { n: p.n, erro: p.erro }) });
     const ids = await B.gravar(db, P);
-    console.log(JSON.stringify({ acao: 'lancar', email, ids }));
+    console.log(JSON.stringify({ acao: 'lancar', email, cliente: quem.cliente, ids }));
     return texto({ gravado: true, ids, itens: P.map((p, i) => Object.assign({ id: ids[i] }, p.resumo)) });
   }));
 
   s.registerTool('patrimonio_listar', {
     title: 'Listar lançamentos',
-    description: 'Lista lançamentos, mais recentes primeiro, com filtros opcionais de período, conta, cartão, texto na descrição ou obs, etiqueta, e só os lançados pelo Claude. Parcelas de cartão aparecem como um lançamento só (ex.: 1/6).',
-    inputSchema: { de: z.string().optional(), ate: z.string().optional(), conta_id: z.string().optional(), cartao_id: z.string().optional(), texto: z.string().optional(), etiqueta: z.string().optional(), so_claude: z.boolean().optional(), limite: z.number().int().min(1).max(200).optional() },
+    description: 'Lista lançamentos, mais recentes primeiro, com filtros opcionais de período, conta, cartão, texto na descrição ou obs, etiqueta, e só os lançados pelo conector. Parcelas de cartão aparecem como um lançamento só (ex.: 1/6).',
+    inputSchema: { de: z.string().optional(), ate: z.string().optional(), conta_id: z.string().optional(), cartao_id: z.string().optional(), texto: z.string().optional(), etiqueta: z.string().optional(), so_conector: z.boolean().optional(), limite: z.number().int().min(1).max(200).optional() },
     annotations: { readOnlyHint: true }
   }, seguro(async f => texto(R.listar(await B.carregar(db, ['contas', 'cartoes', 'lanc']), f))));
 
@@ -66,10 +67,65 @@ function criar(db, email) {
   }, seguro(async ({ conta_id }) => texto(R.saldos(await B.carregar(db, ['contas', 'lanc', 'acertos']), conta_id))));
 
   s.registerTool('patrimonio_desfazer', {
-    title: 'Desfazer lançamentos do Claude',
-    description: 'Apaga lançamentos pelo id, só os que foram lançados por este conector. Peça o sim do usuário antes, dizendo quais.',
+    title: 'Desfazer lançamentos do conector',
+    description: 'Apaga lançamentos pelo id, só os que foram criados por este conector (não apaga edições). Peça o sim do usuário antes, dizendo quais.',
     inputSchema: { ids: z.array(z.string()).min(1).max(30) }, annotations: { readOnlyHint: false, destructiveHint: true }
-  }, seguro(async ({ ids }) => { const r = await B.desfazer(db, ids); console.log(JSON.stringify({ acao: 'desfazer', email, r })); return texto(r); }));
+  }, seguro(async ({ ids }) => { const r = await B.desfazer(db, ids); console.log(JSON.stringify({ acao: 'desfazer', email, cliente: quem.cliente, r })); return texto(r); }));
+
+  /* escrita em dois passos: confere (confirmar=false) e grava (confirmar=true), tudo ou nada */
+  const doisPassos = (fn, acao) => seguro(async ({ itens, confirmar }) => {
+    const D = await B.carregar(db), c = ctx(), P = B.porItem(fn, itens, D, c), ruins = P.filter(p => !p.ok);
+    const lista = P.map(p => p.ok ? Object.assign({ n: p.n }, p.resumo) : { n: p.n, id: p.id, erro: p.erro });
+    if (!confirmar || ruins.length) return texto({ gravado: false, motivo: ruins.length ? 'há itens com erro; nada foi gravado' : 'conferência: mostre ao usuário e peça o sim', itens: lista });
+    const ids = await B.gravarTudo(db, P);
+    console.log(JSON.stringify({ acao, email, cliente: c.cliente, ids }));
+    return texto({ gravado: true, ids, itens: lista });
+  });
+
+  const Editar = z.object({
+    id: z.string().describe('id do lançamento (veja patrimonio_listar).'),
+    data: z.string().optional().describe('AAAA-MM-DD'), valor: z.number().positive().optional().describe('No parcelado no cartão, o valor de cada parcela.'),
+    descricao: z.string().optional(), categoria: z.string().optional(), subcategoria: z.string().optional(),
+    divisao: z.enum(['comum', 'pessoal']).optional(), etiquetas: z.array(z.string()).optional().describe('Lista completa de etiquetas, sem #. Substitui as atuais.'),
+    obs: z.string().optional(), conta_id: z.string().optional(), cartao_id: z.string().optional(), destino_id: z.string().optional().describe('Só em transferência.'),
+    fatura: z.string().optional().describe('AAAA-MM do vencimento, para forçar a fatura do cartão; vazio deixa o app calcular.'),
+    escopo: z.enum(['parcela', 'restantes', 'compra']).optional().describe('Obrigatório em compra parcelada no cartão: só uma parcela, ela e as seguintes, ou a compra inteira. Data, cartão e fatura só mudam com "compra".'),
+    numero_parcela: z.number().int().min(1).optional().describe('Com escopo parcela ou restantes: a partir de qual parcela. Padrão: a primeira em fatura não paga.')
+  });
+  s.registerTool('patrimonio_editar', {
+    title: 'Editar lançamentos',
+    description: 'Edita lançamentos existentes pelo id, de qualquer origem: data, valor, descrição, categoria, subcategoria, divisão, etiquetas, obs, conta ou cartão e fatura forçada. Mande só os campos que mudam. Com confirmar=false devolve antes/depois de cada campo e avisa se muda a fatura da compra ou mexe em fatura já paga. Em compra parcelada no cartão, escopo é obrigatório. Pagamento de fatura e ajuste de saldo se editam pelo app.',
+    inputSchema: { itens: z.array(Editar).min(1).max(30), confirmar: z.boolean().optional() },
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true }
+  }, doisPassos(B.E.editarLanc, 'editar'));
+
+  s.registerTool('patrimonio_recorrentes', {
+    title: 'Contas fixas',
+    description: 'Lista as contas fixas e receitas recorrentes: id, descrição, valor previsto, regra do dia, conta ou cartão, categoria, divisão, ativa ou pausada e a próxima ocorrência ainda não lançada (com a fatura, se for no cartão).',
+    inputSchema: { incluir_pausadas: z.boolean().optional(), texto: z.string().optional() }, annotations: { readOnlyHint: true }
+  }, seguro(async f => texto(B.E.listarRec(await B.carregar(db, ['contas', 'cartoes', 'lanc', 'recs']), f))));
+
+  const CamposRec = {
+    descricao: z.string().optional(), valor: z.number().positive().optional().describe('Valor previsto de cada mês.'),
+    dia: z.number().int().min(1).max(31).optional(), regra_dia: z.enum(['fixo', 'antecipa', 'ultimo_dia_util']).optional().describe('fixo: sempre no dia; antecipa: volta para o dia útil anterior se cair em fim de semana ou feriado; ultimo_dia_util: ignora o dia.'),
+    conta_id: z.string().optional(), cartao_id: z.string().optional().describe('Só para despesa.'),
+    categoria: z.string().optional(), subcategoria: z.string().optional(), divisao: z.enum(['comum', 'pessoal']).optional(),
+    etiquetas: z.array(z.string()).optional(), valor_varia: z.boolean().optional().describe('Conta de consumo: a previsão vira a média dos 3 últimos pagamentos.'),
+    fim: z.string().optional().describe('AAAA-MM do último mês; vazio = sem fim.')
+  };
+  s.registerTool('patrimonio_recorrente_editar', {
+    title: 'Editar conta fixa',
+    description: 'Edita uma conta fixa pelo id: dia, regra do dia, valor, descrição, categoria, divisão, etiquetas, conta ou cartão, fim, e pausar (ativa=false) ou reativar. Com confirmar=false devolve antes/depois, as próximas ocorrências com a regra antiga e a nova, e avisa se algum mês sai da previsão. Não mexe em lançamentos passados nem no já gerado deste mês, a não ser com aplicar_no_mes_atual=true.',
+    inputSchema: { itens: z.array(z.object(Object.assign({ id: z.string(), ativa: z.boolean().optional(), aplicar_no_mes_atual: z.boolean().optional() }, CamposRec))).min(1).max(30), confirmar: z.boolean().optional() },
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true }
+  }, doisPassos(B.E.editarRec, 'recorrente_editar'));
+
+  s.registerTool('patrimonio_recorrente_criar', {
+    title: 'Criar conta fixa',
+    description: 'Cria conta fixa ou receita recorrente (todo mês). Obrigatórios: tipo, descricao, valor, dia (ou regra_dia ultimo_dia_util), conta_id ou cartao_id, e divisao na despesa. Começa no mês atual, a não ser que inicio diga outro. Com confirmar=false devolve como fica e as próximas 3 ocorrências.',
+    inputSchema: { itens: z.array(z.object(Object.assign({ tipo: z.enum(['despesa', 'receita']), inicio: z.string().optional().describe('AAAA-MM do primeiro mês.') }, CamposRec))).min(1).max(30), confirmar: z.boolean().optional() },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false }
+  }, doisPassos(B.E.criarRec, 'recorrente_criar'));
 
   return s;
 }

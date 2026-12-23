@@ -88,10 +88,13 @@ async function aprovar(db, auth, emails, req, res) {
   res.json({ redirect: volta.toString() });
 }
 
-async function emitir(db, cliente, email) {
+/* qual assistente é, pelo endereço de retorno: fica gravado em cada lançamento (auditoria) */
+const appDe = uri => /agent\.meta\.ai/.test(String(uri || '')) ? 'muse' : 'claude';
+
+async function emitir(db, cliente, email, app) {
   const acesso = aleatorio(32), renova = aleatorio(48), agora = Date.now(), b = db.batch();
-  b.set(db.collection(C.tok).doc(hash(acesso)), { tipo: 'acesso', cliente, email, expira: agora + T_ACESSO, criadoEm: agora });
-  b.set(db.collection(C.tok).doc(hash(renova)), { tipo: 'renovacao', cliente, email, expira: agora + T_RENOVA, criadoEm: agora });
+  b.set(db.collection(C.tok).doc(hash(acesso)), { tipo: 'acesso', cliente, app, email, expira: agora + T_ACESSO, criadoEm: agora });
+  b.set(db.collection(C.tok).doc(hash(renova)), { tipo: 'renovacao', cliente, app, email, expira: agora + T_RENOVA, criadoEm: agora });
   await b.commit();
   return { access_token: acesso, token_type: 'Bearer', expires_in: T_ACESSO / 1000, refresh_token: renova, scope: 'patrimonio' };
 }
@@ -107,7 +110,7 @@ async function token(db, emails, req, res) {
     if (c.cliente !== b.client_id || c.redirect_uri !== b.redirect_uri) return falha(res, 400, 'invalid_grant', 'cliente ou retorno diferente');
     if (!b.code_verifier || s256(String(b.code_verifier)) !== c.challenge) return falha(res, 400, 'invalid_grant', 'PKCE não confere');
     if (!emails.includes(c.email)) return falha(res, 400, 'invalid_grant', 'e-mail sem acesso');
-    return res.json(await emitir(db, c.cliente, c.email));
+    return res.json(await emitir(db, c.cliente, c.email, appDe(c.redirect_uri)));
   }
   if (b.grant_type === 'refresh_token') {
     const ref = db.collection(C.tok).doc(hash(b.refresh_token || ''));
@@ -115,12 +118,14 @@ async function token(db, emails, req, res) {
     await db.runTransaction(async tx => { const s = await tx.get(ref); if (s.exists && s.data().tipo === 'renovacao') { t = s.data(); tx.delete(ref); } });
     if (!t || t.expira < Date.now() || (b.client_id && b.client_id !== t.cliente)) return falha(res, 400, 'invalid_grant', 'renovação inválida ou expirada');
     if (!emails.includes(t.email)) return falha(res, 400, 'invalid_grant', 'e-mail sem acesso');
-    return res.json(await emitir(db, t.cliente, t.email));
+    return res.json(await emitir(db, t.cliente, t.email, t.app || await appDoCliente(db, t.cliente)));
   }
   return falha(res, 400, 'unsupported_grant_type', 'use authorization_code ou refresh_token');
 }
 
-/* confere o Bearer de cada chamada ao /mcp; devolve o e-mail ou null */
+async function appDoCliente(db, id) { const s = await db.collection(C.cli).doc(String(id || '')).get(); return appDe(s.exists ? (s.data().redirect_uris || [])[0] : ''); }
+
+/* confere o Bearer de cada chamada ao /mcp; devolve { email, cliente } ou null */
 async function conferir(db, emails, req) {
   const m = /^Bearer\s+(\S+)$/i.exec(req.get('authorization') || '');
   if (!m) return null;
@@ -128,7 +133,7 @@ async function conferir(db, emails, req) {
   if (!s.exists) return null;
   const t = s.data();
   if (t.tipo !== 'acesso' || t.expira < Date.now() || !emails.includes(t.email)) return null;
-  return t.email;
+  return { email: t.email, cliente: t.app || await appDoCliente(db, t.cliente) };
 }
 
 /* limpeza: o que expirou sai do banco */
@@ -141,4 +146,4 @@ async function limpar(db) {
   }
 }
 
-module.exports = { metaRecurso, metaServidor, registrar, autorizar, aprovar, token, conferir, limpar, base, hash, s256, RETORNOS, PAGINA, ORIGEM_PAGINA, C };
+module.exports = { appDe, metaRecurso, metaServidor, registrar, autorizar, aprovar, token, conferir, limpar, base, hash, s256, RETORNOS, PAGINA, ORIGEM_PAGINA, C };

@@ -62,7 +62,7 @@ test('MCP: contexto, conferir, lançar, listar, saldo e desfazer', async () => {
     const cli = new Client({ name: 'teste', version: '1' });
     await cli.connect(new StreamableHTTPClientTransport(new URL(url + '/mcp'), { requestInit: { headers: { Authorization: 'Bearer ' + tk.access_token } } }));
     const nomes = (await cli.listTools()).tools.map(t => t.name).sort();
-    assert.deepEqual(nomes, ['patrimonio_contexto', 'patrimonio_desfazer', 'patrimonio_lancar', 'patrimonio_listar', 'patrimonio_saldo']);
+    assert.deepEqual(nomes, ['patrimonio_contexto', 'patrimonio_desfazer', 'patrimonio_editar', 'patrimonio_lancar', 'patrimonio_listar', 'patrimonio_recorrente_criar', 'patrimonio_recorrente_editar', 'patrimonio_recorrentes', 'patrimonio_saldo']);
     const J = r => JSON.parse(r.content[0].text);
     const ctx = J(await cli.callTool({ name: 'patrimonio_contexto', arguments: {} }));
     assert.equal(ctx.outra_pessoa, 'Gabrielle'); assert.equal(ctx.contas.length, 2); assert.equal(ctx.contas[0].padrao, true);
@@ -70,17 +70,52 @@ test('MCP: contexto, conferir, lançar, listar, saldo e desfazer', async () => {
       { tipo: 'despesa', valor: 600, descricao: 'Celular', cartao_id: 'sicredi', parcelas: 6, divisao: 'pessoal', categoria: 'Compras', data: '2026-12-20' }];
     const prev = J(await cli.callTool({ name: 'patrimonio_lancar', arguments: { itens } }));
     assert.equal(prev.gravado, false); assert.equal(prev.itens[1].valor, 100); assert.equal(prev.itens[1].fatura_vencimento, '2027-01'); assert.equal(prev.itens[0].pago_para, 'Gabrielle');
-    assert.equal([...db._D.keys()].filter(k => k.startsWith('lanc/')).length, 5);
+    assert.equal([...db._D.keys()].filter(k => k.startsWith('lanc/')).length, 8);
     const erro = J(await cli.callTool({ name: 'patrimonio_lancar', arguments: { itens: [itens[0], { tipo: 'despesa', valor: 1, descricao: 'x', conta_id: 'nao-existe', divisao: 'comum' }], confirmar: true } }));
     assert.equal(erro.gravado, false); assert.match(erro.itens[1].erro, /conta não encontrada/);
     const ok = J(await cli.callTool({ name: 'patrimonio_lancar', arguments: { itens, confirmar: true } }));
     assert.equal(ok.gravado, true); assert.equal(ok.ids.length, 2);
-    const L = J(await cli.callTool({ name: 'patrimonio_listar', arguments: { so_claude: true } }));
+    const L = J(await cli.callTool({ name: 'patrimonio_listar', arguments: { so_conector: true } }));
     assert.equal(L.total, 2); assert.equal(L.itens[0].parcelas, '1/6');
     const S = J(await cli.callTool({ name: 'patrimonio_saldo', arguments: { conta_id: 'bb' } }));
-    assert.equal(S[0].saldo, 1182.34);
+    assert.equal(S[0].saldo, 1082.34);
+    const ed = J(await cli.callTool({ name: 'patrimonio_editar', arguments: { itens: [{ id: 'a1', valor: 110 }] } }));
+    assert.equal(ed.gravado, false); assert.deepEqual(ed.itens[0].mudancas, [{ campo: 'valor', antes: 100, depois: 110 }]);
+    assert.equal((await db.doc('lanc/a1').get()).data().valor, 100);
+    const ed2 = J(await cli.callTool({ name: 'patrimonio_editar', arguments: { itens: [{ id: 'a1', valor: 110 }, { id: 'p1', valor: 90 }], confirmar: true } }));
+    assert.equal(ed2.gravado, false); assert.match(ed2.itens[1].erro, /escopo/);
+    const ed3 = J(await cli.callTool({ name: 'patrimonio_editar', arguments: { itens: [{ id: 'a1', valor: 110 }], confirmar: true } }));
+    assert.equal(ed3.gravado, true); const a1 = (await db.doc('lanc/a1').get()).data();
+    assert.equal(a1.valor, 110); assert.equal(a1.conector.cliente, 'claude'); assert.equal(a1.conector.acao, 'editar');
+    const rl = J(await cli.callTool({ name: 'patrimonio_recorrentes', arguments: {} }));
+    assert.deepEqual(rl.map(r => r.id).sort(), ['r1', 'r2']);
+    const re = J(await cli.callTool({ name: 'patrimonio_recorrente_editar', arguments: { itens: [{ id: 'r1', dia: 5 }], confirmar: true } }));
+    assert.equal(re.gravado, true); assert.equal((await db.doc('recorrentes/r1').get()).data().dia, 5);
+    assert.equal((await db.doc('lanc/r1dez').get()).data().data, '2026-12-10');
+    const rc = J(await cli.callTool({ name: 'patrimonio_recorrente_criar', arguments: { itens: [{ tipo: 'despesa', descricao: 'Seguro', valor: 80, dia: 15, conta_id: 'bb', divisao: 'comum', categoria: 'Transporte' }], confirmar: true } }));
+    assert.equal(rc.gravado, true); const nr = (await db.doc('recorrentes/' + rc.ids[0]).get()).data();
+    assert.equal(nr.origem, 'conector'); assert.equal(nr.conector.cliente, 'claude'); assert.equal(nr.ativo, true);
     const des = J(await cli.callTool({ name: 'patrimonio_desfazer', arguments: { ids: ok.ids } }));
     assert.ok(des.every(x => x.ok));
+    await cli.close();
+  } finally { srv.close(); }
+});
+
+test('Muse: conecta pelo retorno da Meta e cada gravação diz que veio do Muse', async () => {
+  const { srv, url, db } = await subir();
+  try {
+    const MUSE = 'https://agent.meta.ai/api/hatch/oauth/callback';
+    const reg = await (await post(url + '/oauth/registrar', { client_name: 'Muse', redirect_uris: [MUSE] })).json();
+    const verif = crypto.randomBytes(32).toString('base64url'), ch = crypto.createHash('sha256').update(verif).digest('base64url');
+    const a = await fetch(`${url}/oauth/autorizar?` + new URLSearchParams({ response_type: 'code', client_id: reg.client_id, redirect_uri: MUSE, code_challenge: ch, code_challenge_method: 'S256', state: 's' }), { redirect: 'manual' });
+    const pedido = new URL(a.headers.get('location')).searchParams.get('pedido');
+    const ap = await (await post(url + '/oauth/aprovar', { pedido, idToken: 'bom' }, { origin: PAG })).json();
+    const code = new URL(ap.redirect).searchParams.get('code'); assert.ok(ap.redirect.startsWith(MUSE));
+    const tk = await (await form(url + '/oauth/token', { grant_type: 'authorization_code', code, client_id: reg.client_id, redirect_uri: MUSE, code_verifier: verif })).json();
+    const cli = new Client({ name: 'muse', version: '1' });
+    await cli.connect(new StreamableHTTPClientTransport(new URL(url + '/mcp'), { requestInit: { headers: { Authorization: 'Bearer ' + tk.access_token } } }));
+    const r = JSON.parse((await cli.callTool({ name: 'patrimonio_lancar', arguments: { itens: [{ tipo: 'despesa', valor: 9, descricao: 'Café', conta_id: 'bb', divisao: 'pessoal' }], confirmar: true } })).content[0].text);
+    assert.equal((await db.doc('lanc/' + r.ids[0]).get()).data().conector.cliente, 'muse');
     await cli.close();
   } finally { srv.close(); }
 });
