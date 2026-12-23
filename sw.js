@@ -19,6 +19,8 @@ self.addEventListener('fetch', e => {
   const u = new URL(r.url);
   // páginas do app: rede primeiro (versão nova), cache se estiver sem internet
   if (u.origin === location.origin) {
+    // páginas avulsas (conectar o Claude, importar): sempre da rede, sem passar pelo casco do app
+    if (/\/(conectar|importar)\.html$/.test(u.pathname)) return;
     if (r.mode === 'navigate' || u.pathname.endsWith('/') || u.pathname.endsWith('.html')) {
       e.respondWith(timeout(fetch(r), 4000).then(res => {
         if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put('./index.html', cp)) }

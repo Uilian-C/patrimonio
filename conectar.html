@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Conectar o Claude · Patrimônio</title>
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:dark}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(60% 40% at 50% 0%,rgba(226,186,110,.12),transparent 70%),#0A0A0B;color:#F2F0EB;font:16px/1.5 'Geist',system-ui,-apple-system,'Segoe UI',sans-serif}
+main{max-width:360px;width:100%;display:grid;gap:16px;text-align:center}
+h1{margin:0;font-size:26px;letter-spacing:-.03em}
+p{margin:0;color:#9B9990}
+ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;text-align:left;color:#C9C6BC;font-size:15px}
+li::before{content:'· ';color:#E2BA6E}
+button{width:100%;border:0;border-radius:16px;padding:15px 18px;font:600 16px inherit;font-family:inherit;cursor:pointer}
+#ok{background:#E2BA6E;color:#1A1408}
+#nao{background:transparent;color:#9B9990;border:1px solid #2A2A2D}
+button:disabled{opacity:.5;cursor:default}
+.er{color:#FF8B7E}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>Conectar o Claude</h1>
+  <p id="msg">O Claude está pedindo acesso ao seu Patrimônio.</p>
+  <ul id="lista">
+    <li>ver contas, cartões, categorias e saldos</li>
+    <li>lançar e listar despesas, receitas e transferências</li>
+    <li>apagar só o que ele mesmo lançou</li>
+  </ul>
+  <p>Só permita se foi você que começou a conexão no Claude agora.</p>
+  <button type="button" id="ok">Entrar com Google e permitir</button>
+  <button type="button" id="nao">Recusar</button>
+</main>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,setPersistence,inMemoryPersistence} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+/* o mesmo projeto do app, numa instância separada e sem guardar sessão: não mexe no login do app */
+const cfg={apiKey:"AIzaSyAhEF_UqkFKjPemovKLNVYnuxdeAwFPJ1Y",authDomain:"patrimonio-uilian.firebaseapp.com",projectId:"patrimonio-uilian",storageBucket:"patrimonio-uilian.firebasestorage.app",messagingSenderId:"433087123506",appId:"1:433087123506:web:2844eaaab62a987748ac2b"};
+/* endereço fixo do conector: o login só é enviado para cá */
+const API='https://southamerica-east1-patrimonio-uilian.cloudfunctions.net/conector';
+const auth=getAuth(initializeApp(cfg,'conector'));
+const pedido=new URLSearchParams(location.search).get('pedido');
+const $=id=>document.getElementById(id),msg=$('msg'),ok=$('ok'),nao=$('nao');
+const erro=t=>{msg.innerHTML='<span class="er"></span>';msg.firstChild.textContent=t;ok.disabled=nao.disabled=false};
+if(!pedido){erro('Abra esta página pelo Claude, em Conectar.');ok.hidden=nao.hidden=true;$('lista').hidden=true}
+async function enviar(corpo){
+  const r=await fetch(API+'/oauth/aprovar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({pedido},corpo))});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||!j.redirect)throw new Error(j.error_description||'Não consegui concluir. Tente de novo pelo Claude.');
+  location.replace(j.redirect);
+}
+ok.onclick=async()=>{ok.disabled=nao.disabled=true;msg.textContent='Confirmando…';
+  try{await setPersistence(auth,inMemoryPersistence);const pv=new GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});
+    const r=await signInWithPopup(auth,pv);await enviar({idToken:await r.user.getIdToken(true)})}
+  catch(e){erro(e&&e.code==='auth/popup-closed-by-user'?'Login cancelado.':(e&&e.message)||'Não consegui entrar.')}};
+nao.onclick=async()=>{ok.disabled=nao.disabled=true;try{await enviar({recusar:true})}catch(e){erro(e.message)}};
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "conector",
+      "ignore": ["node_modules", "test", ".git", "*.log"]
+    }
+  ]
+}
