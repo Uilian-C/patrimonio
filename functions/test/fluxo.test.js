@@ -33,6 +33,8 @@ test('OAuth: só o e-mail permitido, com PKCE, e o token renova', async () => {
   const { srv, url } = await subir();
   try {
     assert.equal((await post(url + '/oauth/registrar', { redirect_uris: ['https://malicioso.com/cb'] })).status, 400);
+    assert.equal((await post(url + '/oauth/registrar', { redirect_uris: ['https://agent.meta.ai/api/hatch/oauth/callback'] })).status, 201);
+    assert.equal((await post(url + '/oauth/registrar', { redirect_uris: ['https://agent.meta.ai/outra'] })).status, 400);
     const ruim = await conectar(url, 'outro'); assert.equal(ruim.ap.status, 403);
     const semOrigem = await post(url + '/oauth/aprovar', { pedido: 'x', idToken: 'bom' }); assert.equal(semOrigem.status, 403);
     const { reg, verif, apJ } = await conectar(url, 'bom');

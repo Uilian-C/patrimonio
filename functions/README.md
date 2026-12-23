@@ -11,7 +11,7 @@ direto no Firestore, sem abrir o site. Roda no próprio Firebase (projeto `patri
 
 ## Segurança
 - Login Google pela página `conectar.html` (mesmo site do app); só os e-mails de `EMAILS_PERMITIDOS` entram.
-- OAuth 2.1 com PKCE; só o Claude (claude.ai/claude.com) pode registrar o retorno.
+- OAuth 2.1 com PKCE; só o Claude (claude.ai/claude.com) e o Muse (agent.meta.ai) podem registrar o retorno.
 - Tokens e códigos ficam no Firestore apenas como hash (`_conector_*`). Acesso vale 1 hora e renova por até 90 dias.
 - O servidor usa o Admin SDK, que não passa pelas regras do Firestore: por isso confere o e-mail em toda chamada.
 

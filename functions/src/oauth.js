@@ -1,12 +1,12 @@
-/* OAuth 2.1 mínimo para o Claude conectar: registro do cliente, autorização com login Google
+/* OAuth 2.1 mínimo para o Claude (e o Muse) conectarem: registro do cliente, autorização com login Google
    (pela página conectar.html, no mesmo site do app) e emissão de tokens.
    Só os e-mails da lista EMAILS_PERMITIDOS entram. Tokens e códigos ficam guardados só como hash. */
 const crypto = require('crypto');
 
 const PAGINA = 'https://uilian-c.github.io/patrimonio/conectar.html';
 const ORIGEM_PAGINA = 'https://uilian-c.github.io';
-/* o Claude só devolve o código para estes endereços */
-const RETORNOS = ['https://claude.ai/api/mcp/auth_callback', 'https://claude.com/api/mcp/auth_callback'];
+/* só estes assistentes podem receber o código: o Claude e o Muse (Meta) */
+const RETORNOS = ['https://claude.ai/api/mcp/auth_callback', 'https://claude.com/api/mcp/auth_callback', 'https://agent.meta.ai/api/hatch/oauth/callback'];
 const MIN = 60 * 1000, HORA = 60 * MIN, DIA = 24 * HORA;
 const T_PEDIDO = 10 * MIN, T_CODIGO = 5 * MIN, T_ACESSO = HORA, T_RENOVA = 90 * DIA;
 const C = { cli: '_conector_clientes', ped: '_conector_pedidos', cod: '_conector_codigos', tok: '_conector_tokens' };
@@ -34,7 +34,7 @@ const falha = (res, st, error, desc) => res.status(st).json({ error, error_descr
 
 async function registrar(db, req, res) {
   const b = req.body || {}, uris = Array.isArray(b.redirect_uris) ? b.redirect_uris : [];
-  if (!uris.length || !uris.every(u => RETORNOS.includes(u))) return falha(res, 400, 'invalid_redirect_uri', 'Só o Claude pode se conectar a este servidor.');
+  if (!uris.length || !uris.every(u => RETORNOS.includes(u))) return falha(res, 400, 'invalid_redirect_uri', 'Só o Claude e o Muse podem se conectar a este servidor.');
   const id = aleatorio(18), agora = Date.now();
   await db.collection(C.cli).doc(id).set({ nome: String(b.client_name || 'Claude').slice(0, 80), redirect_uris: uris, criadoEm: agora });
   res.status(201).json({ client_id: id, client_id_issued_at: Math.floor(agora / 1000), client_name: b.client_name || 'Claude', redirect_uris: uris,
