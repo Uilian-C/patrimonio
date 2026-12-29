@@ -2984,6 +2984,7 @@ button.hfc{border:0;background:none;color:inherit;font:inherit;text-align:left;p
 .c90h{display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-bottom:4px}.c90e{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:5px 0;border-top:1px solid var(--hair)}
 .ralr{display:flex;align-items:center;gap:12px;width:100%;padding:10px 0;border:0;border-top:1px solid var(--hair);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}.ralr:first-of-type{border-top:0}
 .ralm{display:grid;gap:3px;flex:1;min-width:0}.ralm small{font-size:11.5px;color:var(--muted)}.ralb{height:4px;border-radius:99px;background:var(--sunk);overflow:hidden}.ralb i{display:block;height:100%;background:var(--crit);opacity:.7}
+.fpcc{margin-top:8px}.fpcc summary{font-size:13px;font-weight:600;color:var(--accent);cursor:pointer}
 .pls2{border-top:1px solid var(--line)}.pls2.crit b{color:var(--crit)}.pls2.acc b{color:var(--good)}
 .plov{display:grid;gap:6px;margin:0 0 14px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--crit) 12%,transparent);font-size:13px}.plov b{color:var(--crit)}.plov span{color:var(--muted);font-size:12.5px}.plov .btn{justify-self:start}
 .ple.risco .plbar i{background:var(--warn)}.plv small.mu{color:var(--muted)}
@@ -7490,6 +7491,7 @@ function fpaHTML(me,ym){const F=fpaCalc(me,ym),past=!F.cur&&!F.fut,lab=past?'Res
     <div class="fpal">${C.map(x=>{const cl=x.dif>Math.max(30,x.base*.1)?'up':x.dif<-Math.max(30,x.base*.1)?'dn':'eq';return `<button type="button" class="fpar2" data-fck="${esc(x.c)}"><span class="fpac"><b>${esc(x.c)}</b><small>${x.meta?'plano '+brl0(x.base):x.base?'normal '+brl0(x.base):'sem histórico'}${F.cur?` · gasto ${brl0(x.g)}`:''}</small></span>
       <span class="fpaw"><i class="g" style="width:${x.g/mx*100}%"></i><i class="p" style="width:${x.proj/mx*100}%"></i>${x.base?`<i class="r" style="left:${x.base/mx*100}%"></i>`:''}</span>
       <span class="fpav"><b class="n">${brl0(x.proj)}</b><small class="${cl}">${Math.abs(x.dif)<1?'na referência':`${x.dif>0?'+':'−'}${brl0(Math.abs(x.dif))}`}</small></span></button>`}).join('')}</div>
+    <details class="fpcc"><summary>Como é calculado</summary><p class="sdm"><b>Plano</b>: o teto que você definiu para a categoria. <b>Normal</b>: mediana dos últimos 3 meses completos, sem gastos pontuais. <b>Previsto</b>: no mês corrente, já gasto + normal ÷ 30 × dias que faltam; em mês futuro, o normal (o que já estiver lançado conta dentro dele); em mês fechado, o gasto. A diferença é previsto − plano (ou − normal, quando não há plano). Categorias com conta fixa contam nos fixos e não aparecem aqui. É a mesma conta do Plano de gastos e do Acompanhamento.</p></details>
     ${F.cats.length>8?`<button class="lk" type="button" data-fall="1">${FPAALL?'Mostrar menos':`Ver todas (${F.cats.length})`}</button>`:''}</div>`;
   return h}
 let FPAALL=false;
