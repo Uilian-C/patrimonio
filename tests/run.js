@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const { fixture } = require('./fixture');
 
 const ROOT = path.join(__dirname, '..');
-const EXPOR = ('S ME planoSerie planoAtivo planoFimMes mesFluxo recV agendaPessoal dayIn ymAdd planoRecA recPlanavel fpaCalc varModel openCustoVida planoOf planoVarM projecao custoVida openPlano caixaMeses today openContaDet openConta cdiAA cmP share recPrevistos recIsento openCard openPagFat card perDados fatPagaD fatPaga fatParcial fatPagoV fatTotQ movs openPessoas divPerfil divCob simAvalia contaPadrao cardPick openCardPick openCardDet debtPlan openPrevista recN fpaCalc iniKpis mesCalc projecao realBal agendaPessoal custoVida mesFluxo balanco patrimonio naReserva reservaVal kpiVal livreDatas saudeData openLivre caixaLivre aPagar atrasos sdData openSaldoDet brl openFechamento openContaDet openContaDet fpaCalc rendInfer rcf rendAuto rendEst lst lancItems lstPanel openFechamento fechSave credGab openConferir contaPadrao gabId uiApply uiPush openMercado mktCalc mktLoad repFunnel repRun repRange repDef repTrf repChart acertoS0 acertoCaminho acertoLedger vRel openMenu toastOk delLancUndo fbWrap openRepDet rdCmp rdItems openLancView openCardDet closeAll confirmRec repararOrfaos openLanFiltros recV recVI lembDe openPrefs openLembretes ymAdd addD dayIn lastDay realBal saldoConta scopeContas fracOf mesFluxo agendaPessoal patrimonio balanco dividasAll ' +
+const EXPOR = ('S ME fechMes fixCats caixa90 auditCSV fluxoES taxaPoup planoAcomp planoSerie planoAtivo planoFimMes mesFluxo recV agendaPessoal dayIn ymAdd planoRecA recPlanavel fpaCalc varModel openCustoVida planoOf planoVarM projecao custoVida openPlano caixaMeses today openContaDet openConta cdiAA cmP share recPrevistos recIsento openCard openPagFat card perDados fatPagaD fatPaga fatParcial fatPagoV fatTotQ movs openPessoas divPerfil divCob simAvalia contaPadrao cardPick openCardPick openCardDet debtPlan openPrevista recN fpaCalc iniKpis mesCalc projecao realBal agendaPessoal custoVida mesFluxo balanco patrimonio naReserva reservaVal kpiVal livreDatas saudeData openLivre caixaLivre aPagar atrasos sdData openSaldoDet brl openFechamento openContaDet openContaDet fpaCalc rendInfer rcf rendAuto rendEst lst lancItems lstPanel openFechamento fechSave credGab openConferir contaPadrao gabId uiApply uiPush openMercado mktCalc mktLoad repFunnel repRun repRange repDef repTrf repChart acertoS0 acertoCaminho acertoLedger vRel openMenu toastOk delLancUndo fbWrap openRepDet rdCmp rdItems openLancView openCardDet closeAll confirmRec repararOrfaos openLanFiltros recV recVI lembDe openPrefs openLembretes ymAdd addD dayIn lastDay realBal saldoConta scopeContas fracOf mesFluxo agendaPessoal patrimonio balanco dividasAll ' +
   'acerto acertoLedger credGab gabId candlesCaixa saidasDia margemCalc planoCalc mesCalc catWatch catMesMap contaMov isCaixa movs ' +
   'parseFrase rvCalc rvIR divSim divLista ORD metaCalc cenBase cenProj baseMes casaCalc pjMes filhoCalc progRet retroCalc semRev ' +
   'openRV openRVIR openCenarios openDividasPlano openCasa openPJ openPontos openFilhos openRetro openPrefs openFrase openSimCompra ' +
@@ -544,7 +544,7 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
         const r = await p.evaluate(() => { const T = window.__T, txt = document.querySelector('.prk3') ? document.querySelector('.prk3').innerText : '';
           const fim = (txt.match(/previstos até (\d\d)\/(\d\d)/) || []); const num = s => +String(s).replace(/[^\d,]/g, '').replace(',', '.');
           const m = txt.match(/Entradas[\s\S]*?\+\s*R\$\s*([\d.]+)\s*previstos/); const ms = txt.match(/Saídas[\s\S]*?\+\s*R\$\s*([\d.]+)\s*previstos/);
-          const y = T.today().slice(0, 4), b = fim[1] ? `${y}-${fim[2]}-${fim[1]}` : null; if (!b) return { txt };
+          const y0 = T.today().slice(0, 4), b0 = fim[1] ? `${y0}-${fim[2]}-${fim[1]}` : null, b = b0 && b0 < T.today() ? `${+y0 + 1}-${fim[2]}-${fim[1]}` : b0; if (!b) return { txt };
           const ag = T.aRealizar(T.ME(), b), e = ag.filter(x => x.v > 0).reduce((a, x) => a + x.v, 0), o = -ag.filter(x => x.v < 0).reduce((a, x) => a + x.v, 0);
           return { b, ent: m ? num(m[1]) : 0, sai: ms ? num(ms[1]) : 0, e: Math.round(e), o: Math.round(o), txt: txt.slice(0, 200) } });
         ok(r.b && Math.abs(r.ent - r.e) <= 1 && Math.abs(r.sai - r.o) <= 1, 'período ' + prk + ': previstos = tudo a realizar', JSON.stringify(r));
@@ -732,6 +732,33 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
         await T.S.db.doc('config/app').set(cfg0); await new Promise(z => setTimeout(z, 300));
         return { at, pcur: pcur === undefined, pnx: pnx && pnx.pl != null && pnx.pl > pnx.v, chip: v != null && v > F.final, serie: !!PS && Math.abs(PS[PS.length - 1].v - v) < 1 } });
       ok(r.skip || (r.at && r.pcur && r.pnx && r.chip && r.serie), 'plano salvo a partir do mês que vem: o cenário com o plano aparece a partir dele (Carteira, mês)', JSON.stringify(r)) }
+    { const r = await p.evaluate(async () => { const T = window.__T, me = T.ME(), cm = T.today().slice(0, 7), w = ms => new Promise(z => setTimeout(z, ms)), num = s => { const m = String(s).match(/([−-])?\s*R?\$?\s*([\d.]+)/); return m ? (m[1] ? -1 : 1) * +m[2].replace(/\./g, '') : NaN };
+        const out = { meses: [] };
+        for (const ym of [T.ymAdd(cm, -1), cm, T.ymAdd(cm, 1)]) { const FE = T.fechMes(me, ym), F = T.fpaCalc(me, ym), X = T.mesFluxo(ym, me), E = T.fluxoES(X);
+          out.meses.push({ ym, sobra: Math.round(FE.sobra), fpa: Math.round(F.sobra), soma: Math.round(FE.renda - FE.fixos - FE.variaveis), cx: Math.round(E.ent - E.sai), dcx: Math.round(X.final - X.inicial) }) }
+        /* Início: chip "sobra" do mês selecionado */
+        location.hash = 'inicio'; await w(500); const ch = [...document.querySelectorAll('.fxc.sbo')].find(x => x.offsetParent); out.ini = ch ? num(ch.innerText) : null; out.iniFe = Math.round(T.fechMes(me, cm).sobra);
+        /* Plano: sobra oficial no topo */
+        T.openPlano(cm); await w(500); const pl = document.querySelector('.sheet .plh small b'); out.plano = pl ? num(pl.innerText) : null; T.closeSheet(true); await w(300);
+        const tp = T.taxaPoup(me, [T.ymAdd(cm, -1)]); out.tp = { tx: tp.tx, s: tp.sobra };
+        return out });
+      ok(r.meses.every(x => Math.abs(x.sobra - x.fpa) <= 1 && Math.abs(x.sobra - x.soma) <= 1 && Math.abs(x.cx - x.dcx) <= 1) && Math.abs(r.ini - r.iniFe) <= 1 && Math.abs(r.plano - r.iniFe) <= 1 && (r.tp.tx == null || Math.sign(r.tp.tx) === Math.sign(r.tp.s) || r.tp.s === 0),
+        'sobra oficial: a mesma em Início, Decisões e Plano; soma renda − fixos − variáveis; caixa entra − sai = saldo final − inicial', JSON.stringify(r)) }
+    { const r = await p.evaluate(async () => { const T = window.__T, me = T.ME(), cm = T.today().slice(0, 7), m1 = T.ymAdd(cm, 1), a = T.S.contas.find(c => (c.tipo || 'corrente') === 'corrente' && T.fracOf(c.dono, me) > 0);
+        const w = ms => new Promise(z => setTimeout(z, ms)), base = T.fechMes(me, m1).dividas;
+        await T.S.db.doc('dividas/zzfd').set({ nome: 'Empréstimo CAIXA', valor: 160000, prazo: 48, sistema: 'livre', parcela: 5927.37, primeiro: m1 + '-07', status: 'ativa' });
+        await T.S.db.doc('lanc/zzfl').set({ tipo: 'despesa', categoria: 'Dívidas', conta: a.id, valor: 2963.69, data: m1 + '-07', pend: true, desc: 'Metade da prestação Caixa' }); await w(400);
+        const z = T.fechMes(me, m1).dividas; await T.S.db.doc('lanc/zzfl').delete(); await T.S.db.doc('dividas/zzfd').delete(); await w(300);
+        const rr = T.S.recs.find(x => x.ativo !== false && x.tipo === 'despesa' && !(+x.parcelas > 0) && (x.dono || me) === me && x.categoria), fc = rr ? T.fixCats(me).has(rr.categoria) : null, vm = rr ? T.varModel(me).cats.some(x => x.c === rr.categoria) : null;
+        return { base: Math.round(base), z: Math.round(z), fc, vm } });
+      ok(Math.abs(r.z - r.base - 2964) <= 2 && (r.fc === null || (r.fc && !r.vm)), 'sobra oficial: parcela de dívida cadastrada não soma em dobro com o lançamento dela; categoria com conta fixa fica fora do variável', JSON.stringify(r)) }
+    { const r = await p.evaluate(async () => { const T = window.__T, me = T.ME(), cm = T.today().slice(0, 7), w = ms => new Promise(z => setTimeout(z, ms));
+        T.openPlano(cm); await w(500); const i = document.querySelector('.sheet [data-pc]'); i.value = '999999'; i.dispatchEvent(new Event('change')); await w(300);
+        const ov = document.querySelector('.sheet .plov'), sv = document.querySelector('.sheet #pl-sv'), t0 = sv.textContent; sv.click(); await w(200); const t1 = document.querySelector('.sheet #pl-sv').textContent;
+        const prop = !!document.querySelector('.sheet #pl-prop'); T.closeSheet(true); await w(300);
+        const C = T.caixa90(me), mn = Math.min(...C.D.map(x => x.v)), csv = T.auditCSV(me, cm);
+        return { ov: !!ov && /passa da renda/.test(ov.innerText), t0, t1, prop, n: C.D.length, mnOk: Math.abs(C.mn.v - mn) < .01, csv: /Sobra oficial/.test(csv) && /Teto do plano/.test(csv) } });
+      ok(r.ov && r.t0 !== r.t1 && /Toque de novo/.test(r.t1) && r.prop && r.n === 91 && r.mnOk && r.csv, 'plano que não cabe avisa antes de salvar (R$, %, ajuste); caixa 90 dias com menor saldo; CSV da auditoria', JSON.stringify(r)) }
     { const rr = await p.evaluate(async () => { const T = window.__T, w = ms => new Promise(r => setTimeout(r, ms)), a = { id: 'zzcf', nome: 'Cofrinho Teste', tipo: 'reserva', dono: T.ME(), saldoIni: 1000, dataIni: T.addD(T.today(), -5), ativo: true, rend: { tipo: 'cdi', taxa: 96 } };
         T.S.contas.push(a); T.openContaDet(a); await w(500); const tx = (document.querySelector('.sheet .rrs') || {}).innerText || '';
         const old = Object.assign({}, a); T.S.contas[T.S.contas.length - 1] = Object.assign({}, a, { rend: { tipo: 'cdi', taxa: 101 } }); T.openConta(old); await w(500); const tx2 = (document.querySelector('#a-rx') || {}).value;
