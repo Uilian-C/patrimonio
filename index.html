@@ -2985,6 +2985,8 @@ button.hfc{border:0;background:none;color:inherit;font:inherit;text-align:left;p
 .ralr{display:flex;align-items:center;gap:12px;width:100%;padding:10px 0;border:0;border-top:1px solid var(--hair);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}.ralr:first-of-type{border-top:0}
 .ralm{display:grid;gap:3px;flex:1;min-width:0}.ralm small{font-size:11.5px;color:var(--muted)}.ralb{height:4px;border-radius:99px;background:var(--sunk);overflow:hidden}.ralb i{display:block;height:100%;background:var(--crit);opacity:.7}
 .fpcc{margin-top:8px}.fpcc summary{font-size:13px;font-weight:600;color:var(--accent);cursor:pointer}
+.plbr{display:grid;margin:4px 0 14px;padding:4px 14px 12px;border-radius:14px;background:var(--sunk)}.plbr>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--hair);font-size:14px}.plbr>div:first-child{border-top:0}.plbr span{display:grid}.plbr small{font-size:11.5px;color:var(--muted)}.plbr .plbt{font-weight:650}.plbr b.pos{color:var(--good)}.plbr b.neg{color:var(--crit)}
+.plvd{margin:8px 0 0;font-size:13px;line-height:1.45;color:var(--muted)}.plvd b{color:var(--ink,inherit)}.plvd.crit b{color:var(--crit)}.plvd.ok b{color:var(--good)}
 .pls2{border-top:1px solid var(--line)}.pls2.crit b{color:var(--crit)}.pls2.acc b{color:var(--good)}
 .plov{display:grid;gap:6px;margin:0 0 14px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--crit) 12%,transparent);font-size:13px}.plov b{color:var(--crit)}.plov span{color:var(--muted);font-size:12.5px}.plov .btn{justify-self:start}
 .ple.risco .plbar i{background:var(--warn)}.plv small.mu{color:var(--muted)}
@@ -6226,14 +6228,26 @@ function openPlano(ym0){
     sh.querySelector('#plx').innerHTML=`
       <div class="mnav"><button class="navb" type="button" data-pm="-1" aria-label="Mês anterior">‹</button><b>${MESL[+ym.slice(5)-1]} ${ym.slice(0,4)}</b><button class="navb" type="button" data-pm="1" aria-label="Próximo mês">›</button></div>
       ${src&&src!==ym?`<p class="plin">Vale o plano de ${MESL[+src.slice(5)-1].toLowerCase()}${src.slice(0,4)!==ym.slice(0,4)?' '+src.slice(0,4):''}, até você mudar. Ao salvar aqui, ele passa a valer de ${MES[+ym.slice(5)-1]} em diante.</p>`:''}
-      <div class="plh ${FEd.sobra<0?'crit':'acc'}"><span class="k">Sobra prevista com este plano</span><div class="big n">${FEd.sobra<0?'−':''}${brl(Math.abs(FEd.sobra))}</div>
+      <div class="plh ${FEd.sobra<0?'crit':'acc'}"><span class="k">Sobra com o plano</span><div class="big n">${FEd.sobra<0?'−':''}${brl(Math.abs(FEd.sobra))}</div>
         <small>sobra oficial (se nada mudar): <b class="n">${FEt.sobra<0?'−':''}${brl0(Math.abs(FEt.sobra))}</b> · ${sobraBase(FEt)}</small></div>
       <div class="pll"><div><span>Renda do mês</span><b class="n pos">${brl(FEd.renda)}</b></div>
         <div><span>Compromissos fixos<small>contas fixas ${brl0(FEd.fixas)} · parcelas ${brl0(FEd.parcelas)} · dívidas ${brl0(FEd.dividas)}</small></span><b class="n">−${brl(FEd.fixos)}</b></div>
         <div><span>Dia a dia no plano<small>${FEd.past?'gasto no mês':`já gasto ${brl0(FEd.varReal)} + estimado até o fim ${brl0(FEd.varEst)}`}${!FEd.past&&Math.abs(Tm-FEd.variaveis)>=1?` · base do mês inteiro: tetos ${brl0(dest)} + normal das outras = ${brl0(Tm)}`:''}</small></span><b class="n">−${brl(FEd.variaveis)}</b></div>
         <div class="plg"><span>${ic('spark')} Guardar e investir<small>${base.guardFeito?`aportado no mês: ${brl(base.guardFeito)}`:'sai da sobra: transferências para investimentos e reservas'}</small></span><input type="text" inputmode="decimal" data-pg="1" value="${fmt(draft.guardar)}" placeholder="0,00" aria-label="Guardar no mês"></div>
-        <div class="pls2 ${lvl}"><span>${rest<-.5?'Passa da renda':'Sem destino'}<small>sobra prevista − guardar</small></span><b class="n">${rest<0?'−':''}${brl(Math.abs(rest))}</b></div></div>
-      ${gap?`<div class="plov"><b>O plano passa da renda em ${brl0(gap)} (${pctf(FEd.renda>0?gap/FEd.renda:1)} da renda).</b><span>${push.filter(x=>x.a>0).length?'Quem mais empurra: '+push.filter(x=>x.a>0).map(x=>`${esc(x.c)} +${brl0(x.a)} acima do normal`).join(' · '):push.length?'Maiores envelopes: '+push.map(x=>`${esc(x.c)} ${brl0(x.d)}`).join(' · '):'Os fixos já passam da renda: reveja contas fixas ou o valor a guardar.'}</span>${dest>0?`<button class="btn sm" type="button" id="pl-prop">${dest>gap?`Reduzir envelopes ${pctf(gap/dest)} por igual`:'Zerar envelopes não basta: ver contas fixas'}</button>`:''}</div>`:''}
+</div>
+      ${(()=>{/* ponte: sobra oficial → efeito dos tetos → sobra com o plano → guardar → sem destino, com o plano (centavos, fecha exato) */
+        const so=r2(FEt.sobra),sp=r2(FEd.sobra),ef=r2(sp-so),g=r2(draft.guardar||0),sd=r2(sp-g),sg=v=>(v<0?'−':v>0?'+':'')+brl(Math.abs(v));
+        const vd=sp<-.5?`<b>Mesmo cumprindo os tetos, ${MESL[+ym.slice(5)-1].toLowerCase()} não sai do negativo.</b> Falta cortar ${brl(-sp)} para zerar${g>0?` (ou ${brl(-sd)} contando o guardar)`:''}.`
+          :sd<-.5?`<b>Cumprindo os tetos, o mês fecha positivo em ${brl(sp)},</b> mas guardar ${brl(g)} passa dessa sobra em ${brl(-sd)}.`
+          :`<b>Cumprindo os tetos, o mês fecha positivo.</b> Margem de ${brl(sd)}${g>0?' depois de guardar':''}.`;
+        return `<div class="plbr">
+          <div><span>Sobra oficial<small>projeção no ritmo/normal, se nada mudar</small></span><b class="n">${sg(so)}</b></div>
+          <div><span>Efeito dos tetos<small>${Math.abs(ef)<.005?'sem tetos diferentes do normal':ef>0?'tetos abaixo do normal':'tetos acima do normal'}</small></span><b class="n ${ef>0?'pos':ef<0?'neg':''}">${sg(ef)}</b></div>
+          <div class="plbt"><span>Sobra com o plano</span><b class="n ${sp<0?'neg':''}">${sg(sp)}</b></div>
+          <div><span>Guardar e investir</span><b class="n">${g>0?'−'+brl(g):brl(0)}</b></div>
+          <div class="pls2 ${lvl}"><span>${sd<-.5?'Passa da renda, com o plano':'Sem destino, com o plano'}<small>sobra com o plano − guardar</small></span><b class="n">${sg(sd)}</b></div>
+          <p class="plvd ${sp<-.5||sd<-.5?'crit':'ok'}">${vd}</p></div>`})()}
+      ${gap?`<div class="plov"><b>Passa da renda, com o plano: ${brl(gap)} (${pctf(FEd.renda>0?gap/FEd.renda:1)} da renda).</b><span>${push.filter(x=>x.a>0).length?'Quem mais empurra: '+push.filter(x=>x.a>0).map(x=>`${esc(x.c)} +${brl0(x.a)} acima do normal`).join(' · '):push.length?'Maiores envelopes: '+push.map(x=>`${esc(x.c)} ${brl0(x.d)}`).join(' · '):'Os fixos já passam da renda: reveja contas fixas ou o valor a guardar.'}</span>${dest>0?`<button class="btn sm" type="button" id="pl-prop">${dest>gap?`Reduzir envelopes ${pctf(gap/dest)} por igual`:'Zerar envelopes não basta: ver contas fixas'}</button>`:''}</div>`:''}
       ${(()=>{if(!VM||!VM.ok)return '';const E=Object.entries(draft.cats).filter(([,v])=>+v>0),dlt=r2(sum(E,([c,v])=>(+v)-nrmC(c))),sem=E.filter(([c])=>!nrmC(c));
         return `<div class="pltd"><span>Plano × tendência no dia a dia<small>${E.length} categorias planejadas; as outras seguem o normal${sem.length?` · sem histórico (entram inteiras): ${sem.map(([c,v])=>esc(c)+' '+brl0(+v)).join(', ')}`:''}</small></span><b class="n ${dlt<=0?'pos':'neg'}">${dlt<=0?'−':'+'}${brl0(Math.abs(dlt))}/mês</b></div>`})()}
       ${(()=>{const RS=S.recs.filter(r=>recPlanavel(r,me)&&(!r.fim||r.fim>=ym)).map(r=>({r,v:recV(r),a:draft.recs[r.id]||null})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);if(!RS.length)return '';
@@ -6264,7 +6278,7 @@ function openPlano(ym0){
     const sv=sh.querySelector('#pl-sv'),doSave=async()=>{rd();const cats={};Object.entries(draft.cats).forEach(([c,v])=>{if(+v>0)cats[c]=r2(+v)});const recs={};Object.entries(draft.recs||{}).forEach(([id,a])=>{if(a&&(a.a==='cancelar'||a.a==='reduzir'))recs[id]=a.a==='cancelar'?{a:'cancelar'}:{a:'reduzir',v:r2(+a.v||0)}});const plano=Object.assign({},cfg().plano||{});plano[ym]={cats,guardar:r2(draft.guardar),recs};
       try{await S.db.doc('config/app').set(Object.assign({},S.cfg||{},{plano}));toast('Plano salvo');setTimeout(()=>draw(sh),300)}catch(e){toast(writeErr(e))}};
     /* plano que não cabe: avisa antes de salvar (segundo toque confirma) */
-    if(gap)confirmBtn(sv,`Passa da renda em ${brl0(gap)} (${pctf(FEd.renda>0?gap/FEd.renda:1)}). Toque de novo para salvar assim`,doSave);else sv.onclick=doSave;
+    if(gap)confirmBtn(sv,`Passa da renda, com o plano: ${brl0(gap)} (${pctf(FEd.renda>0?gap/FEd.renda:1)}). Toque de novo para salvar assim`,doSave);else sv.onclick=doSave;
   };
   openSheet(`<h2>Plano de gastos</h2><div id="plx" class="plx"></div>`,sh=>draw(sh));
 }
