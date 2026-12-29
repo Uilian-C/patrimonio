@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const { fixture } = require('./fixture');
 
 const ROOT = path.join(__dirname, '..');
-const EXPOR = ('S ME fechMes fixCats caixa90 auditCSV fluxoES taxaPoup planoAcomp planoSerie planoAtivo planoFimMes mesFluxo recV agendaPessoal dayIn ymAdd planoRecA recPlanavel fpaCalc varModel openCustoVida planoOf planoVarM projecao custoVida openPlano caixaMeses today openContaDet openConta cdiAA cmP share recPrevistos recIsento openCard openPagFat card perDados fatPagaD fatPaga fatParcial fatPagoV fatTotQ movs openPessoas divPerfil divCob simAvalia contaPadrao cardPick openCardPick openCardDet debtPlan openPrevista recN fpaCalc iniKpis mesCalc projecao realBal agendaPessoal custoVida mesFluxo balanco patrimonio naReserva reservaVal kpiVal livreDatas saudeData openLivre caixaLivre aPagar atrasos sdData openSaldoDet brl openFechamento openContaDet openContaDet fpaCalc rendInfer rcf rendAuto rendEst lst lancItems lstPanel openFechamento fechSave credGab openConferir contaPadrao gabId uiApply uiPush openMercado mktCalc mktLoad repFunnel repRun repRange repDef repTrf repChart acertoS0 acertoCaminho acertoLedger vRel openMenu toastOk delLancUndo fbWrap openRepDet rdCmp rdItems openLancView openCardDet closeAll confirmRec repararOrfaos openLanFiltros recV recVI lembDe openPrefs openLembretes ymAdd addD dayIn lastDay realBal saldoConta scopeContas fracOf mesFluxo agendaPessoal patrimonio balanco dividasAll ' +
+const EXPOR = ('S ME premChip cvPonte fechaArred gastoLentes fechMes fixCats caixa90 auditCSV fluxoES taxaPoup planoAcomp planoSerie planoAtivo planoFimMes mesFluxo recV agendaPessoal dayIn ymAdd planoRecA recPlanavel fpaCalc varModel openCustoVida planoOf planoVarM projecao custoVida openPlano caixaMeses today openContaDet openConta cdiAA cmP share recPrevistos recIsento openCard openPagFat card perDados fatPagaD fatPaga fatParcial fatPagoV fatTotQ movs openPessoas divPerfil divCob simAvalia contaPadrao cardPick openCardPick openCardDet debtPlan openPrevista recN fpaCalc iniKpis mesCalc projecao realBal agendaPessoal custoVida mesFluxo balanco patrimonio naReserva reservaVal kpiVal livreDatas saudeData openLivre caixaLivre aPagar atrasos sdData openSaldoDet brl openFechamento openContaDet openContaDet fpaCalc rendInfer rcf rendAuto rendEst lst lancItems lstPanel openFechamento fechSave credGab openConferir contaPadrao gabId uiApply uiPush openMercado mktCalc mktLoad repFunnel repRun repRange repDef repTrf repChart acertoS0 acertoCaminho acertoLedger vRel openMenu toastOk delLancUndo fbWrap openRepDet rdCmp rdItems openLancView openCardDet closeAll confirmRec repararOrfaos openLanFiltros recV recVI lembDe openPrefs openLembretes ymAdd addD dayIn lastDay realBal saldoConta scopeContas fracOf mesFluxo agendaPessoal patrimonio balanco dividasAll ' +
   'acerto acertoLedger credGab gabId candlesCaixa saidasDia margemCalc planoCalc mesCalc catWatch catMesMap contaMov isCaixa movs ' +
   'parseFrase rvCalc rvIR divSim divLista ORD metaCalc cenBase cenProj baseMes casaCalc pjMes filhoCalc progRet retroCalc semRev ' +
   'openRV openRVIR openCenarios openDividasPlano openCasa openPJ openPontos openFilhos openRetro openPrefs openFrase openSimCompra ' +
@@ -751,7 +751,29 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
         const z = T.fechMes(me, m1).dividas; await T.S.db.doc('lanc/zzfl').delete(); await T.S.db.doc('dividas/zzfd').delete(); await w(300);
         const rr = T.S.recs.find(x => x.ativo !== false && x.tipo === 'despesa' && !(+x.parcelas > 0) && (x.dono || me) === me && x.categoria), fc = rr ? T.fixCats(me).has(rr.categoria) : null, vm = rr ? T.varModel(me).cats.some(x => x.c === rr.categoria) : null;
         return { base: Math.round(base), z: Math.round(z), fc, vm } });
-      ok(Math.abs(r.z - r.base - 2964) <= 2 && (r.fc === null || (r.fc && !r.vm)), 'sobra oficial: parcela de dívida cadastrada não soma em dobro com o lançamento dela; categoria com conta fixa fica fora do variável', JSON.stringify(r)) }
+      ok(Math.abs(r.z - r.base - 2964) <= 2 && (r.fc === null || !r.fc || !r.vm), 'sobra oficial: parcela de dívida cadastrada não soma em dobro com o lançamento dela; categoria com conta fixa fica fora do variável', JSON.stringify(r)) }
+    { const r = await p.evaluate(async () => { const T = window.__T, me = T.ME(), cm = T.today().slice(0, 7), w = ms => new Promise(z => setTimeout(z, ms)), num = s => { const m = String(s).match(/([−-])?\s*R?\$?\s*([\d.]+)/); return m ? (m[1] ? -1 : 1) * +m[2].replace(/\./g, '') : NaN };
+        const out = {};
+        /* 2/3: conta fixa pequena numa categoria variável não vira categoria fixa; conta fixa que domina vira, e sai do acompanhamento */
+        const V = T.varModel(me), c = (V.cats.find(x => x.med > 50) || {}).c;
+        if (c) { await T.S.db.doc('recorrentes/zzr1').set({ tipo: 'despesa', categoria: c, valor: 1, desc: 'Clube teste', dia: 5, ativo: true, dono: me, inicio: T.ymAdd(cm, -3) + '-05' }); await w(400);
+          out.peq = T.fixCats(me).has(c); out.peqVar = T.varModel(me).cats.some(x => x.c === c);
+          await T.S.db.doc('recorrentes/zzr1').set({ tipo: 'despesa', categoria: c, valor: 999999, desc: 'Clube teste', dia: 5, ativo: true, dono: me, inicio: T.ymAdd(cm, -3) + '-05' }); await w(400);
+          out.grd = T.fixCats(me).has(c);
+          const cfg0 = JSON.parse(JSON.stringify(T.S.cfg || {})); await T.S.db.doc('config/app').set(Object.assign({}, T.S.cfg || {}, { plano: { [cm]: { cats: { [c]: 400 }, guardar: 0 } } })); await w(400);
+          out.acomp = T.planoAcomp(me, cm).rows.some(x => x.c === c);
+          await T.S.db.doc('config/app').set(cfg0); await T.S.db.doc('recorrentes/zzr1').delete(); await w(400) }
+        /* 4: selo do dia a dia mostra o valor que entra no caixa do mês, o mesmo da linha */
+        const X = T.mesFluxo(cm, me), P = T.cvPonte(me, cm), ch = T.premChip(me, cm);
+        out.pv = Math.round(Math.abs(X.Pv.cv || 0)); out.pt = P ? Math.round(P.tot) : null; out.ch = /no caixa do mês/.test(ch);
+        /* 6: composição em reais inteiros fecha com o saldo exibido */
+        out.arr = [T.ymAdd(cm, -1), cm, T.ymAdd(cm, 1)].map(ym => { const F = T.mesFluxo(ym, me), E = T.fluxoES(F), L = E.L.map(x => x[1]); return L.every(Number.isInteger) && E.ent - E.sai === Math.round(F.final) - Math.round(F.inicial) && L.reduce((a, b) => a + b, 0) === E.ent - E.sai });
+        out.fa = T.fechaArred([['a', 10.4], ['b', 10.4], ['c', -0.3]], 21);
+        /* 5: folga com colchão à vista */
+        const G = T.gastoLentes(me, cm); out.fol = Math.abs(G.folga - (G.FE.sobra - G.cz)) < .01;
+        return out });
+      ok((r.peq === undefined || (!r.peq && r.peqVar && r.grd && !r.acomp)) && (r.pt === null || Math.abs(r.pt - r.pv) <= 1) && (r.pt === null || r.ch) && r.arr.every(Boolean) && r.fa.reduce((a, x) => a + x[1], 0) === 21 && r.fol,
+        'ressalvas 29/12: conta fixa pequena não esconde a categoria; categoria fixa sai do acompanhamento; selo do dia a dia = linha do caixa; composição fecha em reais; folga = sobra − colchão', JSON.stringify(r)) }
     { const r = await p.evaluate(async () => { const T = window.__T, me = T.ME(), cm = T.today().slice(0, 7), w = ms => new Promise(z => setTimeout(z, ms));
         T.openPlano(cm); await w(500); const i = document.querySelector('.sheet [data-pc]'); i.value = '999999'; i.dispatchEvent(new Event('change')); await w(300);
         const ov = document.querySelector('.sheet .plov'), sv = document.querySelector('.sheet #pl-sv'), t0 = sv.textContent; sv.click(); await w(200); const t1 = document.querySelector('.sheet #pl-sv').textContent;
