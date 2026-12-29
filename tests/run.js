@@ -774,6 +774,17 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
         return out });
       ok((r.peq === undefined || (!r.peq && r.peqVar && r.grd && !r.acomp)) && (r.pt === null || Math.abs(r.pt - r.pv) <= 1) && (r.pt === null || r.ch) && r.arr.every(Boolean) && r.fa.reduce((a, x) => a + x[1], 0) === 21 && r.fol,
         'ressalvas 29/12: conta fixa pequena não esconde a categoria; categoria fixa sai do acompanhamento; selo do dia a dia = linha do caixa; composição fecha em reais; folga = sobra − colchão', JSON.stringify(r)) }
+    { const r = await p.evaluate(async () => { const T = window.__T, me = T.ME(), cm = T.today().slice(0, 7), w = ms => new Promise(z => setTimeout(z, ms)), num = s => { const m = String(s).match(/([−-])?\s*R?\$?\s*([\d.]+)(,\d+)?/); return m ? (m[1] ? -1 : 1) * (+m[2].replace(/\./g, '') + (m[3] ? +('0.' + m[3].slice(1)) : 0)) : NaN };
+        const out = {};
+        for (const ym of [cm, T.ymAdd(cm, 1)]) { T.openPlano(ym); await w(500); const i = document.querySelector('.sheet [data-pg]'); i.value = '100'; i.dispatchEvent(new Event('change')); await w(300);
+          const top = num(document.querySelector('.sheet .plh .big').innerText), sd = num(document.querySelector('.sheet .pls2 b').innerText); out[ym] = { top, sd, ok: Math.abs(top - 100 - sd) < .02 }; T.closeSheet(true); await w(300) }
+        location.hash = 'relatorios'; await w(400); const an = [...document.querySelectorAll('[data-rp="analises"]')].find(x => x.offsetParent); an && an.click(); await w(400); const rs = document.querySelector('[data-rp="resumo"]'); rs && rs.click(); await w(600);
+        const cards = [...document.querySelectorAll('#v-relatorios .card')].find(c => /Para onde foi/.test(c.innerText));
+        if (cards) { const tot = num(cards.querySelector('.aside').innerText), L = [...cards.querySelectorAll('.rsvv b')].map(b => num(b.innerText)); out.res = { tot, soma: L.reduce((a, b) => a + b, 0) } }
+        location.hash = 'inicio'; await w(500); const pc = document.querySelector('.hero .fxc.prem'); if (pc) { const cs = getComputedStyle(pc), hb = getComputedStyle(document.documentElement).getPropertyValue('--hero-ink').trim(); out.prem = { c: cs.color, ink: hb } }
+        return out });
+      const okP = Object.values(r).filter(x => x && x.top !== undefined).every(x => x.ok);
+      ok(okP && (!r.res || r.res.tot === r.res.soma) && (!r.prem || r.prem.c !== 'rgba(255, 255, 255, 0.8)'), 'plano: sem destino = sobra prevista − guardar; Resumo: linhas somam o total; selo do dia a dia usa a cor do topo', JSON.stringify(r)) }
     { const r = await p.evaluate(async () => { const T = window.__T, me = T.ME(), cm = T.today().slice(0, 7), w = ms => new Promise(z => setTimeout(z, ms));
         T.openPlano(cm); await w(500); const i = document.querySelector('.sheet [data-pc]'); i.value = '999999'; i.dispatchEvent(new Event('change')); await w(300);
         const ov = document.querySelector('.sheet .plov'), sv = document.querySelector('.sheet #pl-sv'), t0 = sv.textContent; sv.click(); await w(200); const t1 = document.querySelector('.sheet #pl-sv').textContent;
