@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const { fixture } = require('./fixture');
 
 const ROOT = path.join(__dirname, '..');
-const EXPOR = ('S ME premChip cvPonte fechaArred gastoLentes fechMes fixCats caixa90 auditCSV fluxoES taxaPoup planoAcomp planoSerie planoAtivo planoFimMes mesFluxo recV agendaPessoal dayIn ymAdd planoRecA recPlanavel fpaCalc varModel openCustoVida planoOf planoVarM projecao custoVida openPlano caixaMeses today openContaDet openConta cdiAA cmP share recPrevistos recIsento openCard openPagFat card perDados fatPagaD fatPaga fatParcial fatPagoV fatTotQ movs openPessoas divPerfil divCob simAvalia contaPadrao cardPick openCardPick openCardDet debtPlan openPrevista recN fpaCalc iniKpis mesCalc projecao realBal agendaPessoal custoVida mesFluxo balanco patrimonio naReserva reservaVal kpiVal livreDatas saudeData openLivre caixaLivre aPagar atrasos sdData openSaldoDet brl openFechamento openContaDet openContaDet fpaCalc rendInfer rcf rendAuto rendEst lst lancItems lstPanel openFechamento fechSave credGab openConferir contaPadrao gabId uiApply uiPush openMercado mktCalc mktLoad repFunnel repRun repRange repDef repTrf repChart acertoS0 acertoCaminho acertoLedger vRel openMenu toastOk delLancUndo fbWrap openRepDet rdCmp rdItems openLancView openCardDet closeAll confirmRec repararOrfaos openLanFiltros recV recVI lembDe openPrefs openLembretes ymAdd addD dayIn lastDay realBal saldoConta scopeContas fracOf mesFluxo agendaPessoal patrimonio balanco dividasAll ' +
+const EXPOR = ('S ME repCred repProt repAutoSalvar repPonteHTML premChip cvPonte fechaArred gastoLentes fechMes fixCats caixa90 auditCSV fluxoES taxaPoup planoAcomp planoSerie planoAtivo planoFimMes mesFluxo recV agendaPessoal dayIn ymAdd planoRecA recPlanavel fpaCalc varModel openCustoVida planoOf planoVarM projecao custoVida openPlano caixaMeses today openContaDet openConta cdiAA cmP share recPrevistos recIsento openCard openPagFat card perDados fatPagaD fatPaga fatParcial fatPagoV fatTotQ movs openPessoas divPerfil divCob simAvalia contaPadrao cardPick openCardPick openCardDet debtPlan openPrevista recN fpaCalc iniKpis mesCalc projecao realBal agendaPessoal custoVida mesFluxo balanco patrimonio naReserva reservaVal kpiVal livreDatas saudeData openLivre caixaLivre aPagar atrasos sdData openSaldoDet brl openFechamento openContaDet openContaDet fpaCalc rendInfer rcf rendAuto rendEst lst lancItems lstPanel openFechamento fechSave credGab openConferir contaPadrao gabId uiApply uiPush openMercado mktCalc mktLoad repFunnel repRun repRange repDef repTrf repChart acertoS0 acertoCaminho acertoLedger vRel openMenu toastOk delLancUndo fbWrap openRepDet rdCmp rdItems openLancView openCardDet closeAll confirmRec repararOrfaos openLanFiltros recV recVI lembDe openPrefs openLembretes ymAdd addD dayIn lastDay realBal saldoConta scopeContas fracOf mesFluxo agendaPessoal patrimonio balanco dividasAll ' +
   'acerto acertoLedger credGab gabId candlesCaixa saidasDia margemCalc planoCalc mesCalc catWatch catMesMap contaMov isCaixa movs ' +
   'parseFrase rvCalc rvIR divSim divLista ORD metaCalc cenBase cenProj baseMes casaCalc pjMes filhoCalc progRet retroCalc semRev ' +
   'openRV openRVIR openCenarios openDividasPlano openCasa openPJ openPontos openFilhos openRetro openPrefs openFrase openSimCompra ' +
@@ -427,7 +427,9 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
           const defs = [{ per: 'meses', n: 15, ref: 'lanc', grp: 'subcategoria', vis: 'barras', trf: true, carry: true, cats: cats.slice(0, 2) },
             { per: 'mes', ref: 'venc', grp: 'categoria', vis: 'barras', trf: true, carry: true },
             { per: 'meses', n: 3, ref: 'efet', grp: 'conta', vis: 'barras', trf: false },
-            { per: 'mes', ref: 'venc', grp: 'nenhum', vis: 'barras', trf: true, carry: false, orig: ['desp', 'rec'] }];
+            { per: 'mes', ref: 'venc', grp: 'nenhum', vis: 'barras', trf: true, carry: false, orig: ['desp', 'rec'] },
+            { per: 'mes', ref: 'venc', grp: 'categoria', vis: 'barras', trf: true, carry: true, abFat: true, protCats: cats.slice(0, 1) },
+            { per: 'meses', n: 2, ref: 'venc', grp: 'nenhum', vis: 'lista', trf: true, carry: false, abFat: true, protQ: 'a' }];
           for (const [j, d] of defs.entries()) for (const off of [-2, -1, 0, 1]) { const D = T.repDef({ def: d }), R = T.repRange(D, off), X = T.repRun(D, R), tag = j + '@' + off;
             if (!eq(X.tot, X.paid + X.open)) bad.push(tag + ' total≠pago+aberto');
             const div = document.createElement('div'); div.innerHTML = T.repChart(D, X, R); const rows = [...div.querySelectorAll('.rb2>div:not(.rbl):not(.rbt)')];
@@ -438,7 +440,11 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
               if (Tr.gr.length && !eq(sg, Tr.tot)) bad.push(tag + ' Σgrupos ' + sg + '≠transferir ' + Tr.tot);
               if (!eq(Tr.openPer + Tr.prevV + Tr.ab, Tr.tot)) bad.push(tag + ' transferir≠período+anteriores+abatimento');
               if (!eq(Tr.openPer, X.its.filter(x => !x.paid && x.kind !== 'abat').reduce((a, x) => a + X.sg(x), 0))) bad.push(tag + ' aberto do período inconsistente');
-              if (Tr.prev.some(x => x.ref >= R.ini)) bad.push(tag + ' anterior dentro do período') }
+              if (Tr.prev.some(x => x.ref >= R.ini)) bad.push(tag + ' anterior dentro do período');
+              if (!eq(Tr.P + Tr.base0, Tr.t0) || !eq(Tr.t0 + Tr.abMan - Tr.auto, Tr.tot)) bad.push(tag + ' ponte: bruto − abatimentos ≠ líquido');
+              if (Tr.auto > Math.max(Tr.base0 + Tr.abMan, 0) + .011) bad.push(tag + ' abatimento automático passou do sujeito a abatimento');
+              if (Tr.A && Tr.A.cred > .005 && !eq(Tr.auto + Tr.A.rest, Math.max(Tr.A.cred, Tr.auto))) bad.push(tag + ' crédito: aplicado + próxima quinzena ≠ disponível');
+              if (Tr.P && Tr.tot < Tr.P - .011 && Tr.tot >= 0) bad.push(tag + ' líquido menor que os protegidos') }
             const F = T.repFunnel(D, R, X), sgr = F.gr.reduce((q, g) => q + g[1], 0);
             if (!eq(F.tot, F.paid + F.open)) bad.push(tag + ' funil: total≠pago+aberto');
             if (F.gr.length && !eq(sgr, F.tot)) bad.push(tag + ' funil: Σgrupos ' + sgr + '≠total ' + F.tot);
@@ -446,6 +452,23 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
             if (!eq(F.open + F.ab, F.trf)) bad.push(tag + ' funil: aberto+abatimento≠final') }
           return bad });
         ok(!inv.length, 'relatórios: total = pago + aberto, Σ barras = total, Σ grupos = transferir = período + anteriores e funil (total → pago → aberto → transferir) fecha (vários filtros e meses)', inv.slice(0, 5).join('; ')) }
+      { const r = await p.evaluate(async () => { const T = window.__T, me = T.ME(), gid = T.gabId(), w = ms => new Promise(z => setTimeout(z, ms)); if (!gid) return { sem: true };
+          const c = T.S.cards.find(x => x.dono === me && x.ativo !== false); if (!c) return { sem: true };
+          const ref = await T.S.db.collection('lanc').add({ tipo: 'despesa', cartao: c.id, data: T.today(), valor: 300, desc: 'Compra comum teste abat', categoria: 'Mercado', tags: [], divisao: 'comum', criadoEm: new Date().toISOString() });
+          const conta = (T.S.contas.find(a => a.dono === me) || T.S.contas[0]).id;
+          const ref2 = await T.S.db.collection('lanc').add({ tipo: 'despesa', conta, data: T.today(), valor: 1000, desc: 'Prestação teste protegida', categoria: 'Dívidas', tags: [], divisao: 'pessoal', pend: true, criadoEm: new Date().toISOString() }); await w(500);
+          const m = T.movs().find(i => i.l.id === ref.id), due = m.due, de = due < T.today() ? due : T.today(), D = T.repDef({ def: { per: 'fixo', de, ate: T.dayIn(due.slice(0, 7), 31) > due ? T.dayIn(due.slice(0, 7), 31) : due, ref: 'venc', trf: true, carry: false, orig: ['desp'], abFat: true, protQ: 'Prestação teste' } });
+          const R = T.repRange(D, 0), X = T.repRun(D, R), Tr = T.repTrf(D, R, X), C = T.repCred(D, R), k = ref.id + ':1', it = C.ft.find(x => x.k === k);
+          const out = { half: it ? it.v : null, esp: +(300 * T.cmP(gid)).toFixed(2), protOk: Tr.prot.some(x => /Prestação teste/.test(x.desc)), auto: Tr.auto, P: Tr.P, tot: Tr.tot, base0: Tr.base0 };
+          const div = document.createElement('div'); div.innerHTML = T.repPonteHTML(D, R, X); out.ponte = /Ponte do repasse/.test(div.innerText) && /protegidos/.test(div.innerText) && /na fatura/.test(div.innerText);
+          const D0 = T.repDef({ def: Object.assign({}, D, { abFat: false, protQ: '' }) }), T0 = T.repTrf(D0, R, T.repRun(D0, R)); out.off = T0.auto === 0 && !T0.A && T0.P === 0 && Math.abs(T0.tot - (Tr.t0 + T0.abMan)) < .011;
+          const rr = { id: 'zzrep', nome: 'Teste abat', def: D }; const n0 = T.S.acertos.length; const apK = (Tr.A.itens.find(i => i.k === k) || { v: 0 }).v; out.apK = apK; await T.repAutoSalvar(rr, T.today(), R); await w(600);
+          const doc = T.S.acertos.find(x => x.auto && x.rel === 'zzrep'); out.doc = !!doc && doc.pago && Math.abs(doc.valor - Tr.auto) < .011 && (apK <= .005 || doc.itens.some(i => i.k === k)) && Math.abs(doc.itens.reduce((q, i) => q + i.v, 0) - doc.valor) < .02;
+          const C2 = T.repCred(D, R), it2 = C2.ft.find(x => x.k === k); out.depois = it2 ? it2.v : 0;
+          if (doc) await T.S.db.doc('acertos/' + doc.id).delete(); await T.S.db.doc('lanc/' + ref.id).delete(); await T.S.db.doc('lanc/' + ref2.id).delete(); await w(400);
+          return out });
+        ok(r.sem || (r.half !== null && Math.abs(r.half - r.esp) < .011 && r.protOk && r.P >= 1000 - .01 && r.tot >= r.P - .01 && r.auto > 0 && r.ponte && r.off && r.doc && Math.abs(r.depois - (r.half - r.apK)) < .011),
+          'repasse: parte comum da fatura abate automaticamente, item protegido transfere integral, ponte visível, desligar volta ao atual e o abatimento salvo não se repete', JSON.stringify(r)) }
       const arx = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); location.hash = 'lanc'; await w(200); location.hash = 'inicio'; await w(600);
         const b = [...document.querySelectorAll('#v-inicio .rvneed [data-asrev]')][0]; if (!b) return { sem: true }; const txt = b.innerText.replace(/\n/g, ' | '); b.click(); await w(500);
         const sh = document.querySelector('#overlay:not([hidden]) .sheet') || document.querySelector('.sheet'), r = { txt, tit: /Assinaturas para revisar/.test(document.querySelector('#overlay').innerText) ? 'Assinaturas para revisar' : '', n: sh.querySelectorAll('.arv').length, why: sh.querySelectorAll('.arvi').length, act: sh.querySelectorAll('.arva button').length }; window.__T.closeSheet(); await w(200); return r });
