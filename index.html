@@ -2462,6 +2462,31 @@ html.zm nav.tabs{zoom:var(--unz,1)}
 button.dli{width:100%;border:0;border-top:1px solid var(--hair);background:none;color:inherit;font:inherit;text-align:left}
 .pente{fill:var(--good)}.pfute{fill:none;stroke:var(--good);stroke-dasharray:2 2}.pvl{font-size:8.5px;fill:var(--muted);text-anchor:middle;font-variant-numeric:tabular-nums}.pvle{fill:var(--good)}.pvh{font-weight:700;fill:var(--ink)!important}
 .pfutI{display:inline-block;width:10px;height:10px;border:1.5px dashed var(--muted);border-radius:2px;margin-right:4px;vertical-align:middle}
+
+/* ===== Etapa 5 · preto, branco e um acento =====
+   fundo branco (claro) ou preto (escuro), texto preto, dourado só na ação principal e no estado ativo;
+   lista com divisória fina no lugar de cartão dentro de cartão; cor de categoria só no detalhe; nada cortado. */
+:root,:root[data-theme="light"]{--bg:#FFFFFF;--surface:#FFFFFF;--sunk:#F4F4F4;--tile:#F4F4F4;--line:#E4E4E4;--hair:#EFEFEF;--ink:#0A0A0A;--muted:#666666;--faint:#9E9E9E;--bar:#DCDCDC;--glass:rgba(255,255,255,.82);--shadow:none;--card-edge:transparent;--card-hl:transparent;--accent-soft:#F6EEDC}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#000000;--surface:#000000;--sunk:#121212;--tile:#121212;--line:#242424;--hair:#1A1A1A;--ink:#F5F5F5;--muted:#9A9A9A;--faint:#5E5E5E;--bar:#2A2A2A;--glass:rgba(0,0,0,.7)}}
+:root[data-theme="dark"]{--bg:#000000;--surface:#000000;--sunk:#121212;--tile:#121212;--line:#242424;--hair:#1A1A1A;--ink:#F5F5F5;--muted:#9A9A9A;--faint:#5E5E5E;--bar:#2A2A2A;--glass:rgba(0,0,0,.7)}
+body{background:var(--bg)}
+/* cartões das telas viram blocos de lista: sem fundo, sem sombra, divisória fina em cima */
+.view>.card,.view>section>.card,.plsec>.card{background:transparent!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;padding:18px 2px!important}
+.view>.card:first-child,.view>.chips+.card,.view>.chips+section>.card:first-of-type{border-top:0!important}
+/* só o número principal de cada tela continua em cartão */
+.view>.card .fxs,.view>.card .fxq,.plsec>.card .fxs,.plsec>.card .fxq{margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important}/* faixas roláveis não sangram mais (o bloco não tem recuo) */
+.view .isd,.view>.hero,.view>section>.hero,.view .fpa{background:var(--sunk)!important;border:0!important;border-radius:var(--r-lg,24px)!important;padding:20px!important;box-shadow:none!important}
+.view>.hero.hero2,.view .hero.hero2{background:var(--hero-bg)!important}
+/* dourado só para ação principal e estado ativo */
+.btn.primary,.hxp,.fab,nav.tabs .fab{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--accent-ink)!important;box-shadow:none!important}
+.lk,.ch .lk{color:var(--ink)!important;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.idv small{color:var(--ink)!important}
+.fab svg,nav.tabs .fab svg{stroke:var(--accent-ink)!important;color:var(--accent-ink)!important}
+/* cor de categoria fica no detalhe (folhas); na superfície, neutro */
+.view .cbub{background:var(--sunk)!important;color:var(--muted)!important}
+.view .cdot{background:var(--faint)!important}
+/* nada cortado nas linhas de lista: descrição e metadado quebram linha */
+.lxm small,.lxs b,.ulm strong,.ulm>small,.sxm strong,.sxp small,.cdm strong,.abm b,.wn b,.rkn,.latc b,.latc small,.dvsk small,.cc3 b,.hfc b,.fpac small,.fpac b,.cxm small,.cxm strong,.am small,.am strong{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
