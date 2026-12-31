@@ -7100,7 +7100,8 @@ function repProt(D){const C=D.protCats||[],Tg=(D.protTags||[]).map(norm),q=norm(
 /* quinzenas de abatimento de um relatório de transferência: as que começam dentro do período
    (só a quinzena escolhida na janela das faturas ou no acerto, quando houver uma) */
 function repKs(D,R){const q=D.fatJan==='q1'||D.fatJan==='q2'?D.fatJan:(D.acQ==='q1'||D.acQ==='q2'?D.acQ:'');const out=[];let k=perOf(R.ini);if(qDate(k)<R.ini)k=nextP(k);
-  for(let g=0;g<40&&qDate(k)<=R.fim;g++,k=nextP(k))if(!q||k.endsWith(q))out.push(k);return out}
+  for(let g=0;g<40&&qDate(k)<=R.fim;g++,k=nextP(k))if(!q||k.endsWith(q))out.push(k);
+  if(!out.length)out.push(perOf(R.ini,q||undefined));/* período sem início de quinzena: vale a quinzena em que ele começa */return out}
 function repJan(D,R){const K=repKs(D,R),q=D.fatJan==='q1'||D.fatJan==='q2'?D.fatJan:'';if(!K.length)return {ini:R.ini,fim:R.fim,lab:'período do relatório',K};
   return {ini:qDate(K[0]),fim:perEnd(K[K.length-1]),lab:K.length===1?'quinzena '+Q()[K[0].slice(8)].nome+' de '+qLabel(K[0]):K.length+' quinzenas',K}}
 /* quinzena de um abatimento registrado e ainda não descontado: a primeira transferência depois da data dele (na quinzena marcada, se houver); se já passou, a quinzena atual */
@@ -7272,7 +7273,7 @@ async function extPDF(E,fn,btn){if(btn)btn.disabled=true;try{const J=await loadJ
   {sec('Resumo');E.cab.forEach(c=>kv(c,c.k==='b'||c.k==='tot'?11.5:10));y+=1}
   if(E.div.length){sec('Divisão');E.div.forEach(c=>kv(c))}
   if(E.chart&&E.chart.cv){const w=W,h=w*E.chart.ar;brk(h+4);doc.addImage(E.chart.cv.toDataURL('image/png'),'PNG',L,y,w,h);y+=h+4}
-  if(E.ponte.length){sec('Ponte de cálculo');E.ponte.forEach(p=>{if(p.nota){para(p.l,L,W,8.5,false,MU);y+=1}else kv(p)})}
+  if(E.ponte.length){sec('Ponte de cálculo');E.ponte.forEach(p=>{if(p.nota){para(p.l,L,W,8.5,false,MU);y+=3}else kv(p)})}
   /* analítico */
   sec('Analítico');const cD=L,cDesc=L+24,wDesc=92,cSt=L+119,wSt=37;
   th=()=>{font(8,true,MU);doc.text('Datas',cD,y);doc.text('Descrição',cDesc,y);doc.text('Situação',cSt,y);doc.text('Valor',RX,y,{align:'right'});y+=1.5;doc.setDrawColor(215);doc.line(L,y,RX,y);y+=4.5};th();
