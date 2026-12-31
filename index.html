@@ -3499,7 +3499,7 @@ const acD=x=>isAbat(x)&&abForma(x)==='abat'?(x.pago?(x.pagoEm||x.data||''):''):(
 function credGab(excl){const me=ME(),gid=gabId();if(!gid)return {cred:0,gerado:0,aplicado:0};
   /* mesma base do relatório Acerto: soma das partes das compras comuns em aberto, menos o que já foi abatido */
   const L=acertoLedger(excl),ap=r2(sum(S.acertos.filter(x=>isAbat(x)&&!x.avulso&&x.para===me&&x.id!==excl),x=>+x.valor||0));return {cred:L.open,gerado:r2(L.open+ap),aplicado:ap}}
-async function abatPagar(ids,day,v){for(const id of ids){const x=S.acertos.find(a=>a.id===id);if(!x||(!!x.pago)===(v!==false))continue;const n=Object.assign({},x);delete n.id;if(v===false){n.pago=false;delete n.pagoEm}else{n.pago=true;n.pagoEm=day||today()}n.atualizadoEm=new Date().toISOString();await save('acertos',id,n)}}
+async function abatPagar(ids,day,v,ext){for(const id of ids){const x=S.acertos.find(a=>a.id===id);if(!x||(!!x.pago)===(v!==false))continue;const n=Object.assign({},x,ext||{});delete n.id;if(v===false){n.pago=false;delete n.pagoEm;delete n.rini}else{n.pago=true;n.pagoEm=day||today()}n.atualizadoEm=new Date().toISOString();await save('acertos',id,n)}}
 const abStat=x=>abForma(x)==='entrada'?`entrada na conta · ${fdate(x.data).slice(0,5)}`:x.pago?`descontado na transferência de ${fdate(x.pagoEm||x.data).slice(0,5)}`:'desconta na próxima transferência';
 function openAbater(sug,q,onDone,o){o=o||{};const me=ME(),gid=gabId(),ed=o.doc||null,gn=esc(P(gid).nome.split(' ')[0]);
   const L=acertoLedger(ed&&ed.id),C=credGab(ed&&ed.id),op=L.its.filter(x=>x.rest>.005);
@@ -6925,7 +6925,7 @@ function repFonte(D,R){
         sub2:eu?`a parte das compras comuns pagas por ${P(gid).nome.split(' ')[0]}`:'abate: a parte das compras comuns pagas por você'})}}}
       if(k===end)break;k=nextP(k)}
     {let LG=null;const comp=x=>{LG=LG||acertoLedger();const a=LG.its.filter(i=>i.quit.some(z=>z.ab===x.id)).map(i=>({desc:i.desc,d:i.d,v:r2(sum(i.quit.filter(z=>z.ab===x.id),z=>z.v))}));return a.length?a:(x.itens||[]).map(i=>({desc:i.desc||'Compra comum',d:i.d||'',v:+i.v||0}))};
-    S.acertos.filter(x=>isAbat(x)&&abForma(x)==='abat'&&(D.acQ==='ambas'||!x.q||x.q===D.acQ)).forEach(x=>{const pg=!!x.pago;let dv=pg?(x.pagoEm||x.data):x.data;
+    S.acertos.filter(x=>isAbat(x)&&abForma(x)==='abat'&&(D.acQ==='ambas'||!x.q||x.q===D.acQ)).forEach(x=>{const pg=!!x.pago;let dv=pg?(x.rini||x.pagoEm||x.data):x.data;/* descontado num fechamento: fica no período que ele fechou */
       if(!pg&&D.trf){const kb=abatK(x);if(!repKs(D,R).includes(kb))return;dv=qDate(kb)<R.ini?R.ini:qDate(kb)}/* pendente pertence a uma quinzena só */
       else if(!pg&&dv<R.ini&&R.ini<=T)dv=R.ini;if(dv<R.ini||dv>R.fim)return;
       out.push({key:'ab:'+x.id,kind:'abat',tipo:'acerto',abat:x,comp:comp(x),desc:x.desc||'Abatimento de compras comuns',v:-(+x.valor||0),cat:'Acerto do casal',sub:'',tags:[],conta:x.conta||'',cartao:'',div:'comum',para:gid,recor:'avulso',dl:dv,dv,de:pg?dv:'',paid:pg,payable:false,sub2:abStat(x)})})}}
@@ -7067,7 +7067,7 @@ function repFunnelHTML(D,R,X,r,Pv,late){
 function repDashHTML(r){
   if(isAcRep(r))return acertoDashHTML(r);
   const D=repDef(r),R=repRange(D,ROFF),X=repRun(D,R),Pv=repRun(D,repRange(D,ROFF-1)),pp=X.tot>.005?Math.min(Math.max(X.paid/X.tot,0),1):0,dlt=X.tot-Pv.tot,gn=P(gabId()).nome.split(' ')[0];
-  const grps={};X.its.forEach(x=>{const k=repGroupKey(D,x);(grps[k]=grps[k]||[]).push(x)});const GK=Object.keys(grps).sort((a,b)=>(a==='Abatimento')-(b==='Abatimento'));const gLab=k=>k||(GK.includes('Abatimento')?'A transferir':'');
+  const grps={};X.its.forEach(x=>{const k=repGroupKey(D,x);(grps[k]=grps[k]||[]).push(x)});const GK=Object.keys(grps).sort((a,b)=>(a==='Abatimento')-(b==='Abatimento'));const gLab=k=>k||(GK.includes('Abatimento')?'Itens do período':'');
   const late=X.its.filter(x=>!x.paid&&x.dv<today()&&x.kind!=='card').length;
   const abRow=x=>`<div class="gli abg ${x.paid?'on':''}"><span class="gck gx" aria-hidden="true">${x.paid?ic('check'):''}</span><button type="button" class="glb" data-rab="${esc(x.abat.id)}"><span class="cbub sm" style="--cb:var(--good)">${ic('swap')}</span><span class="glm"><b>Abatimento</b><small>${esc(x.sub2)} · ${x.comp.length} compra${x.comp.length===1?'':'s'}</small></span><b class="n pos">−${brl(Math.abs(x.v))}</b><span class="go">›</span></button></div>${x.comp.length?`<div class="abcomp">${x.comp.map(c=>`<span><i>${esc(c.desc)}</i><small>${c.d?fdate(c.d).slice(0,5):''}</small><b class="n">${brl(c.v)}</b></span>`).join('')}</div>`:''}`;
   const row=x=>{if(x.kind==='abat')return abRow(x);const i=X.its.indexOf(x),can=x.payable&&(x.kind==='lanc'||x.kind==='prev'||x.kind==='acerto');return `<div class="gli ${x.paid?'on':''}">${can?`<button type="button" class="gck" data-rk2="${i}" role="checkbox" aria-checked="${x.paid}" aria-label="${x.paid?'Pago':'Marcar como pago'}: ${esc(x.desc)}">${ic('check')}</button>`:`<span class="gck gx" aria-hidden="true">${x.kind==='card'?ic('card'):x.kind==='transf'?ic('swap'):''}</span>`}<button type="button" class="glb" data-ro="${i}">${catBubble(x.cat,'sm')}<span class="glm"><b>${esc(descSemParc(x.desc))} ${parcBadge(x.desc)}</b><small>${repStatus(x)}</small></span><b class="n ${X.sg(x)<0?'pos':''}">${X.sg(x)<0?'−':''}${brl(Math.abs(x.v))}</b><span class="go">›</span></button></div>`};
@@ -7084,9 +7084,9 @@ function repDashHTML(r){
     ${X.its.some(x=>x.payable&&!x.paid)?`<div class="gpd"><label for="gpd">Pago em</label><input id="gpd" type="date" value="${today()}"><span>✓ marca rápido · toque no item para ver ou editar</span></div>`:''}
     ${(()=>{if(!D.trf)return '';const T=repTrf(D,R,X);return T.prev.length?`<div class="rgh rgprev"><b>Pendentes de antes do período</b><span class="n">${brl(T.prevV)}</span></div><p class="note">Entram no “Transferir” porque ainda não foram pagos. Desligue em Editar › “Somar o que ficou em aberto nos meses anteriores”.</p><div class="gl">${moreH(T.prev.sort((a,b)=>a.ref.localeCompare(b.ref)).map(x=>`<div class="gli"><span class="gck gx" aria-hidden="true">${x.kind==='card'?ic('card'):''}</span><button type="button" class="glb" ${x.l?`data-rpl="${esc(x.l.id)}"`:''}>${catBubble(x.cat,'sm')}<span class="glm"><b>${esc(descSemParc(x.desc))} ${parcBadge(x.desc)}</b><small>${fdate(x.ref).slice(0,5)} · ${repStatus(x)}</small></span><b class="n">${brl(Math.abs(x.v))}</b><span class="go">›</span></button></div>`),5,'rgprev')}</div>`:''})()}
     ${X.its.length?GK.map(k=>`${gLab(k)?`<div class="rgh ${k==='Abatimento'?'rgab':''}"><b>${esc(gLab(k))}</b><span class="n">${sum(grps[k],X.sg)<0?'−':''}${brl0(Math.abs(sum(grps[k],X.sg)))}</span></div>`:''}<div class="gl">${grps[k].map(row).join('')}</div>`).join(''):'<p class="note" style="padding:12px 0">Nenhum lançamento com estes filtros neste período.</p>'}
-    <div class="gtot"><span>Pago <b class="n pos">${brl(X.paid)}</b></span><span>Em aberto <b class="n ${X.open>.005?'neg':''}">${brl(X.open)}</b></span><span>Total <b class="n">${brl(X.tot)}</b></span></div>
+    ${D.trf?(()=>{const T=repTrf(D,R,X);return `<div class="gtot"><span>Pago <b class="n pos">${brl(X.paid)}</b></span><span>Abatimentos <b class="n pos">${T.ab<-.005?'−':''}${brl(Math.abs(T.ab))}</b></span><span>${T.tot<-.005?'A receber':'A transferir'} <b class="n">${brl(Math.abs(T.tot))}</b></span></div>`})():`<div class="gtot"><span>Pago <b class="n pos">${brl(X.paid)}</b></span><span>Em aberto <b class="n ${X.open>.005?'neg':''}">${brl(X.open)}</b></span><span>Total <b class="n">${brl(X.tot)}</b></span></div>`}
     <div class="exsc"><label for="rexs">Exportar</label><select id="rexs">${REXO.map(([v,l])=>`<option value="${v}" ${REXS===v?'selected':''}>${l}</option>`).join('')}</select></div>
-    <div class="gact">${X.its.some(x=>x.payable&&!x.paid&&(x.kind==='lanc'||x.kind==='prev'||x.kind==='acerto'))?`<button class="btn primary" type="button" id="rpall">${ic('check')} Pagar em aberto</button>`:X.its.some(x=>x.kind==='acitem'&&!x.paid)?`<button class="btn primary" type="button" data-racq="${esc(X.its.find(x=>x.kind==='acitem'&&!x.paid).acerto)}">${ic('check')} Acertar quinzena</button>`:''}<button class="btn" type="button" id="rext">Extrato</button><button class="btn" type="button" id="gtx">Texto</button><button class="btn" type="button" id="gim">Imagem</button><button class="btn" type="button" id="gpf">PDF</button></div>
+    <div class="gact">${X.its.some(x=>x.payable&&!x.paid&&(x.kind==='lanc'||x.kind==='prev'||x.kind==='acerto'))?(D.trf?`<button class="btn primary rfch" type="button" id="rpfch">${ic('check')} ${esc(repFecharLab(D,R,X))}</button>`:`<button class="btn primary" type="button" id="rpall">${ic('check')} Pagar em aberto</button>`):X.its.some(x=>x.kind==='acitem'&&!x.paid)?`<button class="btn primary" type="button" data-racq="${esc(X.its.find(x=>x.kind==='acitem'&&!x.paid).acerto)}">${ic('check')} Acertar quinzena</button>`:''}<button class="btn" type="button" id="rext">Extrato</button><button class="btn" type="button" id="gtx">Texto</button><button class="btn" type="button" id="gim">Imagem</button><button class="btn" type="button" id="gpf">PDF</button></div>
   </div>`;
 }
 /* campo de transferência: em aberto no período + (opcional) o que ficou em aberto antes, por grupo */
@@ -7162,7 +7162,11 @@ function repTrf(D,R,X){const B=repTrfBase(D,R,X),{its,prev,all,sg,t0,isP,prot,P,
   return {tot,pos,neg,ab:r2(abE-auto),abMan:abE,auto,A,t0,P,prot,base0,prev,prevV:r2(sum(prev,sg)),openPer:r2(sum(its.filter(x=>x.kind!=='abat'),sg)),gr:Object.entries(gr).filter(([k,v])=>Math.abs(v)>.005).sort((a,b)=>b[1]-a[1])}}
 /* ponte do repasse: bruto → protegidos → abatimentos → líquido, e o crédito que passa adiante */
 /* ponte do repasse em linhas: a mesma na tela, no extrato e nas exportações */
-function repPonteL(D,R,X,T){T=T||repTrf(D,R,X);const gn=P(gabId()).nome.split(' ')[0]||'',A=T.A,L=[],dsp=(ap,c)=>Math.abs(ap-c)>.005?` · aplicado ${brl(ap)} de ${brl(c)}`:'',fd=d=>fdate(d).slice(0,5);
+function repPonteL(D,R,X,T){T=T||repTrf(D,R,X);const gn=P(gabId()).nome.split(' ')[0]||'',A=T.A,L=[],
+  pg=X.its.filter(x=>x.paid&&x.kind!=='abat'),pa=X.its.filter(x=>x.paid&&x.kind==='abat');
+  if(Math.abs(T.t0)<.005&&pg.length){const b=r2(sum(pg,X.sg)),a=r2(sum(pa,X.sg)),dt=pg.map(x=>x.de).filter(Boolean).sort().pop();
+    return [{nota:true,l:`Período fechado${dt?' em '+fdate(dt):''}: nada mais a transferir.`},{l:'Bruto pago',v:b},...(pa.length?[{l:'Abatimentos descontados',v:a,sub:pa.map(x=>(x.abat&&x.abat.desc)||'Abatimento').join(' · '),comp:pa.flatMap(x=>(x.comp||[]).map(c=>({desc:c.desc,d:c.d,v:-Math.abs(c.v)})))}]:[]),{l:'Transferido',v:r2(b+a),k:'tot'}]}
+  const dsp=(ap,c)=>Math.abs(ap-c)>.005?` · aplicado ${brl(ap)} de ${brl(c)}`:'',fd=d=>fdate(d).slice(0,5);
   const cmp=arr=>arr.filter(x=>Math.abs(x.ap)>.005).map(x=>({desc:x.desc+(x.fat?' · '+x.fat:'')+(x.de?' · sobra de '+qLabel(x.de):''),d:x.d,v:-x.ap}));
   const onde=A&&A.K&&A.K.length===1?' · reservado para a quinzena de '+qLabel(A.K[0]):'';
   L.push({l:'Total bruto do período',v:r2(T.t0-T.prevV),sub:T.prevV?'só os itens do período':''});
@@ -7179,9 +7183,9 @@ function repPonteL(D,R,X,T){T=T||repTrf(D,R,X);const gn=P(gabId()).nome.split(' 
       L.push({l:'Parte de '+gn+' · '+F.fat,v:-ap,sub:why.join(' · ')+(ap>.005?onde:''),comp:cmp(arr).map(c=>Object.assign(c,{desc:c.desc.replace(' · '+F.fat,'')}))})})}
   L.push({l:T.tot<-.005?gn+' te devolve':'Líquido a transferir',v:T.tot,sub:T.prevV?`inclui ${brl(T.prevV)} de pendentes de antes do período`:'',k:'tot'});
   if(A&&A.rest>.005)L.push({l:'Crédito para a próxima quinzena',v:A.rest,sub:'não coube neste repasse; entra uma vez como crédito trazido da quinzena seguinte',k:'mu'});
-  if(A&&A.ap>.005)L.push({nota:true,l:'O crédito acima fica reservado para esta quinzena e não aparece em outra. Ao marcar o repasse como pago (Pagar em aberto), as compras são baixadas do acerto.'});
+  if(A&&A.ap>.005)L.push({nota:true,l:'O crédito acima fica reservado para esta quinzena e não aparece em outra. Ao fechar a quinzena (botão Transferir… e fechar), as compras são baixadas do Acerto.'});
   return L}
-function repPonteHTML(D,R,X){if(!D.trf)return '';const T=repTrf(D,R,X);if(!T.A&&!T.prot.length&&!(Math.abs(T.abMan)>.005)&&!T.prevV)return '';
+function repPonteHTML(D,R,X){if(!D.trf)return '';const T=repTrf(D,R,X);if(!T.A&&!T.prot.length&&!(Math.abs(T.abMan)>.005)&&!T.prevV&&!(Math.abs(T.t0)<.005&&X.its.some(x=>x.paid)))return '';
   return `<div class="rpnw"><h3>Ponte do repasse</h3>${repPonteL(D,R,X,T).map(p=>p.nota?`<p class="rpnj">${esc(p.l)}</p>`:`<div class="rpn ${p.k==='tot'?'tot':p.k==='mu'?'mu':''}"><span>${esc(p.l)}${p.sub?`<small>${esc(p.sub)}</small>`:''}${xtCompH(p.comp)}</span><b class="n">${xtV(p.v)}</b></div>`).join('')}</div>`}
 const xtCompH=c=>c&&c.length?`<details class="xtcd"><summary>${c.length} compra${c.length===1?'':'s'}</summary>${c.map(z=>`<small class="xtcp">↳ ${esc(z.desc)}${z.d?' · '+fdate(z.d):''} · ${xtV(z.v)}</small>`).join('')}</details>`:'';
 /* ---------- extrato: padrão único de qualquer relatório (tela, texto, imagem e PDF saem do mesmo modelo) ----------
@@ -7322,10 +7326,32 @@ async function extCanvas(E){const W=1080,pad=72,F="Geist, -apple-system, 'Segoe 
   paint();const H=Math.ceil(y);cv.width=W;cv.height=H;dry=false;c.fillStyle=C.card;c.fillRect(0,0,W,H);paint();
   return await new Promise((ok,ko)=>cv.toBlob(b=>b?ok(b):ko(new Error('blob')),'image/png'))}
 const repS0=(r,X,R,T)=>({title:repDef(r).trf?('Transferir'+(r.destino?' para '+r.destino:'')):r.nome,lab:`${r.nome} · ${R.lab}`,w:R.fim,items:X.its.map(x=>({desc:x.kind==='abat'?(x.abat&&x.abat.desc?x.abat.desc+' · '+x.sub2:'Abatimento · '+x.sub2):x.desc,v:X.sg(x),paid:x.paid,pagoEm:x.de,due:x.dv,cat:x.kind==='abat'?'Abatimento':x.cat,tags:x.tags,acerto:x.acerto,comp:x.comp,abat:x.kind==='abat'})).concat(T&&T.prev.length?T.prev.map(x=>({desc:x.desc+' (pendente de '+ymS(x.ref.slice(0,7))+')',v:X.sg(x),paid:false,due:x.dv,cat:x.cat,tags:x.tags,acerto:x.acerto})):[]).concat(T&&T.auto>.005?[{desc:'Abatimento automático · faturas e compras comuns',v:-T.auto,paid:false,due:R.fim,cat:'Abatimento',tags:[],abat:true,comp:T.A.itens.map(i=>({desc:i.desc,d:i.d,v:i.v}))}]:[]),tot:X.tot+(T?T.prevV:0),paid:X.paid,open:T?T.tot:X.open});
+/* fechar a quinzena: um botão só, com o líquido da ponte no rótulo */
+function repFecharLab(D,R,X){const T=repTrf(D,R,X),K=repKs(D,R),q=K.length===1?'a quinzena':'o período',gn=P(gabId()).nome.split(' ')[0]||'';
+  return T.tot>.005?`Transferir ${brl(T.tot)} e fechar ${q}`:T.tot<-.005?`Receber ${brl(-T.tot)} de ${gn} e fechar ${q}`:`Fechar ${q} · nada a transferir`}
+function openFechar(r,R,day0,onDone){const D=repDef(r),X=repRun(D,R),T=repTrf(D,R,X),gn=P(gabId()).nome.split(' ')[0]||'',K=repKs(D,R);
+  const pay=X.its.filter(x=>x.payable&&!x.paid&&(x.kind==='lanc'||x.kind==='prev'||x.kind==='acerto')),abM=X.its.filter(x=>x.kind==='abat'&&!x.paid),A=T.A;
+  const ln=(l,v,sub,k)=>`<div class="xtl ${k||''}"><span>${esc(l)}${sub?`<small>${esc(sub)}</small>`:''}</span><b class="n">${xtV(v)}</b></div>`;
+  const cp=(arr,sig)=>arr.map(z=>`<small class="xtcp">↳ ${esc(z.desc)}${z.d?' · '+fdate(z.d):''} · ${xtV(sig*z.v)}</small>`).join('');
+  const comp=A?A.itens:[],lab=repFecharLab(D,R,X);
+  openSheet(`<h2>${K.length===1?'Fechar a quinzena de '+esc(qLabel(K[0])):'Fechar o período'}</h2><p class="note">${esc(r.nome)} · ${esc(R.lab)}. Confira antes de gravar: nada é registrado até você confirmar.</p>
+    <div class="xtc">${ln('Bruto a transferir',r2(T.t0-T.prevV))}${T.prevV?ln('Pendentes de antes do período',T.prevV,'','mu'):''}${T.prot.length?ln('Protegidos · transferem integral',T.P,T.prot.map(x=>descSemParc(x.desc)).join(' · '),'mu'):''}
+      ${abM.map(x=>`<div class="xtl"><span>Abatimento registrado<small>${esc((x.abat&&x.abat.desc)||'Abatimento')}</small>${cp(x.comp||[],1)}</span><b class="n">${xtV(X.sg(x))}</b></div>`).join('')}
+      ${Math.abs(T.abMan-sum(abM,X.sg))>.005?ln('Ajuste do abatimento registrado',r2(T.abMan-sum(abM,X.sg)),'só cabe o que é sujeito a abatimento; o resto continua como crédito'):''}
+      ${A&&A.ap>.005?`<div class="xtl"><span>Crédito reservado para ${K.length===1?'esta quinzena':'este período'}<small>${comp.length} compra${comp.length===1?'':'s'} · baixadas do Acerto ao confirmar</small>${cp(comp,-1)}</span><b class="n">${xtV(-A.ap)}</b></div>`:''}
+      ${ln(T.tot<-.005?gn+' te devolve':'Líquido a transferir',T.tot,'','tot')}
+      ${A&&A.rest>.005?ln('Crédito para a próxima quinzena',A.rest,'não coube neste repasse','mu'):''}</div>
+    <p class="note">${pay.length} ite${pay.length===1?'m será marcado':'ns serão marcados'} como pago${pay.length===1?'':'s'}${abM.length?`, ${abM.length} abatimento${abM.length===1?'':'s'} registrado${abM.length===1?'':'s'} será${abM.length===1?'':'ão'} descontado${abM.length===1?'':'s'}`:''}${A&&A.ap>.005?` e ${comp.length} compra${comp.length===1?'':'s'} comum${comp.length===1?'':'s'} sai${comp.length===1?'':'em'} do Acerto em aberto`:''}.</p>
+    <div class="field"><label for="fc-d">Pago em</label><input id="fc-d" type="date" value="${day0||today()}"></div>
+    <div class="gact"><button class="btn" type="button" data-close>Cancelar</button><button class="btn primary" type="button" id="fc-ok">${ic('check')} ${esc(lab)}</button></div>`,sh=>{
+    const ok=sh.querySelector('#fc-ok');ok.onclick=async()=>{ok.disabled=true;const day=sh.querySelector('#fc-d').value||today();try{
+      await repAutoSalvar(r,day,R);for(const x of pay)await repPay(x,true,day,r.nome);await abatPagar(abM.map(x=>x.abat.id),day,true,{rini:R.ini,rel:r.id});
+      closeSheet(true);toast(`Quinzena fechada · ${T.tot<0?'−':''}${brl(Math.abs(T.tot))} em ${fdate(day).slice(0,5)}`);if(onDone)onDone()}catch(err){toast(writeErr(err));ok.disabled=false}};
+    const c=sh.querySelector('[data-close]');if(c)c.onclick=()=>closeSheet()})}
 /* registra o abatimento automático do repasse (uma vez), com a composição, como já descontado na transferência */
 async function repAutoSalvar(r,day,R0){const D=repDef(r);if(!D.trf||!D.abFat||!gabId())return;const R=R0||repRange(D,ROFF),X=repRun(D,R),T=repTrf(D,R,X);if(!(T.auto>.005))return;
   const it=X.its.find(x=>!x.paid&&x.payable&&(x.conta||(x.l&&x.l.conta))),ct=(it&&(it.conta||it.l.conta))||((S.contas.find(a=>a.padrao)||{}).id)||'';
-  const doc={tipo:'abat',forma:'abat',auto:true,rel:r.id,de:gabId(),para:ME(),valor:r2(T.auto),data:day,pago:true,pagoEm:day,conta:ct,q:D.acQ&&D.acQ!=='ambas'?D.acQ:'',desc:'Abatimento automático · '+r.nome,itens:T.A.itens.map(i=>({k:i.k,v:r2(i.v),desc:i.desc,d:i.d})),criadoEm:new Date().toISOString()};
+  const doc={tipo:'abat',forma:'abat',auto:true,rel:r.id,rini:R.ini,de:gabId(),para:ME(),valor:r2(T.auto),data:day,pago:true,pagoEm:day,conta:ct,q:D.acQ&&D.acQ!=='ambas'?D.acQ:'',desc:'Abatimento automático · '+r.nome,itens:T.A.itens.map(i=>({k:i.k,v:r2(i.v),desc:i.desc,d:i.d})),criadoEm:new Date().toISOString()};
   await S.db.collection('acertos').add(doc)}
 async function repPay(x,paid,day,nome){
   if(x.kind==='acerto')return gabSetPaid({acerto:x.acerto,rel:nome},paid,day);
@@ -7378,13 +7404,15 @@ function wireRep(el){
     document.querySelectorAll('body>.acsel').forEach(x=>x.remove());const bar=el.querySelector('.acsel');if(bar)document.body.appendChild(bar)}wireExp(el,'acx',acertoS0,'acerto-'+ACXS+'-'+today());{const q=el.querySelector('#acxs');if(q)q.onchange=()=>{ACXS=q.value;LSset('pt-acxs',ACXS)}}el.querySelectorAll('.rdash .cdi[data-l]').forEach(b=>b.onclick=()=>openLanc(S.lanc.find(l=>l.id===b.dataset.l)));{const a2=el.querySelector('#ac-ab');if(a2)a2.onclick=()=>openAbater(credGab().cred,'',()=>renderView())}
   {const ab=el.querySelector('#rd-ab');if(ab)ab.onclick=()=>{const D=repDef(r),R=repRange(D,ROFF),X=repRun(D,R),T=repTrf(D,R,X);openAbater(Math.max(T.tot,0),D.acQ&&D.acQ!=='ambas'?D.acQ:'',()=>renderView())}}
   const day=()=>{const v=el.querySelector('#gpd');return v&&v.value||today()};
-  el.querySelectorAll('[data-rk2]').forEach(c=>c.onclick=async()=>{const x=X.its[+c.dataset.rk2],to=!x.paid;if(!to&&x.kind==='prev')return;c.disabled=true;c.parentElement.classList.toggle('on',to);try{await repPay(x,to,day(),r.nome);if(to&&!X.its.some(y=>y!==x&&PK(y)&&!y.paid))await abatPagar(abIds(),day());toast(to?'Marcado como pago':'Voltou para em aberto')}catch(err){toast(writeErr(err));c.parentElement.classList.toggle('on',!to);c.disabled=false}});
+  el.querySelectorAll('[data-rk2]').forEach(c=>c.onclick=async()=>{const x=X.its[+c.dataset.rk2],to=!x.paid;if(!to&&x.kind==='prev')return;
+    if(to&&D.trf&&!X.its.some(y=>y!==x&&PK(y)&&!y.paid)){openFechar(r,R,day(),()=>renderView());return}/* último item do repasse: fecha a quinzena inteira, com confirmação */c.disabled=true;c.parentElement.classList.toggle('on',to);try{await repPay(x,to,day(),r.nome);if(to&&!D.trf&&!X.its.some(y=>y!==x&&PK(y)&&!y.paid))await abatPagar(abIds(),day());toast(to?'Marcado como pago':'Voltou para em aberto')}catch(err){toast(writeErr(err));c.parentElement.classList.toggle('on',!to);c.disabled=false}});
   el.querySelectorAll('[data-ro]').forEach(b=>b.onclick=()=>{const x=X.its[+b.dataset.ro];
     if(x.kind==='acerto'||x.kind==='acitem')openAcerto(x.acerto);else if(x.kind==='prev')openPagarG({prev:x.prev,desc:x.desc,v:x.v,due:x.dv,paid:false,cat:x.cat});else if(x.kind==='div')openDividaDet(x.d);else if(x.l){x.l.pend?openPagar(x.l):openLancView?openLancView(x.l):openLanc(x.l)}});
   el.querySelectorAll('[data-racq]').forEach(b=>b.onclick=()=>openAcerto(b.dataset.racq));
   el.querySelectorAll('[data-rpl]').forEach(b=>b.onclick=()=>{const l=S.lanc.find(z=>z.id===b.dataset.rpl);if(l)openLancView(l)});
   el.querySelectorAll('[data-rab]').forEach(b=>b.onclick=()=>{const d=S.acertos.find(a=>a.id===b.dataset.rab);if(d)(d.avulso?abAvulso(d):openAbater(0,'',()=>renderView(),{doc:d}))});
   const abIds=()=>X.its.filter(x=>x.kind==='abat'&&!x.paid).map(x=>x.abat.id),PK=x=>x.payable&&(x.kind==='lanc'||x.kind==='prev'||x.kind==='acerto');
+  {const f=el.querySelector('#rpfch');if(f)f.onclick=()=>openFechar(r,R,day(),()=>renderView())}
   const all=el.querySelector('#rpall');if(all)all.onclick=async()=>{all.disabled=true;try{await repAutoSalvar(r,day());for(const x of X.its.filter(x=>x.payable&&!x.paid&&(x.kind==='lanc'||x.kind==='prev'||x.kind==='acerto')))await repPay(x,true,day(),r.nome);await abatPagar(abIds(),day());toast('Pago em '+fdate(day()).slice(0,5))}catch(err){toast(writeErr(err));all.disabled=false}};
   const RS={lines:[],ending:[],nextWs:[]};let S0,RX=R;
   const mkS0=()=>{const n={per:1,m3:3,m6:6,m12:12}[REXS];let RR=R;
