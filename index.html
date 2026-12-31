@@ -3083,6 +3083,7 @@ div.sbdr{cursor:default}.sbdf{font-weight:650}.sbdf b{font-size:17px}.sbds .sbdr
 /* etapa 3: navegação e resumo de uma linha */
 .isd .isdh{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}.isdv{font-size:34px;font-weight:700;letter-spacing:-.02em;margin:2px 0 12px}.isdg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);margin-bottom:8px}.isdg span{display:grid;gap:2px;font-size:11.5px;color:var(--muted)}.isdg b{font-size:15px;color:var(--ink,inherit)}.isdg b.pos{color:var(--good)}.isdg b.neg{color:var(--crit)}.eyeb{border:0;background:none;color:var(--muted);padding:4px}.eyeb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .idr{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:11px 0;border:0;border-top:1px solid var(--hair);background:none;text-align:left;color:inherit;font:inherit}.idr:first-of-type{border-top:0}.idm{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}.idm b{font-size:14.5px;font-weight:600}.idm small{font-size:12px;color:var(--muted)}.idr.late .idm small{color:var(--crit)}.idv{display:grid;justify-items:end;gap:2px;white-space:nowrap}.idv b{font-size:14.5px}.idv small{font-size:12px;color:var(--accent);font-weight:600}.idok{margin:4px 0}
+.plsec{display:grid;gap:inherit;row-gap:14px;min-width:0}.plsec>.dch{margin-bottom:0}
 .topd[hidden],#topaj[hidden]{display:none!important}.ajl{display:grid}
 .lx1{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;padding:10px 2px 12px;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--hair);margin-bottom:12px}
 .lx1{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px!important;padding:8px 2px 12px!important}
@@ -5589,29 +5590,30 @@ function iniGastoMini(X){let G;try{G=gastoLentes(X.me,X.ym)}catch(e){return ''}i
   const v=G.L.orc[p],lv=r2(G.livre(p)),uso=lv>0?G.usado/lv:(G.usado>0?9:0),st=v<0?'stop':uso>G.ritmo*1.1&&uso>.5?'atencao':'ok';
   return `<div class="card gmc" data-fc="1" data-sum="Resta do orçamento|${v<0?'−'+brl0(-v):brl0(v)}"><div class="ch"><h2>Orçamento do mês <button class="gq" type="button" data-gq="glossário" aria-label="O que significa">?</button></h2><button class="lk" type="button" data-go="decidir">Decidir ›</button></div>
     <button type="button" class="gm1" data-gmk="orc"><span class="gmg">${gaugeSVG(Math.min(uso,1.3),G.ritmo,st)}</span><span><small>Resta do orçamento</small><b class="n ${v<0?'neg':''}">${v<0?'−'+brl0(-v):brl0(v)}</b><em>${lv>0?Math.round(uso*100)+'% usado · ':''}${Math.round(G.ritmo*100)}% do mês passou</em></span></button></div>`}
-function vDecidir(){
-  const el=$('#v-decidir');if(!ready()){el.innerHTML=loading();return}
-  const me=ME(),t=today(),ym=t.slice(0,7),X={me,t,ym,saldo:realBal(me,t),M:mesCalc(ym,me),F:mesFluxo(ym,me)};
-  if(!RPGO)RP='gastar';let h=`${rpChips('gastar','data-rpd')}<h3 class="dch">Gastar</h3>${iniMargem(X)||'<div class="card"><p class="note">Cadastre contas e receitas para ver quanto pode gastar.</p></div>'}${SIMPLES?'':(()=>{try{return iniVariaveis(me,ym)}catch(e){console.error('var',e);return ''}})()}`;
-  /* comprar maior: simulador e ordens salvas */
+/* Plano: o que era Metas (gastar, comprar, despesas do ano) agora mora dentro do Plano, em Planejar */
+function decidirHTML(me){const t=today(),ym=t.slice(0,7),X={me,t,ym,saldo:realBal(me,t),M:mesCalc(ym,me),F:mesFluxo(ym,me)};
+  let h=`<section class="plsec"><h3 class="dch">Gastar</h3>${iniMargem(X)||'<div class="card"><p class="note">Cadastre contas e receitas para ver quanto pode gastar.</p></div>'}${SIMPLES?'':(()=>{try{return iniVariaveis(me,ym)}catch(e){console.error('var',e);return ''}})()}</section>`;
   const ords=cfg().ordens||[],prontas=new Set(ordensProntas(me).map(o=>o.id));
-  if(ords.length)h+=`<h3 class="dch">Compras planejadas</h3><div class="card dcc">
-    ${ords.length?`<div class="dcol"><small>Ordens salvas</small>${ords.map(o=>`<button type="button" class="cxr" data-dord="${esc(o.id)}"><span class="bk ${prontas.has(o.id)?'bk-g':''}">${ic(prontas.has(o.id)?'check':'clock')}</span><span class="cxm"><strong>${esc(o.desc||'Compra planejada')}</strong><small>${brl(o.v)} · ${esc(simForma(o.f))} · ${prontas.has(o.id)?'<span class="pos">já cabe</span>':'aguardando caber'}</small></span><span class="go">›</span></button>`).join('')}</div>`:''}</div>`;
-  /* investir: abertura e projeção */
-  let G=null;try{G=gastoLentes(me,ym)}catch(e){}const sob=G?Math.max(0,Math.min(G.L.sobra[1],G.L.caixa[1])):0,im=cdiMes();
-  h+=`<h3 class="dch">Despesas do ano</h3>${(()=>{try{return sazCard(me)}catch(e){console.error('saz',e);return ''}})()}`;
+  /* "Posso comprar?" já está no cartão Quanto posso gastar; aqui só as compras planejadas */
+  if(ords.length)h+=`<section class="plsec"><h3 class="dch">Compras planejadas</h3><div class="card dcc">
+    ${ords.length?`<div class="dcol"><small>Ordens salvas</small>${ords.map(o=>`<button type="button" class="cxr" data-dord="${esc(o.id)}"><span class="bk ${prontas.has(o.id)?'bk-g':''}">${ic(prontas.has(o.id)?'check':'clock')}</span><span class="cxm"><strong>${esc(o.desc||'Compra planejada')}</strong><small>${brl(o.v)} · ${esc(simForma(o.f))} · ${prontas.has(o.id)?'<span class="pos">já cabe</span>':'aguardando caber'}</small></span><span class="go">›</span></button>`).join('')}</div>`:''}</div></section>`;
+  try{const DB=divBlock(me);h+=`<section class="plsec"><h3 class="dch">Dívidas para quitar</h3><div class="card dvpl"><div class="ch"><h2>${brl(DB.D.tot)}<small> em ${DB.D.at.length} ativa${DB.D.at.length===1?'':'s'}${DB.D.fim?' · livre em '+ymS(DB.D.fim):''}</small></h2><button class="lk" type="button" id="addDv2">${ic('plus')} Dívida</button></div>${DB.h}<button class="btn" type="button" data-skd="1">Plano de quitação</button></div></section>`}catch(e){console.error('div plano',e)}
+  h+=`<section class="plsec"><h3 class="dch">Despesas do ano</h3>${(()=>{try{return sazCard(me)}catch(e){console.error('saz',e);return ''}})()}`;
   if(!SIMPLES)try{h+=iniPlanejar(me)}catch(e){console.error('plan',e)}
-  el.innerHTML=h;wireMg(el,vDecidir);wireRV(el,vDecidir);wirePlanejar(el);
-  el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
-  el.querySelectorAll('[data-rpd]').forEach(b=>b.onclick=()=>{if(b.dataset.rpd==='gastar')return;RP=b.dataset.rpd;LSset('pt-rp',RP);go('relatorios')});
+  h+=`</section>`;
+  return h}
+function wireDecidir(el,rr){wireMg(el,rr);wireRV(el,rr);wirePlanejar(el);
   el.querySelectorAll('[data-dsim]').forEach(b=>b.onclick=()=>openSimCompra());
   el.querySelectorAll('[data-dord]').forEach(b=>b.onclick=()=>{const o=(cfg().ordens||[]).find(z=>z.id===b.dataset.dord);if(o)openSimCompra({v:o.v,desc:o.desc,cat:o.cat,f:o.f,ordem:o.id})});
   el.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>openContaDet(conta(b.dataset.ct)));
   el.querySelectorAll('[data-spread]').forEach(b=>b.onclick=openSpread);
   el.querySelectorAll('[data-ivd]').forEach(b=>b.onclick=openInvestDash);
+  el.querySelectorAll('[data-skd]').forEach(b=>b.onclick=()=>openDividasPlano());
+  {const a=el.querySelector('#addDv2');if(a)a.onclick=()=>openDivida(null)}
   el.querySelectorAll('.vcard [data-wcat]').forEach(b=>b.onclick=()=>openCatFicha(b.dataset.wcat));
-  {const ap=el.querySelector('#iv-ap');if(ap)ap.onclick=()=>openCalc(APM||'',v=>{APM=r2(Math.max(0,v));LSset('pt-apm',String(APM));vDecidir()})}
-}
+  {const ap=el.querySelector('#iv-ap');if(ap)ap.onclick=()=>openCalc(APM||'',v=>{APM=r2(Math.max(0,v));LSset('pt-apm',String(APM));rr()})}}
+/* #decidir antigo leva ao Plano */
+function vDecidir(){RP='plano';LSset('pt-rp','plano');try{history.replaceState(history.state,'','#relatorios')}catch(e){}route()}
 /* ===================== Guardar =====================
    Meta do mês: o "Guardar" do plano do mês; sem plano, a meta da taxa de poupança (Painel) × renda do mês.
    Guardado: aportes − resgates nas reservas e investimentos (transferências registradas), até hoje.
@@ -6909,8 +6911,8 @@ function rowMov(i){const tags=(i.l.tags||[]).map(t=>`<span class="tag">#${esc(t)
     <span class="mvr"><b class="v n ${i.tipo==='receita'?'pos':''}">${i.tipo==='receita'?'+':''}${brl(i.valor)}</b>${i.tipo==='receita'?'<span class="tg ok">Receita</span>':`<span class="tg ${i.comum?'acc':''}">${i.comum?'Comum':'Pessoal'}</span>`}</span></button>`}
 
 /* ---------- RELATÓRIOS ---------- */
-let RP=LS('pt-rp6','')?LS('pt-rp','painel').replace(/^(gabrielle|repasse)$/,'salvos'):(LSset('pt-rp5','1'),LSset('pt-rp6','1'),'painel'),RYM=null,RREG=LS('pt-reg','caixa');
-const RPM=['painel','decisoes','gastar','salvos'],RPI={categorias:['budget','Para onde foi o dinheiro'],periodo:['calendar','Compare meses e anos'],painel:['chart','Indicadores do mês'],resumo:['receipt','Entradas e saídas por origem'],patrimonio:['patrimonio','Tem − deve ao longo do tempo'],fluxo:['trend','Caixa dia a dia'],caixa90:['calendar','Saldo dos próximos 90 dias'],ralo:['budget','Onde o mês mais desvia'],etiquetas:['tag','Gastos por etiqueta']};
+let RP=LS('pt-rp7','')?LS('pt-rp','plano').replace(/^(gabrielle|repasse)$/,'salvos').replace(/^(decisoes|gastar|metas)$/,'plano'):(LSset('pt-rp5','1'),LSset('pt-rp6','1'),LSset('pt-rp7','1'),'plano'),/* Planejar abre no Plano */RYM=null,RREG=LS('pt-reg','caixa');
+const RPM=['plano','salvos'],RPI={categorias:['budget','Para onde foi o dinheiro'],periodo:['calendar','Compare meses e anos'],painel:['chart','Indicadores do mês'],resumo:['receipt','Entradas e saídas por origem'],patrimonio:['patrimonio','Tem − deve ao longo do tempo'],fluxo:['trend','Caixa dia a dia'],caixa90:['calendar','Saldo dos próximos 90 dias'],ralo:['budget','Onde o mês mais desvia'],etiquetas:['tag','Gastos por etiqueta']};
 function rpChips(cur,attr){const an=RPS.filter(([k])=>!RPM.includes(k)),ca=an.find(([k])=>k===cur);
   return `<div class="chips rp">${RPS.filter(([k])=>RPM.includes(k)).map(([k,t])=>`<button class="chip" type="button" ${attr}="${k}" aria-pressed="${cur===k||(k==='salvos'&&cur==='rel')}">${t}</button>`).join('')}<button class="chip" type="button" ${attr}="analises" aria-pressed="${!!ca||cur==='analises'}">Análises</button></div>`}
 /* Análises: um hub com todas as visões e, dentro de cada uma, a faixa para trocar sem voltar */
@@ -6921,7 +6923,7 @@ function openAnalises(){const an=RPS.filter(([k])=>!RPM.includes(k));
 function mRail(sel,attr){const ym=today().slice(0,7);return `<div class="hmr" role="tablist" aria-label="Escolher mês">${Array.from({length:25},(_,i)=>ymAdd(ym,i-12)).map(m=>`<button type="button" role="tab" ${attr}="${m}" aria-selected="${m===sel}" class="${m===ym?'hj':m<ym?'ps':''}">${MES[+m.slice(5)-1]}${m===ym?'<small>hoje</small>':m.slice(5)==='01'?`<small>'${m.slice(2,4)}</small>`:''}</button>`).join('')}</div>`}
 function railCenter(root,prev){const r=root.querySelector('.hmr'),b=r&&r.querySelector('[aria-selected="true"]');if(!b)return;const tg=Math.max(0,b.offsetLeft-(r.clientWidth-b.offsetWidth)/2);if(prev!=null&&!RMO){r.scrollLeft=prev;requestAnimationFrame(()=>r.scrollTo({left:tg,behavior:'smooth'}))}else r.scrollLeft=tg}
 let RRSL=null,RPGO=null;
-const RPS=[['painel','Painel'],['decisoes','Decisões'],['gastar','Metas'],['salvos','Relatórios'],['resumo','Resumo'],['categorias','Categorias'],['etiquetas','Etiquetas'],['fluxo','Fluxo'],['caixa90','90 dias'],['ralo','Ralo'],['periodo','Período'],['patrimonio','Patrimônio']];
+const RPS=[['plano','Plano'],['salvos','Relatórios'],['painel','Painel'],['resumo','Resumo'],['categorias','Categorias'],['etiquetas','Etiquetas'],['fluxo','Fluxo'],['caixa90','90 dias'],['ralo','Ralo'],['periodo','Período'],['patrimonio','Patrimônio']];
 /* =========================================================
    RELATÓRIOS SALVOS — filtros parametrizados + painel.
    Só leitura: nada aqui altera caixa, projeção ou patrimônio.
@@ -7931,7 +7933,7 @@ el.querySelectorAll('[data-fck]').forEach(b=>b.onclick=()=>{RDS='';openRepDet('c
 function vRel(){planoLimpaFixas();document.querySelectorAll('body>.acsel').forEach(x=>x.remove());if(RPGO){RP=RPGO;RPGO=null}
   if(RP==='acertos'){RP='rel';RSEL=(S.reps.find(r=>(r.def&&r.def.orig||[]).includes('acitens'))||{}).id||RSEL}
   if(RP==='cartoes'){RP='resumo';return go('cartoes')}
-  if(RP==='gastar'){LSset('pt-rp','gastar');if(S.view!=='decidir'){try{history.replaceState(history.state,'','#decidir')}catch(e){}route()}return}
+  if(RP==='gastar'||RP==='decisoes'||RP==='metas')RP='plano';/* Decisões e Metas viraram o Plano */
   const el=$('#v-relatorios');if(!ready()){el.innerHTML=loading();return}
   if(!RYM)RYM=today().slice(0,7);LSset('pt-rp',RP);
   const me=ME(),monthNav=`<div class="mnav"><button class="navb" type="button" data-rm="-1" aria-label="Mês anterior">‹</button><div style="text-align:center"><b>${MESL[+RYM.slice(5)-1]} ${RYM.slice(0,4)}</b><div class="sub">${RREG==='caixa'?'regime de caixa · pelo vencimento':'competência · pela data da compra'}</div></div><button class="navb" type="button" data-rm="1" aria-label="Próximo mês">›</button></div>`;
@@ -7940,7 +7942,7 @@ function vRel(){planoLimpaFixas();document.querySelectorAll('body>.acsel').forEa
   let h=rpChips(RP,'data-rp');
   if(RP==='analises'){h+=anHub()}
   else if(!RPM.includes(RP)&&RP!=='rel'&&RP!=='acertos'&&RPI[RP])h+=anStrip(RP);
-  if(RP==='decisoes'){h+=fpaHTML(me,RYM)+planoAcompHTML(me,RYM)}
+  if(RP==='plano'){h+=`<section class="plsec"><h3 class="dch">Mês</h3>`+fpaHTML(me,RYM)+planoAcompHTML(me,RYM)+`</section>`+decidirHTML(me)}
   else if(RP==='painel'){h+=vPainel(me)}
   else if(RP==='periodo'){h+=relPeriodo(me)}
   else if(RP==='resumo'){
@@ -8017,8 +8019,8 @@ function vRel(){planoLimpaFixas();document.querySelectorAll('body>.acsel').forEa
   }else if(RP==='acertos'){h+=acertosHTML()}
   else if(RP==='salvos'){h+=repListHTML()}
   else if(RP==='rel'){const r=S.reps.find(x=>x.id===RSEL);h+=r?repDashHTML(r):repListHTML()}
-  el.innerHTML=h;if(RP==='decisoes')wireFpa(el,me);if(RP==='salvos'||RP==='rel')wireRep(el);if(RP==='periodo')wirePeriodo(el);if(RP==='painel')wirePainel(el);if(RP==='caixa90')wireC90(el);if(RP==='ralo')el.querySelectorAll('[data-fck]').forEach(b=>b.onclick=()=>{RDS='';openRepDet('cat',b.dataset.fck,RYM,'comp')});
-  el.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{RP=b.dataset.rp;if(RP==='gastar')return go('decidir');vRel()});
+  el.innerHTML=h;if(RP==='plano'){wireFpa(el,me);wireDecidir(el,vRel);wireCommon(el)}if(RP==='salvos'||RP==='rel')wireRep(el);if(RP==='periodo')wirePeriodo(el);if(RP==='painel')wirePainel(el);if(RP==='caixa90')wireC90(el);if(RP==='ralo')el.querySelectorAll('[data-fck]').forEach(b=>b.onclick=()=>{RDS='';openRepDet('cat',b.dataset.fck,RYM,'comp')});
+  el.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{RP=b.dataset.rp;vRel()});
   el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{RYM=ymAdd(RYM,+b.dataset.rm);vRel()});
   {const st=el.querySelector('.ans [aria-selected="true"]');if(st){const r=st.parentElement;r.scrollLeft=Math.max(0,st.offsetLeft-(r.clientWidth-st.offsetWidth)/2)}}
   el.querySelectorAll('[data-rmset]').forEach(b=>b.onclick=()=>{if(b.dataset.rmset===RYM)return;const r=b.closest('.hmr');RRSL=r?r.scrollLeft:null;RYM=b.dataset.rmset;vRel()});
@@ -9494,7 +9496,7 @@ function vCart(){
   {const B=balanco(Pt);h+=grp('patrim',ic('patrimonio'),'Patrimônio líquido',Pt.liq,`tem ${brl0(B.AT)} · deve ${brl0(r2(B.PC+B.PL))}`,'',`<div class="card cxs pat">${patHead(Pt,me)}${patComp(Pt,me)}</div>`,'a')}
   h+=`<button class="cxs2" type="button" data-go="cartoes"><span class="cxi a">${ic('card')}</span><span class="cxm"><strong>Cartões</strong><small>${cards.length} cartões · ${cLim-cUse<0?`passou ${brl0(cUse-cLim)} do limite de ${brl0(cLim)}`:`${brl0(cLim-cUse)} livres de ${brl0(cLim)}`}</small></span><span class="go">›</span></button>`;
   const DB=divBlock(me);
-  h+=grp('dividas',I('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'),'Dívidas',-DB.D.tot,`${DB.D.at.length} ativa${DB.D.at.length===1?'':'s'}${(()=>{try{const C=divCob(me);return C&&C.cov!=null?' · cobertura '+C.cov.toLocaleString('pt-BR',{maximumFractionDigits:1})+'x':''}catch(e){return ''}})()}${DB.D.fim?' · livre em '+ymS(DB.D.fim):''}${DB.D.pv.length?' · '+DB.D.pv.length+' prevista'+(DB.D.pv.length>1?'s':''):''}`,'id="addDv"',DB.h,'c');
+  {const DB=divBlock(me);h+=`<button class="cxs2" type="button" data-go="relatorios" data-rp="plano"><span class="cxi">${ic('goal')}</span><span class="cxm"><strong>Dívidas</strong><small>${DB.D.at.length?`${brl0(DB.D.tot)} em ${DB.D.at.length} ativa${DB.D.at.length===1?'':'s'} · `:''}${(()=>{try{const C=divCob(me);return C&&C.cov!=null?'cobertura '+C.cov.toLocaleString('pt-BR',{maximumFractionDigits:1})+'x · ':''}catch(e){return ''}})()}agora em Planejar › Plano</small></span><span class="go">›</span></button>`}
   h+=grp('fixas',I('<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>'),'Receitas e contas fixas',tRec,`por mês · ${recR.length} receita${recR.length===1?'':'s'}, ${recD.length} conta${recD.length===1?'':'s'}`,'id="addRec"',
     S.recs.length?S.recs.slice().sort((a,b)=>(a.tipo===b.tipo?a.dia-b.dia:a.tipo==='receita'?-1:1)).map(r=>`<button class="cxr" type="button" data-rc="${esc(r.id)}"><span class="bk bk-d ${r.tipo==='receita'?'pos':''}"><b>${r.util==='ult'?'U':r.dia}</b></span><span class="cxm"><strong>${esc(r.nome)}${(r.dono||me)!==me?' '+whoChip(r.dono):''}</strong><small>${recDiaTxt(r)} · ${esc(r.categoria||'')}${conta(r.conta)?' · '+esc(conta(r.conta).nome):''}${r.ativo===false?' · pausada':''}</small></span><b class="n ${r.tipo==='receita'?'pos':''}">${r.varia?'≈ ':''}${r.tipo==='receita'?'+':'−'}${brl(recV(r))}</b></button>`).join(''):empty('Salário, adiantamento, aluguel, escola. Entram no fluxo de cada quinzena.'),'n');
   h+=grp('familia',ic('couple'),'Casa, família e empresa','','','',o4Rows(me),'');

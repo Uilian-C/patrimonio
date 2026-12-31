@@ -374,7 +374,7 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
           const CL = T.caixaLivre(me).livre, AP = T.aPagar(me, 7), ATR = T.atrasos(me);
           location.hash = 'inicio'; await w(300); const hs = [...document.querySelectorAll('#v-inicio .hsplit > *')], hl = hs.find(d => /^Livre/.test(d.innerText)), hp = hs.find(d => /A pagar · 7d/.test(d.innerText));
           const vI = hl && num(hl.querySelector('b').textContent), vP = hp && num(hp.querySelector('b').textContent);
-          location.hash = 'decidir'; await w(400); const md = document.querySelector('#v-decidir .mglv b'), vD = md && num(md.textContent);
+          location.hash = 'decidir'; await w(600); const md = document.querySelector('#v-relatorios .mglv b'), vD = md && num(md.textContent);
           location.hash = 'lanc'; await w(300); const lt = document.querySelector('#v-lanc .pgst.late b'), vL = lt && lt.textContent !== '—' ? num(lt.textContent) : 0;
           location.hash = 'cartoes'; await w(300); const cc = document.querySelector('#v-cartoes .cc-h .big'), vC = cc && num(cc.textContent);
           location.hash = 'inicio'; await w(200);
@@ -385,11 +385,12 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
         ok(ag.rot === 0 && ag.agora && ag.rotDentro, 'início enxuto: rotina dentro do cartão Agora, sem bloco separado', JSON.stringify(ag)) }
       { const pj = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); location.hash = 'relatorios'; await w(400);
           const nav = [...document.querySelectorAll('nav.tabs a')].map(a => a.textContent.trim()), tabs = [...document.querySelectorAll('#v-relatorios .chips.rp .chip')].map(b => b.textContent);
-          document.querySelector('#v-relatorios [data-rp="gastar"]').click(); await w(400); const dec = location.hash === '#decidir' && !!document.querySelector('#v-decidir .mglv') && document.querySelector('#v-decidir [data-rpd="gastar"]').getAttribute('aria-pressed') === 'true';
-          const cur = (document.querySelector('nav.tabs a[aria-current]') || {}).textContent || ''; document.querySelector('#v-decidir [data-rpd="decisoes"]').click(); await w(400);
+          document.querySelector('#v-relatorios [data-rp="plano"]').click(); await w(500); const v = document.querySelector('#v-relatorios');
+          const dec = location.hash === '#relatorios' && !!v.querySelector('.fpa') && !!v.querySelector('.mglv') && /Posso comprar/.test(v.innerText) && /Dívidas para quitar/i.test(v.innerText);
+          const cur = (document.querySelector('nav.tabs a[aria-current]') || {}).textContent || ''; location.hash = 'decidir'; await w(500);
           const volta = location.hash === '#relatorios' && !!document.querySelector('#v-relatorios .fpa'), topo = !!document.querySelector('.topd:not([hidden])'); location.hash = 'inicio'; await w(200);
           return { nav: nav.includes('Planejar'), tabs: tabs.slice(0, 3), dec, cur: cur.trim(), volta, topo } });
-        ok(pj.nav && pj.tabs[0] === 'Painel' && pj.tabs[1] === 'Decisões' && pj.tabs[2] === 'Metas' && pj.dec && pj.cur === 'Planejar' && pj.volta && !pj.topo, 'navegação: Planejar junta Decisões, Gastar e metas e Relatórios; sem botão Decidir no topo', JSON.stringify(pj)) }
+        ok(pj.nav && pj.tabs.join('|') === 'Plano|Relatórios|Análises' && pj.dec && pj.cur === 'Planejar' && pj.volta && !pj.topo, 'navegação: Planejar em três subabas (Plano com decisões, gastar, comprar e dívidas; Relatórios; Análises); #decidir leva ao Plano', JSON.stringify(pj)) }
       { const lv = await p.evaluate(async () => { const T = window.__T, w = ms => new Promise(r => setTimeout(r, ms)), me = T.ME(), L = T.livreDatas(me), CL = T.caixaLivre(me);
           const mono = L.pts.every((x, i) => !i || x.d > L.pts[i - 1].d), hoje = Math.abs(L.hoje - CL.livre) < .01;
           location.hash = 'inicio'; await w(300); const b = document.querySelector('#v-inicio [data-livre]'); b && b.click(); await w(300); const ov = document.querySelector('#overlay'), abre = !ov.hidden && /Livre para gastar/.test(ov.innerText) && !!ov.querySelector('.lvc'); T.closeAll();
@@ -907,13 +908,13 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
         const sh = document.querySelector('.sheet'); const o = { tx: sh ? sh.innerText : '', n: sh ? sh.querySelectorAll('.pmr').length : 0 }; window.__T.closeAll(); return o });
       ok(pm.sem ? !(pm.cv > 0) : (/Duas leituras/.test(pm.tx) && /Livre para gastar/.test(pm.tx) && /ritmo de sempre/.test(pm.tx) && pm.n === 2), 'início: selo "com dia a dia" abre as duas leituras do caixa', JSON.stringify(pm)) }
     { const pl = await p.evaluate(async () => { const T = window.__T, w = ms => new Promise(r => setTimeout(r, ms)), ym = T.today().slice(0, 7); T.closeAll(); await w(300);
-        location.hash = 'relatorios'; await w(400); const dc = [...document.querySelectorAll('[data-rpd="decisoes"],[data-rp="decisoes"]')].find(x => x.offsetParent); dc && dc.click(); await w(500);
+        location.hash = 'relatorios'; await w(400); const dc = [...document.querySelectorAll('[data-rp="plano"]')].find(x => x.offsetParent); dc && dc.click(); await w(500);
         const v = document.querySelector('#v-relatorios'), sel = v.querySelector('.hmr [aria-selected="true"]'), segs = v.querySelectorAll('.plb .pls').length, lb = (v.querySelector('.pdm small') || {}).textContent || '';
         const nx = sel && sel.nextElementSibling; nx && nx.click(); await w(500); const lb2 = (document.querySelector('#v-relatorios .pdm small') || {}).textContent || '';
         const back = document.querySelector('#v-relatorios .hmr [data-rmset="' + ym + '"]'); back && back.click(); await w(400);
         const chips = [...v.querySelectorAll('.chips.rp .chip')].map(x => x.textContent.trim()); document.querySelector('#v-relatorios [data-rp="analises"]').click(); await w(400); const an = document.querySelectorAll('#v-relatorios .ang[data-rp]').length; document.querySelector('#v-relatorios .ang[data-rp="fluxo"]').click(); await w(500); const sp = document.querySelectorAll('#v-relatorios .ans [data-rp]').length, sl = !!document.querySelector('#v-relatorios .ans [data-rp="fluxo"][aria-selected="true"]'); location.hash = 'inicio'; await w(500);
         return { sel: sel && sel.dataset.rmset === ym, segs, lb, lb2, chips, an, sp, sl } });
-      ok(pl.sel && pl.segs >= 2 && pl.lb !== pl.lb2 && pl.chips.length === 5 && /Análises/.test(pl.chips[4]) && pl.an >= 5 && pl.sp >= 6 && pl.sl, 'planejar: trilho de meses, barra da renda, hub de análises e faixa para trocar de análise', JSON.stringify(pl)) }
+      ok(pl.sel && pl.segs >= 2 && pl.lb !== pl.lb2 && pl.chips.length === 3 && /Análises/.test(pl.chips[2]) && pl.an >= 5 && pl.sp >= 6 && pl.sl, 'planejar: trilho de meses, barra da renda, hub de análises e faixa para trocar de análise', JSON.stringify(pl)) }
     { const hj = await p.evaluate(async () => { const T = window.__T, w = ms => new Promise(r => setTimeout(r, ms)), t = T.today();
         const a = T.S.contas.find(c => T.S.lanc.some(l => l.conta === c.id && (l.data || '').slice(0, 7) === t.slice(0, 7))); if (!a) return { skip: 1 }; T.openContaDet(a); await w(700);
         const ex = document.querySelector('#cd-ext'), mk = ex && ex.querySelector('.hjmk,.dhj'), lab = mk ? mk.textContent : '', gw = ex && ex.querySelector('.hjgw');
