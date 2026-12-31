@@ -3081,7 +3081,7 @@ div.sbdr{cursor:default}.sbdf{font-weight:650}.sbdf b{font-size:17px}.sbds .sbdr
 .agrt .cxm small,.agft .cxm small{display:block;font-size:12px;color:var(--muted);margin:2px 0 6px}
 
 /* etapa 3: navegação e resumo de uma linha */
-.topd[hidden]{display:none!important}
+.topd[hidden],#topaj[hidden]{display:none!important}.ajl{display:grid}
 .lx1{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;padding:10px 2px 12px;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--hair);margin-bottom:12px}
 .lx1{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px!important;padding:8px 2px 12px!important}
 .lxk{display:grid;gap:1px;min-width:0}.lxk.rs{text-align:right}
@@ -3240,7 +3240,7 @@ onAuthStateChanged(auth,u=>{if(u){gate.hidden=true;window.__fbUser={email:u.emai
 <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h7"/><circle cx="4.8" cy="6.5" r=".9"/><circle cx="4.8" cy="12" r=".9"/><circle cx="4.8" cy="17.5" r=".9"/></symbol>
 <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20V12M10 20V5M15 20v-9M20 20v-5"/></symbol>
 <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H17v3"/><path d="M4 7.5V17a2.5 2.5 0 0 0 2.5 2.5h12A1.5 1.5 0 0 0 20 18v-8.5A1.5 1.5 0 0 0 18.5 8H6.5A2.5 2.5 0 0 1 4 7.5z"/><circle cx="16" cy="14" r="1.2"/></symbol>
-<symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M10.3 3.4h3.4l.5 2.4 1.9 1.1 2.3-.8 1.7 2.9-1.8 1.6v2.2l1.8 1.6-1.7 2.9-2.3-.8-1.9 1.1-.5 2.4h-3.4l-.5-2.4-1.9-1.1-2.3.8-1.7-2.9 1.8-1.6v-2.2L4.1 9l1.7-2.9 2.3.8 1.9-1.1z"/><circle cx="12" cy="12" r="2.8"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></symbol>
 <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/></symbol>
 <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -3304,7 +3304,7 @@ onAuthStateChanged(auth,u=>{if(u){gate.hidden=true;window.__fbUser={email:u.emai
 </defs></svg>
 <header class="top"><div class="in">
   <div class="tl"><button type="button" class="navback" id="navback" hidden aria-label="Voltar"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg><span id="navbl">Voltar</span></button><h1 id="ttl">Patrimônio</h1><div class="sub" id="sub"></div></div>
-  <span class="topr"><span class="live" id="live"><i></i><span id="livet">Conectando</span></span><button class="topw" type="button" id="topsr" aria-label="Buscar"><svg class="ic"><use href="#i-search"/></svg></button><a class="topw topd" hidden href="#decidir" data-v="decidir" aria-label="Decidir: quanto posso gastar, posso comprar, planejar"><svg class="ic"><use href="#i-spark"/></svg><span>Decidir</span></a></span>
+  <span class="topr"><span class="live" id="live"><i></i><span id="livet">Conectando</span></span><button class="topw" type="button" id="topaj" aria-label="Ajustes" hidden><svg class="ic"><use href="#i-gear"/></svg></button><button class="topw" type="button" id="topsr" aria-label="Buscar"><svg class="ic"><use href="#i-search"/></svg></button><a class="topw topd" hidden href="#decidir" data-v="decidir" aria-label="Decidir: quanto posso gastar, posso comprar, planejar"><svg class="ic"><use href="#i-spark"/></svg><span>Decidir</span></a></span>
 </div></header>
 
 <main>
@@ -9065,7 +9065,7 @@ const FAQ=[
   ['Quais são as rotinas mais espaçadas?','<b>Bimestral</b> (meses ímpares, dias 5 a 20): revisar contas fixas — custo no ano e o que subiu acima da inflação. <b>Trimestral</b> (jan, abr, jul, out): saúde do trimestre — reserva, spread, limite dos cartões, taxa de poupança, dia a dia e colchão. <b>Anual</b>: em dezembro/janeiro, o <b>Calendário do ano</b> (IPVA, IPTU, material escolar…) com quanto guardar por mês; de fevereiro a maio, o <b>Apoio ao IR</b> com rendimentos, despesas de saúde e educação (e a etiqueta #ir) e bens em 31/12. Todas ficam em Rotina › Todas a qualquer momento.'],
   ['O que é o Painel de comando?','Em <b>Relatórios › Painel</b>: uma nota de saúde financeira (0 a 100) e 9 indicadores com meta — taxa de poupança, reserva, renda comprometida, uso do limite, endividamento, liquidez, dia a dia, rentabilidade e custo da dívida — em verde, âmbar ou vermelho. Os mais críticos aparecem como alertas com atalho para resolver. Em <b>Metas</b> você ajusta cada limite.'],
   ['Como busco qualquer coisa?','Toque na <b>lupa</b> no topo: procura lançamentos (descrição, categoria, observação, etiqueta ou valor exato), categorias, contas, cartões, telas e ações (ex.: “IR”, “posso comprar”, “backup”) e dúvidas da Ajuda.'],
-  ['Como protejo o app com senha?','Carteira › Ajustes › <b>Bloqueio do app</b>: crie um PIN de 4 a 6 números e, se o aparelho permitir, ative digital ou rosto. Escolha depois de quanto tempo fora do app ele pede de novo e se deve abrir com os valores escondidos. Vale só no aparelho; esqueceu o PIN, basta entrar de novo com a conta Google.'],
+  ['Como protejo o app com senha?','Ajustes (engrenagem no topo do Início) › <b>Bloqueio do app</b>: crie um PIN de 4 a 6 números e, se o aparelho permitir, ative digital ou rosto. Escolha depois de quanto tempo fora do app ele pede de novo e se deve abrir com os valores escondidos. Vale só no aparelho; esqueceu o PIN, basta entrar de novo com a conta Google.'],
   ['O que é o painel “Dia a dia”?','Mede seus gastos variáveis (mercado, restaurante, combustível, lazer…) pela mediana dos últimos 3 meses e prevê como o mês fecha: gasto até hoje + custo de um dia típico × dias que faltam. Mostra a faixa normal e avisa quando o ritmo indica que vai passar. No <b>Posso comprar?</b>, o botão <b>Considerar o dia a dia</b> inclui essa estimativa no caixa futuro, para os meses à frente não parecerem folgados demais. Parcelas, contas fixas, recorrências e acertos não entram — já estão na agenda.'],
   ['O que é o plano de uma categoria?','É quanto você se compromete a gastar nela por mês. Ao lançar, o app mostra quanto já foi usado. Para definir, abra a categoria no Início e toque em <b>Usar no plano</b>, ou abra o Plano de gastos pelo Fluxo.'],
   ['O que mostram as Categorias (bolsa, plano e mapa)?','<b>Bolsa</b>: as categorias como ações, com alta ou queda contra a média. <b>Plano</b>: quanto do stop já foi usado. <b>Mapa</b>: o tamanho de cada categoria no mês. Toque numa categoria para abrir a ficha com média, maior mês e tendência.'],
@@ -9083,11 +9083,11 @@ const FAQ=[
   ['Abatimento ou entrada: qual escolher?','<b>Entrada</b>: o dinheiro do repasse caiu na conta e o saldo aumenta. <b>Abatimento</b>: em vez de transferir, vocês descontam de algo que a outra pessoa devia — o saldo não muda, só a dívida entre vocês diminui. Na tela de acerto você escolhe quais itens compõem o abatimento.'],
   ['Errei um abatimento, como desfaço?','No painel do acerto, toque em <b>Selecionar</b>, marque os itens quitados e use <b>Voltar para em aberto</b>. Eles voltam a ficar em aberto, em massa.'],
   ['Como mando o relatório de repasse?','Em Relatórios, abra o repasse e exporte. Vai com resumo, grupos (incluindo o abatimento no final), composição e imagem do gráfico.'],
-  ['Onde mudo as pessoas e os dias das quinzenas?','Em Carteira → Ajustes → <b>Pessoas e quinzenas</b>.','pes','Abrir pessoas e quinzenas']]],
+  ['Onde mudo as pessoas e os dias das quinzenas?','Em Ajustes (engrenagem no topo do Início) → <b>Pessoas e quinzenas</b>.','pes','Abrir pessoas e quinzenas']]],
  ['Atalhos e conforto',[
   ['Onde fica cada coisa?','Faça o <b>tour rápido</b>: em um minuto ele mostra o Início, o botão de lançar, o Decidir, os Relatórios e a Carteira — e deixa escolher entre ver só o essencial ou tudo.','tour','Fazer o tour'],
   ['Como lanço escrevendo uma frase ou falando?','Ao abrir um novo lançamento, toque em <b>Escrever ou falar o lançamento</b>. Escreva como fala — “mercado 182,40 no nubank ontem”, “tv 3.000 em 10x no itaú”, “almoço 86 dividido pix”, “recebi 1.200 freela” — ou toque no microfone. O app entende valor, parcelas, data, cartão ou conta, divisão e categoria (pelo seu histórico) e abre o lançamento preenchido para você conferir.','frase','Lançar por frase'],
-  ['Como recebo lembretes no celular?','Em <b>Carteira › Ajustes › Lembretes</b>, ligue “Avisos no celular” e permita as notificações. Com o app instalado pelo Chrome no Android, o celular confere algumas vezes por dia, mesmo com o app fechado, e avisa contas, faturas e parcelas que vencem hoje e amanhã, a revisão da semana e o fechamento do mês. No iPhone, só com o app aberto.','prefs','Ligar lembretes'],
+  ['Como recebo lembretes no celular?','Em <b>Ajustes › Lembretes</b> (engrenagem no topo do Início), ligue “Avisos no celular” e permita as notificações. Com o app instalado pelo Chrome no Android, o celular confere algumas vezes por dia, mesmo com o app fechado, e avisa contas, faturas e parcelas que vencem hoje e amanhã, a revisão da semana e o fechamento do mês. No iPhone, só com o app aberto.','prefs','Ligar lembretes'],
   ['O que é a retrospectiva da semana?','Um resumo da semana que passou: quanto gastou contra a sua média, dia a dia, dias sem gastar, maior gasto, para onde foi o dinheiro e o ritmo do mês. Aparece um aviso na segunda-feira e dá para compartilhar como imagem.','retro','Ver retrospectiva'],
   ['Posso deixar o app mais simples ou com letra maior?','Sim, em <b>Ajustes › Aparência</b>: o <b>modo simples</b> deixa só o essencial no Início e no Decidir (nada é apagado), e o <b>tamanho do texto</b> tem Normal, Grande e Maior. As duas opções valem só para o aparelho em que você escolher.','prefs','Abrir aparência']]],
  ['Casa, família e empresa',[
@@ -9420,6 +9420,24 @@ document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest
   const fc=e.target.closest&&e.target.closest('[data-cgf]');if(fc&&S.view==='carteira'){LSset('pt-cgf',fc.dataset.cgf);vCart();return}
   const m=e.target.closest&&e.target.closest('[data-cgm]');if(m){LSset('pt-cgm',m.dataset.cgm);if(S.view==='carteira')vCart();return}
   const c=e.target.closest&&e.target.closest('[data-cgc]');if(c){const x=card(c.dataset.cgc);if(x)openCardDet(x)}});
+/* Ajustes: entrada própria (engrenagem no topo do Início) */
+function ajustesHTML(){const I=p=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`,CATS=catList('despesa'),CATR=catList('receita');return '<div class="cxb ajl">'+`<button class="cxr" type="button" id="edTags"><span class="bk bk-g">${I('<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>')}</span><span class="cxm"><strong>Categorias e etiquetas</strong><small>${CATS.length} de despesa, ${CATR.length} de receita, ${cfg().tags.length} etiquetas</small></span>${'<span class="go">›</span>'}</button>
+    <button class="cxr" type="button" data-fech=""><span class="bk bk-g">${ic('calcheck')}</span><span class="cxm"><strong>Fechamento do mês</strong><small>conferência, resultado e histórico de meses fechados</small></span><span class="go">›</span></button>
+    <button class="cxr" type="button" data-org="1"><span class="bk bk-g">${ic('tag')}</span><span class="cxm"><strong>Regras de categorização</strong><small>organizar “Outros” e regras automáticas</small></span><span class="go">›</span></button>
+    <button class="cxr" type="button" data-o5="lemb"><span class="bk bk-g">${ic('bell')}</span><span class="cxm"><strong>Lembretes</strong><small>${(()=>{const N=NTF();return N.on&&ntfOk()&&Notification.permission==='granted'?'ligados · a partir das '+hmTxt(ntfHM(N)):'avisos de vencimento no celular'})()}</small></span><span class="go">›</span></button>
+    <button class="cxr" type="button" data-o5="prefs"><span class="bk">${ic('eye')}</span><span class="cxm"><strong>Aparência</strong><small>tamanho do texto, modo simples</small></span><span class="go">›</span></button>
+    <button class="cxr" type="button" id="bloq"><span class="bk bk-g">${ic('shield')}</span><span class="cxm"><strong>Bloqueio do app</strong><small>${(LK()||{}).h?'ligado neste aparelho':'PIN, digital ou rosto ao abrir'}</small></span><span class="go">›</span></button>
+    <button class="cxr" type="button" id="ajuda"><span class="bk bk-g">${I('<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.6"/><circle cx="12" cy="17" r=".6"/>')}</span><span class="cxm"><strong>Ajuda</strong><small>dúvidas comuns e como aproveitar o app</small></span><span class="go">›</span></button>
+    <button class="cxr" type="button" data-prem="1"><span class="bk bk-g">${ic('info')}</span><span class="cxm"><strong>Premissas do app</strong><small>como cada número é calculado</small></span><span class="go">›</span></button>
+    <button class="cxr" type="button" id="edIco"><span class="bk bk-g">${I('<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4z"/><circle cx="16.5" cy="16.5" r="3.5"/>')}</span><span class="cxm"><strong>Book de ícones</strong><small>marca, ícones, categorias e bancos do app</small></span><span class="go">›</span></button>
+    <button class="cxr" type="button" id="edPes"><span class="bk bk-g">${I('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.8-3.4 3.2-5 6-5s5.2 1.6 6 5M16 4.5a3 3 0 0 1 0 6M18 15c1.6.6 2.6 2.2 3 5"/>')}</span><span class="cxm"><strong>Pessoas e quinzenas</strong><small>${cfg().pessoas.map(p=>esc(p.nome)).join(' e ')} · dias ${Q().q1.dia} e ${Q().q2.dia}</small></span><span class="go">›</span></button>
+    ${S.downloads?`<button class="cxr" type="button" id="bkp"><span class="bk bk-g">${I('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>')}</span><span class="cxm"><strong>Baixar backup</strong><small>arquivo JSON com tudo, para guardar todo mês</small></span><span class="go">›</span></button>`:''}
+    <button class="cxr" type="button" id="bkauto"><span class="bk bk-g">${I('<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6"/><path d="M4 4v4.6h4.6M12 8v4.5l3 2"/>')}</span><span class="cxm"><strong>Cópias automáticas</strong><small>${(()=>{const L=bkLista();return L.length?'última '+bkNome(L[0]).replace(' · hoje','')+' · '+L.length+(L.length>1?' guardadas':' guardada'):'uma por dia, guardadas no banco'})()}</small></span><span class="go">›</span></button>
+    ${S.downloads?`
+    <button class="cxr" type="button" id="csv"><span class="bk bk-g">${I('<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/>')}</span><span class="cxm"><strong>Exportar lançamentos</strong><small>planilha CSV</small></span><span class="go">›</span></button>`:''}
+    ${window.__fbSair?`<button class="cxr" type="button" id="sair"><span class="bk bk-g">${I('<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>')}</span><span class="cxm"><strong>Sair</strong><small>${esc((window.__fbUser||{}).email||'')}</small></span><span class="go">›</span></button>`:''}`+'</div>'}
+function openAjustes(){openSheet(`<h2>Ajustes</h2>${ajustesHTML()}`,sh=>{const q=x=>sh.querySelector(x),on=(x,f)=>{const b=q(x);if(b)b.onclick=f};
+  on('#edTags',()=>openCategorias());on('#edIco',openIconBook);on('#edPes',openPessoas);on('#bkp',backup);on('#bkauto',openBackups);on('#ajuda',()=>openAjuda());on('#bloq',openBloqueio);on('#sair',()=>window.__fbSair());on('#csv',exportCSV);})}
 function vCart(){
   const el=$('#v-carteira');if(!ready()){el.innerHTML=loading();return}
   const me=ME(),byT=t=>S.contas.filter(a=>a.ativo!==false&&((a.tipo||'corrente')===t||(t==='corrente'&&a.tipo==='dinheiro'))),val=a=>saldoConta(a)*fracOf(a.dono,me);
@@ -9450,22 +9468,7 @@ function vCart(){
   h+=grp('fixas',I('<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>'),'Receitas e contas fixas',tRec,`por mês · ${recR.length} receita${recR.length===1?'':'s'}, ${recD.length} conta${recD.length===1?'':'s'}`,'id="addRec"',
     S.recs.length?S.recs.slice().sort((a,b)=>(a.tipo===b.tipo?a.dia-b.dia:a.tipo==='receita'?-1:1)).map(r=>`<button class="cxr" type="button" data-rc="${esc(r.id)}"><span class="bk bk-d ${r.tipo==='receita'?'pos':''}"><b>${r.util==='ult'?'U':r.dia}</b></span><span class="cxm"><strong>${esc(r.nome)}${(r.dono||me)!==me?' '+whoChip(r.dono):''}</strong><small>${recDiaTxt(r)} · ${esc(r.categoria||'')}${conta(r.conta)?' · '+esc(conta(r.conta).nome):''}${r.ativo===false?' · pausada':''}</small></span><b class="n ${r.tipo==='receita'?'pos':''}">${r.varia?'≈ ':''}${r.tipo==='receita'?'+':'−'}${brl(recV(r))}</b></button>`).join(''):empty('Salário, adiantamento, aluguel, escola. Entram no fluxo de cada quinzena.'),'n');
   h+=grp('familia',ic('couple'),'Casa, família e empresa','','','',o4Rows(me),'');
-  h+=grp('ajustes',I('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'),'Ajustes',`<span class="tg">${cfg().tags.length} etiquetas</span>`,'pessoas, quinzenas, backup','',
-    `<button class="cxr" type="button" id="edTags"><span class="bk bk-g">${I('<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>')}</span><span class="cxm"><strong>Categorias e etiquetas</strong><small>${CATS.length} de despesa, ${CATR.length} de receita, ${cfg().tags.length} etiquetas</small></span>${'<span class="go">›</span>'}</button>
-    <button class="cxr" type="button" data-fech=""><span class="bk bk-g">${ic('calcheck')}</span><span class="cxm"><strong>Fechamento do mês</strong><small>conferência, resultado e histórico de meses fechados</small></span><span class="go">›</span></button>
-    <button class="cxr" type="button" data-org="1"><span class="bk bk-g">${ic('tag')}</span><span class="cxm"><strong>Regras de categorização</strong><small>organizar “Outros” e regras automáticas</small></span><span class="go">›</span></button>
-    <button class="cxr" type="button" data-o5="lemb"><span class="bk bk-g">${ic('bell')}</span><span class="cxm"><strong>Lembretes</strong><small>${(()=>{const N=NTF();return N.on&&ntfOk()&&Notification.permission==='granted'?'ligados · a partir das '+hmTxt(ntfHM(N)):'avisos de vencimento no celular'})()}</small></span><span class="go">›</span></button>
-    <button class="cxr" type="button" data-o5="prefs"><span class="bk">${ic('eye')}</span><span class="cxm"><strong>Aparência</strong><small>tamanho do texto, modo simples</small></span><span class="go">›</span></button>
-    <button class="cxr" type="button" id="bloq"><span class="bk bk-g">${ic('shield')}</span><span class="cxm"><strong>Bloqueio do app</strong><small>${(LK()||{}).h?'ligado neste aparelho':'PIN, digital ou rosto ao abrir'}</small></span><span class="go">›</span></button>
-    <button class="cxr" type="button" id="ajuda"><span class="bk bk-g">${I('<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.6"/><circle cx="12" cy="17" r=".6"/>')}</span><span class="cxm"><strong>Ajuda</strong><small>dúvidas comuns e como aproveitar o app</small></span><span class="go">›</span></button>
-    <button class="cxr" type="button" data-prem="1"><span class="bk bk-g">${ic('info')}</span><span class="cxm"><strong>Premissas do app</strong><small>como cada número é calculado</small></span><span class="go">›</span></button>
-    <button class="cxr" type="button" id="edIco"><span class="bk bk-g">${I('<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4z"/><circle cx="16.5" cy="16.5" r="3.5"/>')}</span><span class="cxm"><strong>Book de ícones</strong><small>marca, ícones, categorias e bancos do app</small></span><span class="go">›</span></button>
-    <button class="cxr" type="button" id="edPes"><span class="bk bk-g">${I('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.8-3.4 3.2-5 6-5s5.2 1.6 6 5M16 4.5a3 3 0 0 1 0 6M18 15c1.6.6 2.6 2.2 3 5"/>')}</span><span class="cxm"><strong>Pessoas e quinzenas</strong><small>${cfg().pessoas.map(p=>esc(p.nome)).join(' e ')} · dias ${Q().q1.dia} e ${Q().q2.dia}</small></span><span class="go">›</span></button>
-    ${S.downloads?`<button class="cxr" type="button" id="bkp"><span class="bk bk-g">${I('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>')}</span><span class="cxm"><strong>Baixar backup</strong><small>arquivo JSON com tudo, para guardar todo mês</small></span><span class="go">›</span></button>`:''}
-    <button class="cxr" type="button" id="bkauto"><span class="bk bk-g">${I('<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6"/><path d="M4 4v4.6h4.6M12 8v4.5l3 2"/>')}</span><span class="cxm"><strong>Cópias automáticas</strong><small>${(()=>{const L=bkLista();return L.length?'última '+bkNome(L[0]).replace(' · hoje','')+' · '+L.length+(L.length>1?' guardadas':' guardada'):'uma por dia, guardadas no banco'})()}</small></span><span class="go">›</span></button>
-    ${S.downloads?`
-    <button class="cxr" type="button" id="csv"><span class="bk bk-g">${I('<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/>')}</span><span class="cxm"><strong>Exportar lançamentos</strong><small>planilha CSV</small></span><span class="go">›</span></button>`:''}
-    ${window.__fbSair?`<button class="cxr" type="button" id="sair"><span class="bk bk-g">${I('<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>')}</span><span class="cxm"><strong>Sair</strong><small>${esc((window.__fbUser||{}).email||'')}</small></span><span class="go">›</span></button>`:''}`,'s');
+  h+=`<button class="cxs2" type="button" id="cxaj"><span class="cxi">${ic('settings')}</span><span class="cxm"><strong>Ajustes</strong><small>agora também na engrenagem do Início</small></span><span class="go">›</span></button>`;
   el.innerHTML=h;try{wireRV(el,vCart)}catch(e){}requestAnimationFrame(()=>fatStripScroll(el));
   el.querySelectorAll('.ski[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.rp){RP=b.dataset.rp;LSset('pt-rp',RP)}go(b.dataset.go)});el.querySelectorAll('[data-skd]').forEach(b=>b.onclick=()=>openDividasPlano());
   el.querySelectorAll('[data-spread]').forEach(x=>x.onclick=openSpread);el.querySelectorAll('[data-ivd]').forEach(x=>x.onclick=openInvestDash);
@@ -9477,8 +9480,7 @@ function vCart(){
   const ac=$('#addCard');if(ac)ac.onclick=()=>openCard(null);el.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>openCardDet(card(b.dataset.card)));
   const ad=$('#addDv');if(ad)ad.onclick=()=>openDivida(null);
   const ar=$('#addRec');if(ar)ar.onclick=()=>openRec(null);el.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>openRec(S.recs.find(r=>r.id===b.dataset.rc)));
-  $('#edTags').onclick=()=>openCategorias();$('#edIco').onclick=openIconBook;$('#edPes').onclick=openPessoas;
-  const bk=$('#bkp');if(bk)bk.onclick=backup;{const ba=$('#bkauto');if(ba)ba.onclick=openBackups}{const aj=$('#ajuda');if(aj)aj.onclick=()=>openAjuda()}{const bq=$('#bloq');if(bq)bq.onclick=openBloqueio}const sr=$('#sair');if(sr)sr.onclick=()=>window.__fbSair();const cv=$('#csv');if(cv)cv.onclick=exportCSV;
+  {const a=el.querySelector('#cxaj');if(a)a.onclick=openAjustes}
   wireCommon(el);
 }
 
@@ -10385,14 +10387,14 @@ function openMenu(){
   /* lançar: menu compacto preso ao botão + (3 atalhos de uma linha), sem folha de tela cheia */
   const old=$('#fabm');if(old){fabmClose();return}
   const fab=$('#fab'),r=fab.getBoundingClientRect(),I=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
-  const it=[['manual','Lançamento',I('<path d="M12 5v14M5 12h14"/>')],['frase','Por voz ou frase',I('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>')],
-    ['smart',S.sample?'Ler documento':'Importar extrato',I('<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/>')]];
+  const it=[['despesa','Despesa',I('<path d="M5 12h14"/>')],['receita','Receita',I('<path d="M12 5v14M5 12h14"/>')],['transf','Transferência',I('<path d="M4 8h14l-3-3M20 16H6l3 3"/>')],['frase','Por voz ou frase',I('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>')],
+    ['smart','Importar',I('<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/>')]];
   const top=r.top<innerHeight/2,pos=top?`left:${Math.round(r.left)}px;top:${Math.round(r.bottom+8)}px;justify-items:start`:`right:${Math.max(innerWidth-r.right,12)}px;bottom:${innerHeight-r.top+10}px`;
   const w=document.createElement('div');w.id='fabm';w.innerHTML=`<div class="fbm-s" data-fbx></div><div class="fbm" role="menu" aria-label="Lançar" style="${pos}">${it.map(([k,t,i],n)=>`<button type="button" role="menuitem" class="fbm-i ${n?'':'pri'}" data-mm="${k}" style="--d:${(it.length-1-n)*35}ms">${i}<span>${t}</span></button>`).join('')}</div>`;
   document.body.appendChild(w);fab.classList.add('open');fab.setAttribute('aria-expanded','true');
   requestAnimationFrame(()=>w.classList.add('on'));w.querySelector('.fbm-i').focus({preventScroll:true});
   w.querySelector('[data-fbx]').onclick=fabmClose;
-  w.querySelectorAll('[data-mm]').forEach(b=>b.onclick=()=>{const k=b.dataset.mm;fabmClose(true);if(k==='manual')openLanc(null);else if(k==='frase')openFrase();else if(k==='smart')openSmartImport()});
+  w.querySelectorAll('[data-mm]').forEach(b=>b.onclick=()=>{const k=b.dataset.mm;fabmClose(true);if(k==='despesa'||k==='receita'||k==='transf')openLanc({tipo:k});else if(k==='frase')openFrase();else if(k==='smart')openSmartImport()});
   fabmClose.k=e=>{if(e.key==='Escape'){e.preventDefault();fabmClose()}};document.addEventListener('keydown',fabmClose.k,true);
   addEventListener('hashchange',fabmClose,{once:true});
 }
@@ -10789,7 +10791,7 @@ function go(v){const from=S.view;if(from&&from!==v){NAV.push({v:from,y:window.sc
   if(location.hash.slice(1)===v)route();else location.hash=v}
 function navBack(){const e=NAV.pop();if(!e)return;BACKING=e;if(location.hash.slice(1)===e.v)route();else location.hash=e.v}
 function route(){let h=location.hash.slice(1);if(h==='acertos'){RP='acertos';h='relatorios'}if(h==='ajustes')h='carteira';const v=VIEWS[h]?h:'inicio';if(!$('#overlay').hidden)closeSheet(true);S.view=v;
-  Object.keys(VIEWS).forEach(k=>$('#v-'+k).hidden=k!==v);$('#ttl').textContent=VIEWS[v][0];$('#sub').textContent=VIEWS[v][1];
+  Object.keys(VIEWS).forEach(k=>$('#v-'+k).hidden=k!==v);{const g=$('#topaj');if(g)g.hidden=v!=='inicio'}$('#ttl').textContent=VIEWS[v][0];$('#sub').textContent=VIEWS[v][1];
   document.querySelectorAll('nav.tabs a,.topw').forEach(a=>{if(a.dataset.v===v||(v==='decidir'&&a.dataset.v==='relatorios'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   {const tp=document.querySelector('.top');if(tp){tp.classList.remove('hide');document.body.classList.remove('tophide')}}
   renderView();
@@ -10828,7 +10830,7 @@ function shareIn(){if(SHAREOK||!ready())return;SHAREOK=true;try{const q=new URLS
 function renderView(){EPO++;try{shareIn()}catch(e){}document.querySelectorAll('body>.acsel').forEach(x=>x.remove());try{roCheck()}catch(e){}try{ntfSync()}catch(e){}try{tourAuto()}catch(e){}const v=S.view;if(v==='inicio')vInicio();else if(v==='lanc')vLanc();else if(v==='relatorios')vRel();else if(v==='cartoes')vCards();else if(v==='decidir')vDecidir();else vCart();try{orgApply()}catch(e){console.error('org',e)}}
 let raf=0;const re=()=>{CACHE=null;cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{renderView();sheetLive()})};
 window.addEventListener('hashchange',route);
-$('#fab').onclick=openMenu;
+$('#fab').onclick=openMenu;{const g=$('#topaj');if(g)g.onclick=openAjustes}
 document.addEventListener('click',e=>{const q=e.target.closest&&e.target.closest('[data-gq]');if(!q)return;e.preventDefault();e.stopPropagation();openAjuda(q.dataset.gq)},true);
 document.addEventListener('paste',e=>{if(!$('#overlay').hidden||!S.sample)return;const fl=[...((e.clipboardData||{}).items||[])].filter(x=>x.kind==='file').map(x=>x.getAsFile()).filter(Boolean);if(fl.length){e.preventDefault();openSmartImport(fl.map((f,i)=>new File([f],f.name||`print-${i+1}.png`,{type:f.type})))}});
 $('#navback').onclick=navBack;

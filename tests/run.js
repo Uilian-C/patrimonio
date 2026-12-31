@@ -534,6 +534,15 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
           for (const x of [cr, a1, a2]) await T.S.db.doc('lanc/' + x.id).delete(); for (const d of T.S.acertos.filter(x => x.rel === rref.id)) await T.S.db.doc('acertos/' + d.id).delete(); await T.S.db.doc('relatorios/' + rref.id).delete(); await w(400);
           out.recs = JSON.stringify(T.S.recs.map(x => [x.id, x.valor, x.dia, x.parcelas, x.inicio])) === recs0; return out });
         ok(r.sem || (r.labOk && r.conf && r.pagos && Math.abs(r.t2) < .011 && r.doc && r.livre && r.ponte && r.recs && r.reab && r.volta && r.hist === 'fechado,desfeito' && r.histExt), 'fechar e reabrir a quinzena: um botão com o líquido, confirmação, paga os itens, baixa o crédito reservado e a ponte mostra o transferido', JSON.stringify(r)) }
+      { const r = await p.evaluate(async () => { const w = ms => new Promise(z => setTimeout(z, ms)), out = {}, menus = [];
+          for (const v of ['inicio', 'lanc', 'cartoes', 'carteira', 'relatorios']) { location.hash = v; await w(500); document.querySelector('#fab').click(); await w(300); menus.push([...document.querySelectorAll('#fabm [data-mm]')].map(b => b.innerText.trim()).join('|')); document.querySelector('[data-fbx]').click(); await w(250);
+            out['g_' + v] = !document.querySelector('#topaj').hidden }
+          out.menus = menus; out.mesmo = menus.every(m => m === menus[0]) && menus[0] === 'Despesa|Receita|Transferência|Por voz ou frase|Importar';
+          location.hash = 'inicio'; await w(400); document.querySelector('#topaj').click(); await w(400); const sh = document.querySelector('.sheet'); out.aj = !!sh && /Ajustes/.test(sh.innerText) && ['#edTags', '#edPes', '#bloq', '#ajuda'].every(x => sh.querySelector(x));
+          window.__T.closeSheet(true); await w(300);
+          document.querySelector('#fab').click(); await w(300); document.querySelector('#fabm [data-mm="receita"]').click(); await w(500); const s2 = document.querySelector('.sheet'); out.rec = !!s2 && /receita/i.test(s2.innerText); window.__T.closeSheet(true); await w(300);
+          return out });
+        ok(r.mesmo && r.g_inicio && !r.g_lanc && !r.g_carteira && r.aj && r.rec, 'navegação: menu + igual em todas as telas (Despesa, Receita, Transferência, voz, Importar) e Ajustes na engrenagem do Início', JSON.stringify(r)) }
       const arx = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); location.hash = 'lanc'; await w(200); location.hash = 'inicio'; await w(600);
         const b = [...document.querySelectorAll('#v-inicio .rvneed [data-asrev]')][0]; if (!b) return { sem: true }; const txt = b.innerText.replace(/\n/g, ' | '); b.click(); await w(500);
         const sh = document.querySelector('#overlay:not([hidden]) .sheet') || document.querySelector('.sheet'), r = { txt, tit: /Assinaturas para revisar/.test(document.querySelector('#overlay').innerText) ? 'Assinaturas para revisar' : '', n: sh.querySelectorAll('.arv').length, why: sh.querySelectorAll('.arvi').length, act: sh.querySelectorAll('.arva button').length }; window.__T.closeSheet(); await w(200); return r });
