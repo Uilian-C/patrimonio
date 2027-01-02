@@ -2524,9 +2524,7 @@ body{background:var(--bg)}
 .an4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:3px;margin:10px 0 4px;border-radius:12px;background:var(--sunk)}
 .an4b{min-width:0;min-height:34px;padding:4px 2px;border:0;border-radius:9px;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:600;line-height:1.15}
 .an4b[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.an4c{margin:6px 2px 0;font-size:12px;color:var(--muted)}
-.anmais{margin:18px 0 8px;border-top:1px solid var(--line);padding-top:12px}.anmais>summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--muted);padding:4px 0}
-.anmx{display:grid;gap:8px;margin-top:10px}
+.anml{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;margin:2px 2px 4px;font-size:13px;color:var(--muted)}.anml>span{margin-right:2px}.anml>i{font-style:normal;opacity:.6}.anmb{border:0;background:none;padding:4px 2px;font:inherit;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}.anmb[aria-selected="true"]{font-weight:700;text-decoration-color:var(--ink)}
 /* vermelho só onde há excesso, vencimento ou saldo negativo: saída comum fica em tinta neutra */
 .view .rl-out>b.n{color:var(--ink)}.view .rl-out::before{background:var(--line)}
 .hero .hzr.fut .hzm,.hero .hzr.sub .hzm,.hero .hzg>summary .hzm,:root:not([data-theme="dark"]) .hero .hzg>summary .hzm,:root[data-theme="light"] .hero .hzr.fut .hzm,:root[data-theme="light"] .hero .hzr.sub .hzm,:root:not([data-theme="dark"]) .hero .hzr.fut .hzm,:root:not([data-theme="dark"]) .hero .hzr.sub .hzm{color:var(--hero-ink)}
@@ -7020,8 +7018,7 @@ function anHub(){return `<div class="angr">${RPS.filter(([k])=>!RPM.includes(k))
 /* Análises: quatro visões no topo; o resto em "Mais análises", recolhido, embaixo do conteúdo */
 const AN4=['fluxo','categorias','patrimonio','ralo'],ANM=['painel','resumo','etiquetas','periodo','caixa90'].filter(k=>k!=='caixa90');/* 90 dias mora no topo do Fluxo */
 const anNome=k=>(RPS.find(x=>x[0]===k)||[k,k])[1];
-function an4(cur){return `<div class="an4" role="tablist" aria-label="Análises">${AN4.map(k=>`<button type="button" role="tab" class="an4b" data-rp="${k}" aria-selected="${cur===k}">${anNome(k)}</button>`).join('')}</div>${ANM.includes(cur)?`<p class="an4c">${anNome(cur)} · ${(RPI[cur]||['',''])[1]}</p>`:''}`}
-function anMais(cur){return `<details class="anmais"><summary>Mais análises</summary><div class="anmx">${ANM.filter(k=>k!==cur).map(k=>`<button type="button" class="ang" data-rp="${k}"><span class="fci">${ic((RPI[k]||['chart'])[0])}</span><b>${anNome(k)}</b><small>${(RPI[k]||['',''])[1]}</small><i class="go">›</i></button>`).join('')}</div></details>`}
+function an4(cur){return `<div class="an4" role="tablist" aria-label="Análises">${AN4.map(k=>`<button type="button" role="tab" class="an4b" data-rp="${k}" aria-selected="${cur===k}">${anNome(k)}</button>`).join('')}</div><div class="anml" role="tablist" aria-label="Mais análises"><span>Mais:</span>${ANM.map((k,i)=>`${i?'<i>·</i>':''}<button type="button" role="tab" class="anmb" data-rp="${k}" aria-selected="${cur===k}">${anNome(k)}</button>`).join('')}</div>`}
 function anStrip(cur){return `<div class="ans" role="tablist" aria-label="Análises"><button type="button" class="ansb all" data-rp="analises" aria-label="Todas as análises">${ic('more')}<span>Todas</span></button>${RPS.filter(([k])=>!RPM.includes(k)).map(([k,t])=>`<button type="button" role="tab" class="ansb" data-rp="${k}" aria-selected="${cur===k}">${ic((RPI[k]||['chart'])[0])}<span>${t}</span></button>`).join('')}</div>`}
 function openAnalises(){const an=RPS.filter(([k])=>!RPM.includes(k));
   openSheet(`<h2>Análises</h2><div class="angr">${an.map(([k,t])=>`<button type="button" class="ang" data-rpgo="${k}" aria-pressed="${RP===k}"><span class="fci">${ic((RPI[k]||['chart'])[0])}</span><b>${t}</b><small>${(RPI[k]||['',''])[1]}</small></button>`).join('')}</div>`,sh=>{sh.querySelectorAll('[data-rpgo]').forEach(b=>b.onclick=()=>{const k=b.dataset.rpgo;RP=k;RPGO=k;LSset('pt-rp',k);if(S.view==='relatorios'){closeAll();vRel()}else go('relatorios')})},true)}
@@ -8021,7 +8018,7 @@ function caixa90HTML(me){const C=caixa90(me);C90=C;const W=340,H=150,L=4,Rr=W-4,
     <div class="c90k"><div><small>Hoje</small><b class="n">${brl0(C.b0)}</b></div><div><small>Menor saldo</small><b class="n ${C.mn.v<0?'neg':''}">${C.mn.v<0?'−':''}${brl0(Math.abs(C.mn.v))}</b><em>${fdate(C.mn.d).slice(0,5)}</em></div><div><small>${C.neg?'Fica negativo':'Em 90 dias'}</small><b class="n ${C.neg?'neg':''}">${C.neg?fdate(C.neg.d).slice(0,5):brl0(C.D[n-1].v)}</b></div></div>
     <svg viewBox="0 0 ${W} ${H}" class="c90s" role="img" aria-label="Saldo dia a dia nos próximos 90 dias">
       ${lo<0?`<line x1="${L}" x2="${Rr}" y1="${ys(0)}" y2="${ys(0)}" stroke="var(--crit)" stroke-dasharray="2 3" stroke-opacity=".6"/>`:''}
-      ${months.map(i=>`<line x1="${xs(i)}" x2="${xs(i)}" y1="${T}" y2="${B}" stroke="currentColor" stroke-opacity=".1"/><text x="${xs(i)+3}" y="${H-8}" class="c90t">${MES[+C.D[i].d.slice(5,7)-1].toLowerCase()}</text>`).join('')}
+      ${months.map(i=>`<line x1="${xs(i)}" x2="${xs(i)}" y1="${T}" y2="${B}" stroke="currentColor" stroke-opacity=".1"/><text x="${xs(i)>W-34?xs(i)-3:xs(i)+3}" y="${H-8}" class="c90t" ${xs(i)>W-34?'text-anchor="end"':''}>${MES[+C.D[i].d.slice(5,7)-1].toLowerCase()}</text>`).join('')}
       <polyline points="${C.D.map((x,i)=>xs(i).toFixed(1)+','+ys(x.v).toFixed(1)).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>
       <circle cx="${xs(mi)}" cy="${ys(C.mn.v)}" r="4" fill="${C.mn.v<0?'var(--crit)':'var(--warn)'}"/>
       <line id="c90c" x1="${xs(mi)}" x2="${xs(mi)}" y1="${T}" y2="${B}" stroke="var(--ink)" stroke-opacity=".45"/>
@@ -8135,7 +8132,6 @@ function vRel(){planoLimpaFixas();document.querySelectorAll('body>.acsel').forEa
   }else if(RP==='acertos'){h+=acertosHTML()}
   else if(RP==='salvos'){h+=repListHTML()}
   else if(RP==='rel'){const r=S.reps.find(x=>x.id===RSEL);h+=r?repDashHTML(r):repListHTML()}
-  if(anV)h+=anMais(RP);
   el.innerHTML=h;if(RP==='plano'){wireFpa(el,me);wireDecidir(el,vRel);wireCommon(el)}if(RP==='salvos'||RP==='rel')wireRep(el);if(RP==='periodo')wirePeriodo(el);if(RP==='painel')wirePainel(el);if(RP==='caixa90'||RP==='fluxo')wireC90(el);if(RP==='ralo')el.querySelectorAll('[data-fck]').forEach(b=>b.onclick=()=>{RDS='';openRepDet('cat',b.dataset.fck,RYM,'comp')});
   el.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{RP=b.dataset.rp;vRel()});
   el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{RYM=ymAdd(RYM,+b.dataset.rm);vRel()});
