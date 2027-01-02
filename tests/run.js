@@ -1063,6 +1063,28 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
       return { env: env && [env.d, env.ro, env.g, env.st], dec, regra: !!document.querySelector('.idrg'), repL, repC, soma: [E.sai, A.L.reduce((q, x) => q + x[1], 0)], cx: [E.cx, E.L.reduce((q, x) => q + x[1], 0)], comp: /Repasses para/.test(comp), txt: txt.slice(0, 200) } });
     ok(rr.env && rr.env[1] < -233 && rr.dec && rr.regra, 'decisões: envelope com estouro do mês anterior aparece com a frase reconciliada e a regra de entrada está na tela', JSON.stringify(rr));
     ok(rr.repL <= -4035 && rr.repC >= 4035 && rr.soma[0] === rr.soma[1] && rr.cx[0] === rr.cx[1] && rr.comp, 'composição: repasse pendente em linha própria "Repasses para", somando o total que sai', JSON.stringify(rr));
+    /* 6. janela da quinzena vale para os itens do repasse (vencimento), não para o mês civil */
+    const jq = await p.evaluate(async () => { const T = window.__T, w = ms => new Promise(r => setTimeout(r, ms)), db = T.S.db, me = T.ME(), t = T.today(), ym = t.slice(0, 7), pm = T.ymAdd(ym, -1), nm = T.ymAdd(ym, 1), c0 = 'cc', refs = [], rr = [];
+      const add = async o => { const r = await db.collection('lanc').add(Object.assign({ tipo: 'despesa', conta: c0, categoria: 'Outros', tags: ['JTQ'], divisao: 'pessoal', para: T.gabId() }, o)); refs.push(r); return r };
+      const rec = await db.collection('recorrentes').add({ tipo: 'despesa', nome: 'Pacote JTQ (metade)', valor: 232.88, dia: 5, dono: me, conta: c0, categoria: 'Viagem', tags: ['JTQ'], divisao: 'pessoal', para: T.gabId(), ativo: true, parcelas: 12, inicio: pm }); rr.push(rec); await w(300);
+      const k0 = ym + '-q2', ini = T.qDate(k0), fim = T.perEnd(k0);
+      await add({ desc: 'Pacote JTQ (metade) pago', valor: 232.88, data: ym + '-02', rec: rec.id, recYm: ym });
+      await add({ desc: 'No dia 14 JTQ', valor: 10, data: fim, pend: true });
+      await add({ desc: 'No dia 15 JTQ', valor: 20, data: T.addD(fim, 1), pend: true });
+      await add({ desc: 'Dia 30 JTQ', valor: 30, data: ini, pend: true }); await w(500);
+      const ab = await db.collection('acertos').add({ tipo: 'abat', forma: 'abat', auto: true, rel: 'jtq', rini: ym + '-01', de: T.gabId(), para: me, valor: 50, data: ym + '-02', pago: true, pagoEm: ym + '-02', desc: 'Abatimento automático · JTQ' }); await w(300);
+      const D = T.repDef({ id: 'jtq', def: { per: 'mes', ref: 'venc', trf: true, carry: true, prev: true, orig: ['desp'], tags: ['JTQ'], fatJan: 'q2', abFat: false } });
+      const R = T.repRange(D, 0), X = T.repRun(D, R), Rp = T.repRange(D, -1), Xp = T.repRun(D, Rp), nomes = X => X.its.map(x => x.desc + '|' + x.dv + '|' + (x.paid ? 'pago' : x.prev ? 'prev' : 'pend'));
+      const Doff = T.repDef({ id: 'jtq', def: Object.assign({}, D, { janItens: false }) }), Ro = T.repRange(Doff, 0), Xo = T.repRun(Doff, Ro);
+      const out = { R: [R.ini, R.fim, R.jan], ini, fim, cur: nomes(X), ant: nomes(Xp), off: [Ro.ini, Ro.fim, Xo.its.some(x => /pago$/.test(x.desc))], tr: T.repTrf(D, R, X).t0, soma: X.tot, abCur: X.its.some(x => x.kind === 'abat'), abAnt: Xp.its.some(x => x.kind === 'abat') };
+      await db.doc('acertos/' + ab.id).delete();
+      for (const r of refs) await db.doc('lanc/' + r.id).delete(); for (const r of rr) await db.doc('recorrentes/' + r.id).delete(); await w(300);
+      return out });
+    const has = (a, re) => a.some(x => re.test(x));
+    ok(jq.R[0] === jq.ini && jq.R[1] === jq.fim && jq.R[2] === 'q2' && !has(jq.cur, /pago\|/) && has(jq.cur, /^No dia 14 JTQ/) && !has(jq.cur, /^No dia 15 JTQ/) && has(jq.cur, /^Dia 30 JTQ/) && has(jq.cur, /^Pacote JTQ \(metade\) \d+\/12\|[\d-]+-05\|prev$/) && jq.cur.filter(x => /^Pacote JTQ/.test(x)).length === 1,
+      'janela da quinzena: item pago no começo do mês fica fora, vencimento no dia 14 entra e no 15 não, previsão da recorrência do mês seguinte entra uma vez', JSON.stringify(jq));
+    ok(has(jq.ant, /pago\|.*\|pago$/) && !jq.ant.some(x => /^Pacote JTQ/.test(x) && /prev$/.test(x)) && jq.off[0].endsWith('-01') && jq.off[2] && Math.abs(jq.soma - (10 + 30 + 232.88)) < .011 && jq.abAnt && !jq.abCur,
+      'janela da quinzena: o pago fica na quinzena anterior sem previsão duplicada; desligar a opção volta ao mês civil; bruto só com a janela; fechamento antigo fica na quinzena em que foi fechado', JSON.stringify(jq));
     /* 4. nada cortado nas 5 telas, com nomes e valores longos */
     await p.evaluate(() => { const T = window.__T; T.S.cards.forEach(c => c.nome += ' Platinum Internacional'); T.S.contas.forEach(a => a.nome += ' Investimentos Longos'); T.S.recs.forEach(r => { r.valor = (+r.valor || 0) * 53; r.nome = (r.nome || '') + ' assinatura anual premium' }); T.S.lanc.forEach(l => { l.valor = (+l.valor || 0) * 37; l.desc = (l.desc || '') + ' loja com nome comprido' }) });
     const cortes = [];

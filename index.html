@@ -3574,7 +3574,7 @@ const acD=x=>isAbat(x)&&abForma(x)==='abat'?(x.pago?(x.pagoEm||x.data||''):''):(
 function credGab(excl){const me=ME(),gid=gabId();if(!gid)return {cred:0,gerado:0,aplicado:0};
   /* mesma base do relatório Acerto: soma das partes das compras comuns em aberto, menos o que já foi abatido */
   const L=acertoLedger(excl),ap=r2(sum(S.acertos.filter(x=>isAbat(x)&&!x.avulso&&x.para===me&&x.id!==excl),x=>+x.valor||0));return {cred:L.open,gerado:r2(L.open+ap),aplicado:ap}}
-async function abatPagar(ids,day,v,ext){for(const id of ids){const x=S.acertos.find(a=>a.id===id);if(!x||(!!x.pago)===(v!==false))continue;const n=Object.assign({},x,ext||{});delete n.id;if(v===false){n.pago=false;delete n.pagoEm;delete n.rini;delete n.rel}else{n.pago=true;n.pagoEm=day||today()}n.atualizadoEm=new Date().toISOString();await save('acertos',id,n)}}
+async function abatPagar(ids,day,v,ext){for(const id of ids){const x=S.acertos.find(a=>a.id===id);if(!x||(!!x.pago)===(v!==false))continue;const n=Object.assign({},x,ext||{});delete n.id;if(v===false){n.pago=false;delete n.pagoEm;delete n.rini;delete n.rjan;delete n.rel}else{n.pago=true;n.pagoEm=day||today()}n.atualizadoEm=new Date().toISOString();await save('acertos',id,n)}}
 const abStat=x=>abForma(x)==='entrada'?`entrada na conta · ${fdate(x.data).slice(0,5)}`:x.pago?`descontado na transferência de ${fdate(x.pagoEm||x.data).slice(0,5)}`:'desconta na próxima transferência';
 function openAbater(sug,q,onDone,o){o=o||{};const me=ME(),gid=gabId(),ed=o.doc||null,gn=esc(P(gid).nome.split(' ')[0]);
   const L=acertoLedger(ed&&ed.id),C=credGab(ed&&ed.id),op=L.its.filter(x=>x.rest>.005);
@@ -7031,7 +7031,7 @@ const RPS=[['plano','Plano'],['salvos','Relatórios'],['painel','Painel'],['resu
    Só leitura: nada aqui altera caixa, projeção ou patrimônio.
    A única escrita é marcar como pago, a mesma de Lançamentos.
    ========================================================= */
-const RDEF={per:'mes',n:3,de:'',ate:'',ref:'venc',sit:'todas',prev:true,orig:['desp'],acQ:'ambas',cats:[],tags:[],tagModo:'qualquer',tagsEx:[],contas:[],cartoes:[],div:'todas',recor:'todas',vmin:'',vmax:'',q:'',grp:'nenhum',vis:'lista',ord:'ref_asc',trf:false,carry:true,abFat:false,fatJan:'per',protCats:[],protTags:[],protQ:''};
+const RDEF={per:'mes',n:3,de:'',ate:'',ref:'venc',sit:'todas',prev:true,orig:['desp'],acQ:'ambas',cats:[],tags:[],tagModo:'qualquer',tagsEx:[],contas:[],cartoes:[],div:'todas',recor:'todas',vmin:'',vmax:'',q:'',grp:'nenhum',vis:'lista',ord:'ref_asc',trf:false,carry:true,abFat:false,fatJan:'per',janItens:true,protCats:[],protTags:[],protQ:''};
 const repDef=r=>{const D=Object.assign({},RDEF,(r&&r.def)||{});if(r&&r.id)Object.defineProperty(D,'_rid',{value:r.id,enumerable:false});return D};/* _rid: o relatório dono (não é salvo) */
 let RSEL=LS('pt-rsel',''),ROFF=0,RPICK=new Set();
 const REFL={lanc:'lançamento',venc:'vencimento',efet:'efetivação'},GRPL={nenhum:'Nenhum',categoria:'Categoria',subcategoria:'Subcategoria',etiqueta:'Etiqueta',conta:'Conta ou cartão',mes:'Mês',quinzena:'Quinzena'},VISL={lista:'Lista',diaria:'Evolução diária',mensal:'Evolução mensal',barras:'Barras por grupo'},ORDL={ref_asc:'Data crescente',ref_desc:'Data decrescente',valor_desc:'Maior valor',valor_asc:'Menor valor',desc:'Descrição'};
@@ -7039,8 +7039,13 @@ const REFL={lanc:'lançamento',venc:'vencimento',efet:'efetivação'},GRPL={nenh
 function repRange(D,off){const cur=today().slice(0,7);off=off||0;
   if(D.per==='fixo'&&D.de&&D.ate){const n=diffD(D.de,D.ate)+1,a=addD(D.de,off*n),b=addD(D.ate,off*n);return {ini:a,fim:b,lab:`${fdate(a)} – ${fdate(b)}`,ym:a.slice(0,7)}}
   if(D.per==='meses'){const n=Math.max(+D.n||1,1),a=ymAdd(cur,off*n),b=ymAdd(a,n-1);return {ini:a+'-01',fim:dayIn(b,31),lab:`${ymS(a)} – ${ymS(b)}`,ym:a}}
-  const ym=ymAdd(cur,off);return {ini:ym+'-01',fim:dayIn(ym,31),lab:`${MESL[+ym.slice(5)-1]} ${ym.slice(0,4)}`,ym};
+  const ym=ymAdd(cur,off),q=repJanQ(D);
+  /* janela da quinzena: o relatório mensal de repasse pega os itens pelo vencimento dentro da janela (ex.: dia 30 até o dia 14 do mês seguinte), não pelo mês civil */
+  if(q){const k=ym+'-'+q,a=qDate(k),b=perEnd(k);return {ini:a,fim:b,lab:`${Q()[q].nome} de ${MESL[+ym.slice(5)-1].toLowerCase()} · ${fdate(a).slice(0,5)} a ${fdate(b).slice(0,5)}`,ym,jan:q}}
+  return {ini:ym+'-01',fim:dayIn(ym,31),lab:`${MESL[+ym.slice(5)-1]} ${ym.slice(0,4)}`,ym};
 }
+/* quinzena cuja janela vale para os itens: relatório mensal com campo de transferência, janela q1/q2 escolhida e a opção ligada */
+function repJanQ(D){return D&&D.per==='mes'&&D.trf&&D.janItens!==false&&(D.fatJan==='q1'||D.fatJan==='q2')?D.fatJan:''}
 /* base única de movimentos para relatórios */
 function repFonte(D,R){
   const out=[],T=today(),fat=(cid,ym)=>{const p=S.lanc.find(l=>l.tipo==='pagfat'&&l.cartao===cid&&l.fatura===ym);return p?p.data:''};
@@ -7060,7 +7065,7 @@ function repFonte(D,R){
 }
   if(gabId()&&((D.orig||[]).includes('acerto')||(D.trf&&D._rid))){const gid=gabId(),soRel=!(D.orig||[]).includes('acerto');/* fechamento deste relatório: o abatimento descontado aparece nele mesmo sem a origem acerto */
     {let LG=null;const comp=x=>{LG=LG||acertoLedger();const a=LG.its.filter(i=>i.quit.some(z=>z.ab===x.id)).map(i=>({desc:i.desc,d:i.d,v:r2(sum(i.quit.filter(z=>z.ab===x.id),z=>z.v))}));return a.length?a:(x.itens||[]).map(i=>({desc:i.desc||'Compra comum',d:i.d||'',v:+i.v||0}))};
-    S.acertos.filter(x=>isAbat(x)&&abForma(x)==='abat'&&(!soRel||x.rel===D._rid)&&(D.acQ==='ambas'||!x.q||x.q===D.acQ||(D._rid&&x.rel===D._rid))).forEach(x=>{const pg=!!x.pago;let dv=pg?(x.rini||x.pagoEm||x.data):x.data;/* descontado num fechamento: fica no período que ele fechou */
+    S.acertos.filter(x=>isAbat(x)&&abForma(x)==='abat'&&(!soRel||x.rel===D._rid)&&(D.acQ==='ambas'||!x.q||x.q===D.acQ||(D._rid&&x.rel===D._rid))).forEach(x=>{const pg=!!x.pago;let dv=pg?(R.jan&&x.rini&&!x.rjan?(x.pagoEm||x.rini):(x.rini||x.pagoEm||x.data)):x.data;/* descontado num fechamento: fica no período que ele fechou */
       if(!pg&&D.trf){const kb=abatK(x);if(!repKs(D,R).includes(kb))return;dv=qDate(kb)<R.ini?R.ini:qDate(kb)}/* pendente pertence a uma quinzena só */
       else if(!pg&&dv<R.ini&&R.ini<=T)dv=R.ini;if(dv<R.ini||dv>R.fim)return;
       out.push({key:'ab:'+x.id,kind:'abat',tipo:'acerto',abat:x,comp:comp(x),desc:x.desc||'Abatimento de compras comuns',v:-(+x.valor||0),cat:'Acerto do casal',sub:'',tags:[],conta:x.conta||'',cartao:'',div:'comum',para:gid,recor:'avulso',dl:dv,dv,de:pg?dv:'',paid:pg,payable:false,sub2:abStat(x)})})}}
@@ -7369,7 +7374,7 @@ function repExt(r,D,R,X,T){const gid=gabId(),gn=gid?P(gid).nome.split(' ')[0]:''
   if(Math.abs(soma-r2(bruto+pendV+abV))>.005)notas.push(`Diferença de arredondamento entre linhas e total: ${brl(r2(soma-bruto-pendV-abV))}.`);
   if(T&&Math.abs(T.abMan-sum(abs.filter(x=>!x.paid),sg))>.005)notas.push(`Os abatimentos registrados somam ${brl(-r2(sum(abs.filter(x=>!x.paid),sg)))}, mas só ${brl(-T.abMan)} cabem no que é sujeito a abatimento; o restante continua como crédito.`);
   const fim=[{l:'Total dos itens do período',v:bruto}];if(Math.abs(pendV)>.005)fim.push({l:'Pendentes de antes do período',v:pendV});if(ab.length)fim.push({l:'Abatimentos',v:abV});fim.push({l:'Total geral',v:soma,k:'b'});
-  const fh=(r.fech||[]).filter(f=>f.ini<=R.fim&&f.fim>=R.ini),extra=fh.length?[{titulo:'Fechamentos',linhas:fh.map(f=>[f.st==='desfeito'?`${fdate(f.dia)} · desfeito${f.de?' (fechamento de '+fdate(f.de)+')':''} · ${f.itens} ite${f.itens===1?'m':'ns'} reabert${f.itens===1?'o':'os'}${(f.abats||[]).length?' · abatimentos revertidos: '+f.abats.map(a=>a.desc+' '+brl(Math.abs(a.v))).join('; '):''}`:`${fdate(f.dia)} · fechado · ${f.itens} ite${f.itens===1?'m':'ns'} pago${f.itens===1?'':'s'}`,f.st==='desfeito'?'—':brl(f.liq)])}]:[];
+  const fh=(r.fech||[]).filter(f=>R.jan?(f.ini===R.ini||(f.dia>=R.ini&&f.dia<=R.fim)):(f.ini<=R.fim&&f.fim>=R.ini)),extra=fh.length?[{titulo:'Fechamentos',linhas:fh.map(f=>[f.st==='desfeito'?`${fdate(f.dia)} · desfeito${f.de?' (fechamento de '+fdate(f.de)+')':''} · ${f.itens} ite${f.itens===1?'m':'ns'} reabert${f.itens===1?'o':'os'}${(f.abats||[]).length?' · abatimentos revertidos: '+f.abats.map(a=>a.desc+' '+brl(Math.abs(a.v))).join('; '):''}`:`${fdate(f.dia)} · fechado · ${f.itens} ite${f.itens===1?'m':'ns'} pago${f.itens===1?'':'s'}`,f.st==='desfeito'?'—':brl(f.liq)])}]:[];
   return {titulo:r.nome,sub:`${R.lab}`,emissao:today(),filtro:repSummary(D),cab,div,ponte,grupos,fim,extra,legenda:lg,notas}}
 /* qualquer lista exportável vira o mesmo modelo de extrato */
 function s0Ext(S0,RS){const rows=x=>({dc:x.date||x.due||'',dv:x.due||'',desc:x.desc||'',meta:[x.cat,(x.tags||[]).map(t=>'#'+t).join(' ')].filter(Boolean).join(' · '),partes:'',st:x.abat?(x.paid?'descontado'+(x.pagoEm?' em '+fdate(x.pagoEm):''):'a descontar'):x.paid?(x.pagoLab||'pago')+(x.pagoEm?' '+fdate(x.pagoEm):''):x.prev?'previsto':'em aberto',stK:x.abat?'abat':x.paid?'pago':x.prev?'prev':'aberto',v:r2(x.v),comp:(x.comp||[]).map(c=>({desc:c.desc,d:c.d,v:r2(c.v)})),compInfo:x.abat&&(x.comp||[]).length?x.comp.length+' compra'+(x.comp.length===1?'':'s')+' na composição':''});
@@ -7492,7 +7497,7 @@ function openFechar(r,R,day0,onDone){const D=repDef(r),X=repRun(D,R),T=repTrf(D,
     <div class="field"><label for="fc-d">Pago em</label><input id="fc-d" type="date" value="${day0||today()}"></div>
     <div class="gact"><button class="btn" type="button" data-close>Cancelar</button><button class="btn primary" type="button" id="fc-ok">${ic('check')} ${esc(lab)}</button></div>`,sh=>{
     const ok=sh.querySelector('#fc-ok');ok.onclick=async()=>{ok.disabled=true;const day=sh.querySelector('#fc-d').value||today();try{
-      const auto=await repAutoSalvar(r,day,R);for(const x of pay)await repPay(x,true,day,r.nome);await abatPagar(abM.map(x=>x.abat.id),day,true,{rini:R.ini,rel:r.id});
+      const auto=await repAutoSalvar(r,day,R);for(const x of pay)await repPay(x,true,day,r.nome);await abatPagar(abM.map(x=>x.abat.id),day,true,Object.assign({rini:R.ini,rel:r.id},R.jan?{rjan:1}:{}));
       await repFechLog(r,{st:'fechado',ini:R.ini,fim:R.fim,dia:day,liq:T.tot,ab:r2(T.ab),itens:pay.length,abats:abM.map(x=>x.abat.id),auto:auto||''});
       closeSheet(true);toast(`Quinzena fechada · ${T.tot<0?'−':''}${brl(Math.abs(T.tot))} em ${fdate(day).slice(0,5)}`);if(onDone)onDone()}catch(err){toast(writeErr(err));ok.disabled=false}};
     const c=sh.querySelector('[data-close]');if(c)c.onclick=()=>closeSheet()})}
@@ -7519,7 +7524,7 @@ function openReabrir(r,R,onDone){const D=repDef(r),X=repRun(D,R),F=repFechado(D,
 /* registra o abatimento automático do repasse (uma vez), com a composição, como já descontado na transferência */
 async function repAutoSalvar(r,day,R0){const D=repDef(r);if(!D.trf||!D.abFat||!gabId())return;const R=R0||repRange(D,ROFF),X=repRun(D,R),T=repTrf(D,R,X);if(!(T.auto>.005))return;
   const it=X.its.find(x=>!x.paid&&x.payable&&(x.conta||(x.l&&x.l.conta))),ct=(it&&(it.conta||it.l.conta))||((S.contas.find(a=>a.padrao)||{}).id)||'';
-  const doc={tipo:'abat',forma:'abat',auto:true,rel:r.id,rini:R.ini,de:gabId(),para:ME(),valor:r2(T.auto),data:day,pago:true,pagoEm:day,conta:ct,q:D.acQ&&D.acQ!=='ambas'?D.acQ:'',desc:'Abatimento automático · '+r.nome,itens:T.A.itens.map(i=>({k:i.k,v:r2(i.v),desc:i.desc,d:i.d})),criadoEm:new Date().toISOString()};
+  const doc={tipo:'abat',forma:'abat',auto:true,rel:r.id,rini:R.ini,...(R.jan?{rjan:1}:{}),de:gabId(),para:ME(),valor:r2(T.auto),data:day,pago:true,pagoEm:day,conta:ct,q:D.acQ&&D.acQ!=='ambas'?D.acQ:'',desc:'Abatimento automático · '+r.nome,itens:T.A.itens.map(i=>({k:i.k,v:r2(i.v),desc:i.desc,d:i.d})),criadoEm:new Date().toISOString()};
   const ref=await S.db.collection('acertos').add(doc);return ref&&ref.id}
 async function repPay(x,paid,day,nome){
   if(x.kind==='acerto')return gabSetPaid({acerto:x.acerto,rel:nome},paid,day);
@@ -7632,15 +7637,17 @@ function openRepEdit(r){
     <label class="chk"><input type="checkbox" id="rf-tr" ${D.trf?'checked':''}> Mostrar quanto transferir (em aberto, já com abatimentos)</label>
     ${D.trf?`<div class="field"><label for="rf-ds">Para quem ou para onde</label><input id="rf-ds" type="text" value="${esc(meta.destino)}" placeholder="opcional" maxlength="30"></div>
     <label class="chk"><input type="checkbox" id="rf-cy" ${D.carry?'checked':''}> Somar o que ficou em aberto nos meses anteriores</label>
+    ${gabId()?`<h3 class="fsh">Janela da quinzena <small>pelo vencimento</small></h3>${chips('fatJan',[['per','Período do relatório'],['q1',Q().q1.nome+' · dia '+Q().q1.dia+' até a véspera do '+Q().q2.dia],['q2',Q().q2.nome+' · dia '+Q().q2.dia+' até a véspera do '+Q().q1.dia]])}
+    ${D.fatJan==='q1'||D.fatJan==='q2'?`<label class="chk"><input type="checkbox" id="rf-ji" ${D.janItens!==false?'checked':''}> Itens do repasse também pela janela (vencimento), não pelo mês civil${D.per!=='mes'?' · vale no período “mês”':''}</label>`:''}
+    ${(()=>{const Rr=repRange(D,0);return `<p class="note">Valendo agora: ${D.abFat?'faturas':''}${D.abFat&&repJanQ(D)?' e itens':repJanQ(D)?'itens':''}${D.abFat||repJanQ(D)?' com vencimento de '+fdate(repJan(D,Rr).ini)+' a '+fdate(repJan(D,Rr).fim)+'.':'período do relatório.'}</p>`})()}`:''}
     ${gabId()?`<h3 class="fsh">Abatimento</h3>
     <label class="chk"><input type="checkbox" id="rf-af" ${D.abFat?'checked':''}> Abater parte comum das faturas</label>
-    ${D.abFat?(()=>{const Rr=repRange(D,0);return `<p class="note">Janela das faturas (pelo vencimento):</p>${chips('fatJan',[['per','Período do relatório'],['q1',Q().q1.nome+' · dia '+Q().q1.dia+' até a véspera do '+Q().q2.dia],['q2',Q().q2.nome+' · dia '+Q().q2.dia+' até a véspera do '+Q().q1.dia]])}<p class="note">Valendo agora: vencimentos de ${fdate(repJan(D,Rr).ini)} a ${fdate(repJan(D,Rr).fim)}.</p>`})():''}
     <p class="note">Entra como abatimento automático a parte de ${esc(P(gabId()).nome.split(' ')[0])} nas compras comuns das faturas dos seus cartões que vencem dentro do período do relatório, mais o crédito de compras comuns ainda não abatido. O que passar do repasse vira crédito da quinzena seguinte.</p>
     <h3 class="fsh">Protegidos do abatimento <small>transferem integral</small></h3>
     ${chips('protCats',allCats.map(c=>[c,c]),true)}
     ${cfg().tags.length?chips('protTags',cfg().tags.map(t=>[t.nome,'#'+t.nome]),true):''}
     <div class="field"><label for="rf-pq">Descrição contém</label><input id="rf-pq" type="text" value="${esc(D.protQ||'')}" placeholder="ex.: prestação"></div>`:''}`:''}`;
-    const keep=()=>{const g=id=>sh.querySelector(id);meta.nome=g('#rf-n').value;meta.desc=g('#rf-d').value;D.prev=g('#rf-pv').checked;D.vmin=g('#rf-v1').value;D.vmax=g('#rf-v2').value;D.q=g('#rf-q').value;D.ord=g('#rf-o').value;D.trf=g('#rf-tr').checked;if(g('#rf-ds'))meta.destino=g('#rf-ds').value;if(g('#rf-cy'))D.carry=g('#rf-cy').checked;if(g('#rf-af'))D.abFat=g('#rf-af').checked;if(g('#rf-pq'))D.protQ=g('#rf-pq').value;if(g('#rf-nm'))D.n=Math.min(Math.max(+g('#rf-nm').value||3,2),24);if(g('#rf-de'))D.de=g('#rf-de').value;if(g('#rf-at'))D.ate=g('#rf-at').value};
+    const keep=()=>{const g=id=>sh.querySelector(id);meta.nome=g('#rf-n').value;meta.desc=g('#rf-d').value;D.prev=g('#rf-pv').checked;D.vmin=g('#rf-v1').value;D.vmax=g('#rf-v2').value;D.q=g('#rf-q').value;D.ord=g('#rf-o').value;D.trf=g('#rf-tr').checked;if(g('#rf-ds'))meta.destino=g('#rf-ds').value;if(g('#rf-cy'))D.carry=g('#rf-cy').checked;if(g('#rf-af'))D.abFat=g('#rf-af').checked;if(g('#rf-ji'))D.janItens=g('#rf-ji').checked;if(g('#rf-pq'))D.protQ=g('#rf-pq').value;if(g('#rf-nm'))D.n=Math.min(Math.max(+g('#rf-nm').value||3,2),24);if(g('#rf-de'))D.de=g('#rf-de').value;if(g('#rf-at'))D.ate=g('#rf-at').value};
     const MULTI=['orig','tags','tagsEx','cats','contas','cartoes','protCats','protTags'];
     sh.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{keep();const k=b.dataset.rf,v=b.dataset.v;if(MULTI.includes(k)){D[k]=D[k].includes(v)?D[k].filter(z=>z!==v):D[k].concat(v);if(k==='orig'&&!D.orig.length)D.orig=['desp']}else D[k]=v;draw(sh)});
     sh.querySelectorAll('[data-rcor]').forEach(b=>b.onclick=()=>{keep();meta.cor=b.dataset.rcor;draw(sh)});
