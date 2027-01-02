@@ -1004,7 +1004,7 @@ button.gcr{width:100%;border:0;background:none;font:inherit;color:inherit;text-a
 .hct .th{font-size:10.5px;color:rgba(255,255,255,.6);font-weight:500}.hct .n{text-align:right}.hct small{display:block;font-size:10.5px;color:rgba(255,255,255,.55)}.hct .hmu{color:rgba(255,255,255,.65)}
 .hct .tt{border-top:1px solid rgba(255,255,255,.18);padding-top:8px}.hct b.tt{color:#9FEBC6;font-size:14px}.hct .neg{color:#FFB3A8!important}
 .hst{margin-top:12px;display:grid;gap:6px}.hsk{font-size:10.5px;color:rgba(255,255,255,.6)}.hsb{display:flex;gap:2px;height:7px;border-radius:5px;overflow:hidden}.hsb i{display:block;min-width:3px}
-.hsl{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:11.5px}.hsl span{display:flex;align-items:center;gap:6px;color:rgba(255,255,255,.75)}.hsl i{width:8px;height:8px;border-radius:3px;flex:none}.hsl b{margin-left:auto;color:#fff;font-weight:600}
+.hsl{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 12px;font-size:11.5px}.hsl span{display:flex;align-items:center;gap:6px;min-width:0;color:rgba(255,255,255,.75)}.hsl i{width:8px;height:8px;border-radius:3px;flex:none}.hsl b{margin-left:auto;color:#fff;font-weight:600}
 .hlk{margin-top:10px;background:none;border:0;padding:0;color:#9FEBC6;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 
 /* ===================== TEMA v5 · "Maré" ===================== */
@@ -2500,6 +2500,25 @@ body{background:var(--bg)}
 /* cor de cartão e de categoria só no detalhe */
 .view .cg{--cgb:var(--sunk)!important;--cgf:var(--muted)!important;filter:grayscale(1)}
 .view .fxbar i{filter:grayscale(1)}
+/* ===== fecho nota 9 ===== nenhum texto com reticências: quebra linha; blocos pequenos crescem */
+.hnr>span,.hero2 .hk3>.hk small,.hero2 .hk3>.hk em,.hero2 .hk3>.hk.hnx small,.hero2 .hk3>.hk.hnx em,.hk3>.hk em,.qab small,.vbt,.tile .tn,.cci span,.cfvb span,.agd .agb,.pki span,.sfc span,.kpci span b,.lxk b,.tmc b,.qvts em,.mkn,.plb>.pls em,.pnt .pnh,.tktx small,.hab b,.rdash .cdm>*,.pgst b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset!important}
+.hero2 .hk3>.hk small,.hero2 .hk3>.hk em,.hk3>.hk em{display:block!important}
+.hnr>span{overflow-wrap:anywhere}
+.tile b,.ski b,.kcd b,.qvts b,.hk3>.hk b{white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}
+.hero2 .hk3{grid-template-columns:repeat(auto-fit,minmax(min(100%,104px),1fr))!important}
+.hero2 .hk3>.hk{min-width:0;border-top:1px solid rgba(255,255,255,.09)!important;margin-top:-1px!important}
+.chips.rp{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.chips.rp .chip{white-space:normal!important;text-overflow:clip!important;line-height:1.15}
+.cgct>summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;padding:2px 0}.cgct>summary::-webkit-details-marker{display:none}
+.cgcs>span{flex:1;min-width:0;display:grid;gap:2px}.cgcs>span b{font-size:16px;font-weight:700}.cgcs>span small{font-size:12px;color:var(--muted)}.cgcs>b.n{font-size:16px;font-weight:700;white-space:nowrap}
+.cgcs .chev{width:16px;height:16px;stroke:var(--muted);transition:transform .2s}.cgct[open] .chev{transform:rotate(180deg)}.cgct[open]>summary{margin-bottom:12px}
+.cgpl[data-cgpat]{cursor:pointer}
+.cxrh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin:18px 0 6px;font-size:15px}.cxrh b{white-space:nowrap}
+.view .n{overflow-wrap:normal}
+.hero.plh,.view .fpa{min-width:0;max-width:100%;box-sizing:border-box}.hero.plh>*{min-width:0;max-width:100%}
+.fpa2.plt{flex-wrap:wrap}.fpa2.plt>:first-child{min-width:0;flex:1 1 180px}.fpa2.plt .pll{flex:0 1 auto}
+.rgx1{flex-wrap:wrap}
+.view .fxq{flex-wrap:wrap;overflow:visible!important}.view .fxq .fxc{flex:0 1 auto;white-space:normal}
 </style>
 </head>
 <body>
@@ -2637,7 +2656,7 @@ main{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px
 .cgx{margin-top:8px}.cgx>summary{display:inline-flex;align-items:center;gap:4px;cursor:pointer;list-style:none;font-size:12.5px;color:var(--accent)}.cgx>summary::-webkit-details-marker{display:none}.cgx>summary .chev{width:14px;height:14px;transition:transform .2s}.cgx[open]>summary .chev{transform:rotate(180deg)}
 details.cgcr>summary{cursor:pointer;list-style:none;align-items:flex-start}details.cgcr>summary::-webkit-details-marker{display:none}details.cgcr>summary .chev{width:16px;height:16px;flex:0 0 auto;margin-top:2px;transition:transform .2s}details.cgcr[open]>summary .chev{transform:rotate(180deg)}details.cgcr[open]{gap:8px}details.cgcr:not([open]) .cgcrh em{display:none}
 .cgmore>summary{list-style:none;padding:8px 0;font-size:13px;cursor:pointer}.cgmore>summary::-webkit-details-marker{display:none}
-.lxh{grid-template-columns:minmax(0,1fr)}.lxh>*{min-width:0}.lxm2>*{min-width:0}.lxt .seg{min-width:0}.lxt .seg button{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lxh{grid-template-columns:minmax(0,1fr)}.lxh>*{min-width:0}.lxm2>*{min-width:0}.lxt .seg{min-width:0}.lxt .seg button{min-width:0;overflow:visible;white-space:normal;line-height:1.15;height:auto;min-height:32px}
 .lxs b{font-size:clamp(14px,4.6vw,17px)}
 .rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.rcard{min-width:0}.rcard *{overflow-wrap:anywhere}
 nav.tabs a{min-width:0;white-space:nowrap}nav.tabs .tl-s{display:none}
@@ -4001,7 +4020,7 @@ function mesFluxo(ym,pid){
   const venc=(t>d0?agendaPessoal(pid,t>fim?fim:dayIn(t.slice(0,7),+t.slice(8)-1||1),d0):[]).filter(x=>x.v<0&&x.d<t);
   const prox=ag.filter(x=>x.k!=='cv'&&x.v<0&&x.d>=t&&diffD(t,x.d)<=7),dist=ag.filter(x=>x.k!=='cv'&&x.v<0&&diffD(t,x.d)>7);
   const efet=R.desp+R.fat+Math.max(-R.ac,0);
-  return {ym,ini,inicial,balHoje,final,R,Pv,serie,min,venc,prox,dist,efet,cur:ym===t.slice(0,7),past:fim<t,fut:d0>t};
+  return {ym,ini,inicial,balHoje,final,R,Pv,ag,serie,min,venc,prox,dist,efet,cur:ym===t.slice(0,7),past:fim<t,fut:d0>t};
 }
 const diffD=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
 
@@ -4330,7 +4349,7 @@ function iniResolver(X){
   /* a receber: receitas previstas e pendentes no horizonte + previstas deste mês que passaram sem confirmação */
   const ym=t.slice(0,7),recAtr=recPrevistos(ym,ym).filter(x=>x.tipo==='receita'&&x.dono===me&&x.date<t).map(x=>({k:'rec',d:x.date,t:x.nome,s:'não confirmada',v:x.valor,nav:`rec:${x.r.id}|${x.ym}`,atr:1}));
   const ent=recAtr.concat(AG.filter(x=>x.v>0).map(x=>Object.assign({},x,{atr:x.d<t}))).sort((a,b)=>a.d.localeCompare(b.d)),totE=sum(ent,x=>x.v),atrE=ent.filter(x=>x.atr);
-  const STP=stopStatus(me).filter(x=>x.st!=='ok').sort((a,b)=>b.pct-a.pct).slice(0,3),stH=STP.length?`<div class="rvstp">${STP.map(x=>`<button type="button" class="rvs ${x.st}" data-plano="1">${catBubble(x.c,'sm')}<span><b>${esc(x.c)}${x.st==='stop'?' passou do stop':x.st==='risco'?' deve passar do stop':` em ${pctf(x.pct)} do stop`}</b><small>${x.st==='stop'?`${brl(-x.disp)} acima do limite de ${brl0(x.lim)}`:x.st==='risco'?`no ritmo, fecha ≈ ${brl0(x.proj)} · plano ${brl0(x.lim)} · resta ${brl(x.disp)}`:`resta ${brl(x.disp)} · ≈ ${brl(x.dia)}/dia${x.proj>x.lim?` · no ritmo fecha ≈ ${brl0(x.proj)}`:''}`}</small></span><span class="go">›</span></button>`).join('')}</div>`:'';
+  const STP=stopStatus(me).filter(x=>x.st!=='ok').sort((a,b)=>b.pct-a.pct).slice(0,3),stH=STP.length?`<div class="rvstp">${STP.map(x=>`<button type="button" class="rvs ${x.st}" data-plano="1">${catBubble(x.c,'sm')}<span><b>${esc(x.c)}${x.st==='stop'?' passou do stop':x.st==='risco'?' deve passar do stop':` em ${pctf(x.pct)} do stop`}</b><small>${x.st==='stop'||x.st==='risco'?tetoTxt(x):`resta ${brl(x.disp)} · ≈ ${brl(x.dia)}/dia${x.proj>x.lim?` · no ritmo fecha ≈ ${brl0(x.proj)}`:''}`}</small></span><span class="go">›</span></button>`).join('')}</div>`:'';
   const fH=(LAY.off||[]).includes('rotina')?iniFecha(X):'',gid=gabId();let acH='',acV=0;if(gid){try{const C=credGab();if(C.cred>1){acV=C.cred;acH=`<button type="button" class="rvo rvac" data-acab="1">${ic('heartpay')}<span><b>${esc(P(gid).nome.split(' ')[0])} te deve ${brl(C.cred)}</b><small>compras comuns que você pagou · abater no próximo repasse</small></span><span class="go">›</span></button>`}}catch(e){}}
   const OP=ordensProntas(me),opH=fH+stH+(OP.length?`<div class="rvord">${OP.map(o=>`<button type="button" class="rvo" data-ordp="${esc(o.id)}">${ic('spark')}<span><b>${esc(o.desc||'Compra planejada')} já cabe</b><small>${brl(o.v)} · ${esc(simForma(o.f))} · toque para conferir e lançar</small></span><span class="go">›</span></button>`).join('')}</div>`:'');
   const hz=`<div class="seg rvhz" role="group" aria-label="Horizonte">${[7,15,30].map(n=>`<button type="button" data-rvh="${n}" aria-pressed="${RVH===n}">${n}d</button>`).join('')}</div>`;
@@ -4442,14 +4461,24 @@ function fechaArred(L,alvo){const R=L.map(x=>[x[0],Math.round(x[1])]);const d=al
 /* caixa do mês em linhas: entra − sai = saldo final − saldo inicial, por construção */
 function fluxoLinhas(F){const R=F.R,Pv=F.Pv;return [['Receitas',R.rec+Pv.rec],['Despesas',-(R.desp+Pv.desp)],['Faturas',-(R.fat+Pv.fat)],['Dia a dia (estimado)',Pv.cv||0],['Repasses',Pv.gab||0],['Acertos',(R.ac||0)+(Pv.ac||0)],['Reservas e transferências',(R.res||0)+(Pv.res||0)],['Ajustes',(R.aj||0)+(Pv.aj||0)],['Outros movimentos',(R.out||0)+(Pv.out||0)]].map(x=>[x[0],r2(x[1])])}
 function fluxoES(F){const L=fluxoLinhas(F),cx=Math.round(F.final)-Math.round(F.inicial),A=fechaArred(L,cx),ent=sum(A.filter(x=>x[1]>0),x=>x[1]);return {ent,sai:ent-cx,cx,L:A}}
+/* saídas do mês por situação: as linhas somam exatamente o "sai" do caixa (fluxoES); repasse e dia a dia têm linha própria */
+function saidasComp(F,gn){const t=today(),R=F.R,ag=(F.ag||[]).filter(x=>x.v<0),neg=v=>Math.max(-(+v||0),0),S=a=>sum(a,x=>-x.v);
+  const gab=ag.filter(x=>x.k==='gab'),cv=ag.filter(x=>x.k==='cv'),rest=ag.filter(x=>x.k!=='gab'&&x.k!=='cv'),gv=gab.some(x=>x.d<t);
+  const L=[['Efetivadas',(+R.desp||0)+(+R.fat||0)+neg(R.ac)+neg(R.res)+neg(R.aj)+neg(R.out),'var(--hero-good)'],
+    ['Vencidas',S(rest.filter(x=>x.d<t)),'var(--hero-neg)'],
+    ['Repasses para '+gn+(gv?' (vencido)':''),S(gab),'var(--hero-neg)'],
+    ['Próx. 7 dias',S(rest.filter(x=>x.d>=t&&diffD(t,x.d)<=7)),'var(--hero-warn)'],
+    ['Mais adiante',S(rest.filter(x=>x.d>=t&&diffD(t,x.d)>7)),'var(--hero-line2)'],
+    ['Dia a dia (estimado)',S(cv),'var(--hero-line2)']];
+  const sai=fluxoES(F).sai,g=sum(L,x=>x[1]);if(Math.abs(g-sai)>=.5)L.push(['Abatido por entradas da mesma linha',sai-g,'transparent']);
+  const A=fechaArred(L.map(x=>[x[0],x[1]]),sai);return {sai,L:L.map((x,i)=>[x[0],A[i][1],x[2]]).filter((x,i)=>i===0||Math.abs(x[1])>=.5)}}
 function heroComp(F,me,ym){
   const nxt=MESL[+ymAdd(ym,1).slice(5)-1].toLowerCase(),t=today(),N0=v=>Math.round(Math.abs(v)).toLocaleString('pt-BR'),Sg=v=>Math.abs(v)<.5?'0':(v<0?'−':'+')+N0(v);
   const R=F.R,Pv=F.Pv,gn=esc(other(me).nome.split(' ')[0]);
   const hj=F.past?F.final:F.cur?F.balHoje:F.inicial,past=fechaArred([['Receitas',R.rec],['Despesas',-R.desp],['Faturas pagas',-R.fat],['Acerto com '+gn,R.ac],['Reservas',R.res],['Ajustes',R.aj],['Outros movimentos',R.out||0]],Math.round(hj)-Math.round(F.inicial)).filter(x=>x[1]!==0);
   const fut=fechaArred([['Receitas',Pv.rec],['Despesas',-Pv.desp],['Faturas',-Pv.fat],['Dia a dia (estimado)',Pv.cv||0],['Repasses para '+gn,Pv.gab||0],[Pv.ac>0?'Acerto · abate repasses':'Acerto · você completa',Pv.ac],['Reservas e transferências',Pv.res||0],['Ajustes agendados',Pv.aj||0],['Outros movimentos',Pv.out||0]],F.past?0:Math.round(F.final)-Math.round(hj)).filter(x=>x[1]!==0);
   const dv=Math.round(hj)-Math.round(F.inicial),cl=v=>v<0?'hzm':'hzp';
-  const tot=F.efet+sum(F.venc,x=>-x.v)+sum(F.prox,x=>-x.v)+sum(F.dist,x=>-x.v)||1;
-  const st=[['Efetivadas',F.efet,'var(--hero-good)'],['Vencidas',sum(F.venc,x=>-x.v),'var(--hero-neg)'],['Próx. 7 dias',sum(F.prox,x=>-x.v),'var(--hero-warn)'],['Mais adiante',sum(F.dist,x=>-x.v),'var(--hero-line2)']];
+  const sc=saidasComp(F,gn),st=sc.L,tot=sc.sai||1;
   const open=LS('pt-hx','0')==='1',ld=lastDay(ymAdd(ym,-1));
   return `<details class="hcomp" ${open?'open':''}><summary><span>Composição do mês</span><span class="hcs">${ic('down','chev')}</span></summary>
     <div class="hzx">
@@ -4459,7 +4488,7 @@ function heroComp(F,me,ym){
       ${fut.map(x=>`<div class="hzr fut"><i></i><span>${x[0]}</span><b class="n ${cl(x[1])}">${Sg(x[1])}</b></div>`).join('')}
       <div class="hzr ms end"><i class="hzd"></i><span>Vira para ${nxt}</span><b class="n ${F.final<0?'hzm':''}">${F.final<0?'−':''}${N0(F.final)}</b></div>
     </div>
-    <div class="hst"><span class="hsk">Saídas do mês</span><div class="hsb">${st.filter(x=>x[1]>.5).map(x=>`<i style="flex:${x[1]/tot};background:${x[2]}"></i>`).join('')}</div>
+    <div class="hst"><span class="hsk">Saídas do mês · ${brl0(sc.sai)}</span><div class="hsb">${st.filter(x=>x[1]>.5).map(x=>`<i style="flex:${x[1]/tot};background:${x[2]}"></i>`).join('')}</div>
       <div class="hsl">${st.map(x=>`<span><i style="background:${x[2]}"></i>${x[0]}<b class="n">${brl0(x[1])}</b></span>`).join('')}</div></div>
     <button class="hlk" type="button" data-go="relatorios" data-rp="fluxo">Ver dia a dia e outros meses ›</button>
   </details>`;
@@ -5847,7 +5876,13 @@ function openSpread(){const me=ME(),Z=spreadCalc(me);
    e avisa aos 80% e ao estourar. */
 function stopStatus(me,ym){ym=ym||today().slice(0,7);const P=planoCalc(ym,me);if(!P.tem)return [];const t=today(),nd=lastDay(ym),rest=ym===t.slice(0,7)?Math.max(nd-+t.slice(8)+1,1):ym>t.slice(0,7)?nd:1;
   let V=null;try{V=ym===t.slice(0,7)?varModel(me,ym):null}catch(e){}
-  return P.cats.filter(x=>x.d>0).map(x=>{const lim=r2(x.d+x.ro),pct=lim>0?x.g/lim:0,vc=V&&V.cats.find(z=>z.c===x.c),proj=r2(x.g+(vc?vc.prev-vc.gasto:0));return {c:x.c,lim,g:x.g,disp:x.disp,pct,proj,dia:x.disp>0?r2(x.disp/rest):0,st:x.disp<-.005?'stop':pct>=.8?'alerta':proj>lim+.5&&pct>=.4?'risco':'ok'}})}
+  return P.cats.filter(x=>x.d>0).map(x=>{const lim=r2(x.d+x.ro),pct=lim>0?x.g/lim:0,vc=V&&V.cats.find(z=>z.c===x.c),proj=r2(x.g+(vc?vc.prev-vc.gasto:0));return {c:x.c,lim,d:x.d,ro:x.ro,ym,g:x.g,disp:x.disp,pct,proj,dia:x.disp>0?r2(x.disp/rest):0,st:x.disp<-.005?'stop':pct>=.8?'alerta':proj>lim+.5&&pct>=.4?'risco':'ok'}})}
+/* teto em linguagem que fecha a conta: gasto − teto do mês = excesso; a sobra/estouro do mês anterior vem rotulada à parte */
+function tetoTxt(x){const ym=x.ym||today().slice(0,7),ml=MESL[+ym.slice(5)-1].toLowerCase(),pl=MESL[+ymAdd(ym,-1).slice(5)-1].toLowerCase(),d=+x.d||0,g=+x.g||0,ro=+x.ro||0,exc=r2(g-d);
+  let s=`gastou ${brl(g)} de um teto de ${brl(d)} em ${ml}, ${exc>.005?`${brl(exc)} acima`:`restam ${brl(-exc)}`}`;
+  if(x.st==='risco'&&!(exc>.005))s=`gastou ${brl(g)} de um teto de ${brl(d)} em ${ml} · no ritmo fecha ≈ ${brl0(x.proj)}`;
+  if(Math.abs(ro)>=.005)s+=` · ${ro<0?`estouro de ${pl} (${brl(-ro)}) desconta`:`sobra de ${pl} (${brl(ro)}) soma`}: ${x.disp<0?`passa ${brl(-x.disp)} do saldo do mês`:`resta ${brl(x.disp)}`}`;
+  return s}
 function stopHint(cat,v,data,editing,com){try{if(!cat)return '';const ym=(data||today()).slice(0,7),x=stopStatus(ME(),ym).find(z=>z.c===cat);if(!x)return '';
   const dep=r2(x.disp-(editing?0:(+v||0)));
   return `<p class="lstop ${dep<0?'stop':dep<x.lim*.2?'alerta':''}">${ic('goal')}<span>Plano de ${esc(cat)}: ${editing||!(+v>0)?`resta <b>${brl(Math.max(x.disp,0))}</b> no mês${x.dia?` (≈ ${brl(x.dia)}/dia)`:''}${x.disp<0?` · já passou ${brl(-x.disp)}`:''}`:dep<0?`com esta compra <b>passa o plano em ${brl(-dep)}</b>`:`depois desta, restam <b>${brl(dep)}</b> no mês`}${com&&!editing&&+v>0?' (conta a sua metade)':''}</span></p>`}catch(e){return ''}}
@@ -6051,7 +6086,7 @@ function iniDecisao(X){const {me,t}=X,its=[],dd=d=>{const n=diffD(t,d);return n<
   try{aPagar(me,3).rows.forEach(x=>its.push({p:x.d<t?0:x.d===t?2:4,d:x.d,t:x.t,s:dd(x.d)+(x.s?' · '+x.s:''),v:x.v,act:'Pagar',attr:`data-ag="${esc(x.nav)}"`}))}catch(e){}
   try{if(gabId())S.reps.forEach(r=>{const D=repDef(r);if(!D.trf)return;const R=repRange(D,0),K=repKs(D,R);if(K.length!==1)return;const qd=qDate(K[0]);if(qd>addD(t,2))return;const X2=repRun(D,R);if(!X2.its.some(x=>x.payable&&!x.paid&&(x.kind==='lanc'||x.kind==='prev'||x.kind==='acerto')))return;const T=repTrf(D,R,X2);
     its.push({p:qd<t?1:3,d:qd,t:'Repasse '+r.nome,s:dd(qd)+' · quinzena de '+qLabel(K[0]),v:-T.tot,act:T.tot<-.005?'Receber':'Transferir',attr:`data-drep="${esc(r.id)}"`})})}catch(e){}
-  try{stopStatus(me).filter(x=>x.st==='stop'||x.st==='risco').forEach(x=>its.push({p:x.st==='stop'?2.5:5,d:t,t:x.c+(x.st==='stop'?' passou do teto':' deve passar do teto'),s:x.st==='stop'?`${brl(-x.disp)} acima de ${brl0(x.lim)}`:`no ritmo fecha ≈ ${brl0(x.proj)} · teto ${brl0(x.lim)}`,v:null,act:'Ajustar teto',attr:'data-plano="1"'}))}catch(e){}
+  try{stopStatus(me).filter(x=>x.st==='stop'||x.st==='risco').forEach(x=>its.push({p:x.st==='stop'?2.5:5,d:t,t:x.c+(x.st==='stop'?' passou do teto':' deve passar do teto'),s:`${x.c}: ${tetoTxt(x)}`,v:null,act:'Ajustar teto',attr:'data-plano="1"'}))}catch(e){}
   its.sort((a,b)=>a.p-b.p||a.d.localeCompare(b.d));const top=its.slice(0,3),rest=its.slice(3);
   const row=x=>`<div class="idr ${x.p<2?'late':''}"><button type="button" class="idm" ${x.attr}><b>${esc(x.t)}</b><small>${esc(x.s)}</small>${x.v!=null?`<b class="n idvv">${brl(Math.abs(x.v))}</b>`:''}</button><button type="button" class="btn sm ida" ${x.act==='Pagar'&&x.attr.startsWith('data-ag')?x.attr.replace('data-ag','data-dpay'):x.attr}>${x.act}</button></div>`;
   return `<div class="card idc"><div class="ch"><h2>Decisões do dia</h2></div>
@@ -7263,7 +7298,7 @@ function repPonteL(D,R,X,T){T=T||repTrf(D,R,X);const gn=P(gabId()).nome.split(' 
       L.push({l:'Parte de '+gn+' · '+F.fat,v:-ap,sub:why.join(' · ')+(ap>.005?onde:''),comp:cmp(arr).map(c=>Object.assign(c,{desc:c.desc.replace(' · '+F.fat,'')}))})})}
   L.push({l:T.tot<-.005?gn+' te devolve':'Líquido a transferir',v:T.tot,sub:T.prevV?`inclui ${brl(T.prevV)} de pendentes de antes do período`:'',k:'tot'});
   if(A&&A.rest>.005)L.push({l:'Crédito para a próxima quinzena',v:A.rest,sub:'não coube neste repasse; entra uma vez como crédito trazido da quinzena seguinte',k:'mu'});
-  if(A&&A.ap>.005)L.push({nota:true,l:'O crédito acima fica reservado para esta quinzena e não aparece em outra. Ao fechar a quinzena (botão Transferir… e fechar), as compras são baixadas do Acerto.'});
+  if(A&&A.ap>.005)L.push({nota:true,l:'O crédito acima fica reservado para esta quinzena e não aparece em outra. Ao fechar a quinzena (botão “Transferir e fechar”), as compras são baixadas do Acerto.'});
   return L}
 function repPonteHTML(D,R,X){if(!D.trf)return '';const T=repTrf(D,R,X);if(!T.A&&!T.prot.length&&!(Math.abs(T.abMan)>.005)&&!T.prevV&&!(Math.abs(T.t0)<.005&&X.its.some(x=>x.paid)))return '';
   return `<div class="rpnw"><h3>Ponte do repasse</h3>${repPonteL(D,R,X,T).map(p=>p.nota?`<p class="rpnj">${esc(p.l)}</p>`:`<div class="rpn ${p.k==='tot'?'tot':p.k==='mu'?'mu':''}"><span>${esc(p.l)}${p.sub?`<small>${esc(p.sub)}</small>`:''}${xtCompH(p.comp)}</span><b class="n">${xtV(p.v)}</b></div>`).join('')}</div>`}
@@ -9485,12 +9520,11 @@ function carteiraGeral(me){const t=today(),cm=t.slice(0,7),fr=a=>fracOf(a.dono,m
       ${CL?`<button type="button" class="cglv" data-livre="1"><small>Livre para gastar</small><b class="n ${CL.livre<0?'neg':''}">${CL.livre<0?'−':''}${brl0(Math.abs(CL.livre))}</b><span>›</span></button>`:''}</div>
     <div class="cgbar" role="img" aria-label="Onde está seu dinheiro">${seg.map(x=>`<i style="flex:${x[2]/tot};background:${x[3]}" title="${x[1]}"></i>`).join('')}</div>
     <div class="cgk">${seg.map(x=>`<span><i style="background:${x[3]}"></i>${x[1]} <b class="n">${brl0(x[2])}</b></span>`).join('')}</div>
-    <div class="fsc0"><div class="ch fxh"><h2>Contas</h2></div><div class="fchips cgfc">${[['todas','Todas']].concat(G.filter(x=>x[4].length||(x[0]==='inv'&&Pt.rv)).map(x=>[x[0],x[1]])).map(([k,n])=>`<button type="button" class="chip" data-cgf="${k}" aria-pressed="${(fG?fG[0]:'todas')===k}">${n}</button>`).join('')}</div>
+    <details class="fsc0 cgct" data-cgk="contas" ${LS('pt-cg-contas','0')==='1'?'open':''}><summary class="cgcs"><span><b>Contas</b><small>${G.reduce((n,x)=>n+x[4].length,0)+(Pt.rv?1:0)} contas e aplicações</small></span><b class="n">${brl0(r2(sum(G,x=>x[4].reduce((s,a)=>s+(x[0]==='ben'?saldoConta(a):val(a)),0))+(Pt.rv||0)))}</b>${ic('down','chev')}</summary><div class="fchips cgfc">${[['todas','Todas']].concat(G.filter(x=>x[4].length||(x[0]==='inv'&&Pt.rv)).map(x=>[x[0],x[1]])).map(([k,n])=>`<button type="button" class="chip" data-cgf="${k}" aria-pressed="${(fG?fG[0]:'todas')===k}">${n}</button>`).join('')}</div>
       <div class="crs">${lista.map(row).join('')}${rv}${!lista.length&&!rv?'<p class="note">Nenhuma conta neste grupo.</p>':''}</div>
-      <button class="cxadd" type="button" data-addc="${fG&&fG[0]!=='conta'?{res:'reserva',inv:'investimento',ben:'beneficio'}[fG[0]]:'corrente'}">${ic('plus')}<span>Adicionar conta</span></button></div>
-    ${cred}
-    <div class="cgpl"><span><small>Tem</small><b class="n">${brl0(B.AT)}</b></span><i>−</i><span><small>Deve</small><b class="n">${brl0(PAS)}</b></span><i>=</i><span class="r"><small>Patrimônio</small><b class="n ${Pt.liq<0?'neg':''}">${Pt.liq<0?'−':''}${brl0(Math.abs(Pt.liq))}</b></span></div>
-    <button class="lk cggo" type="button" data-cgpat="1">Ver ativo e passivo em detalhe ›</button></div>`}
+      <button class="cxadd" type="button" data-addc="${fG&&fG[0]!=='conta'?{res:'reserva',inv:'investimento',ben:'beneficio'}[fG[0]]:'corrente'}">${ic('plus')}<span>Adicionar conta</span></button></details>
+    <div class="cgpl" data-cgpat="1" role="button" tabindex="0" title="Ver ativo e passivo em detalhe"><span><small>Tem</small><b class="n">${brl0(B.AT)}</b></span><i>−</i><span><small>Deve</small><b class="n">${brl0(PAS)}</b></span><i>=</i><span class="r"><small>Patrimônio</small><b class="n ${Pt.liq<0?'neg':''}">${Pt.liq<0?'−':''}${brl0(Math.abs(Pt.liq))}</b></span></div>
+    </div>`}
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.cgk)LSset('pt-cg-'+d.dataset.cgk,d.open?'1':'0')},true);
 document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest('[data-cgl]');if(l){const x=S.lanc.find(z=>z.id===l.dataset.cgl);if(x)openLanc(x);return}
   const p=e.target.closest&&e.target.closest('[data-cgpat]');if(p){const c=document.querySelector('#v-carteira .cxs.pat');if(c){revela(c);setTimeout(()=>{const x=c.closest('.cx')||c;x.scrollIntoView({behavior:'smooth',block:'start'})},320)}return}
@@ -9536,6 +9570,7 @@ function vCart(){
   const empty=t=>`<p class="note cxe">${t}</p>`;
   const Pt=patrimonio(me);
   let h=(()=>{try{return carteiraGeral(me)}catch(e){console.error('carteiraGeral',e);return saldoContas(me)}})();
+  h+=`<button class="cxs2 cxrc" type="button" id="cxrc"><span class="cxi">${ic('couple')}</span><span class="cxm"><strong>Receitas, contas fixas e casa</strong><small>${recR.length} receita${recR.length===1?'':'s'} e ${recD.length} conta${recD.length===1?'':'s'} fixa${recD.length===1?'':'s'} · ${tRec<0?'−':'+'}${brl0(Math.abs(tRec))}/mês · casa, família e empresa</small></span><span class="go">›</span></button>`;
   /* saúde financeira mora em Planejar › Análises › Painel */
   /* camada 1: cada área vira uma linha com o número-chave; o detalhe completo abre no lugar (camada 2) */
   if(!SIMPLES){try{const t=today(),ym=t.slice(0,7),X={me,t,ym,saldo:realBal(me,t),M:mesCalc(ym,me),F:mesFluxo(ym,me)};
@@ -9547,10 +9582,7 @@ function vCart(){
   h+=`<button class="cxs2" type="button" data-go="cartoes"><span class="cxi a">${ic('card')}</span><span class="cxm"><strong>Cartões</strong><small>${cards.length} cartões · ${cLim-cUse<0?`passou ${brl0(cUse-cLim)} do limite de ${brl0(cLim)}`:`${brl0(cLim-cUse)} livres de ${brl0(cLim)}`}</small></span><span class="go">›</span></button>`;
   const DB=divBlock(me);
   {const DB=divBlock(me);h+=`<button class="cxs2" type="button" data-go="relatorios" data-rp="plano"><span class="cxi">${ic('goal')}</span><span class="cxm"><strong>Dívidas</strong><small>${DB.D.at.length?`${brl0(DB.D.tot)} em ${DB.D.at.length} ativa${DB.D.at.length===1?'':'s'} · `:''}${(()=>{try{const C=divCob(me);return C&&C.cov!=null?'cobertura '+C.cov.toLocaleString('pt-BR',{maximumFractionDigits:1})+'x · ':''}catch(e){return ''}})()}agora em Planejar › Plano</small></span><span class="go">›</span></button>`}
-  h+=grp('fixas',I('<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>'),'Receitas e contas fixas',tRec,`por mês · ${recR.length} receita${recR.length===1?'':'s'}, ${recD.length} conta${recD.length===1?'':'s'}`,'id="addRec"',
-    S.recs.length?S.recs.slice().sort((a,b)=>(a.tipo===b.tipo?a.dia-b.dia:a.tipo==='receita'?-1:1)).map(r=>`<button class="cxr" type="button" data-rc="${esc(r.id)}"><span class="bk bk-d ${r.tipo==='receita'?'pos':''}"><b>${r.util==='ult'?'U':r.dia}</b></span><span class="cxm"><strong>${esc(r.nome)}${(r.dono||me)!==me?' '+whoChip(r.dono):''}</strong><small>${recDiaTxt(r)} · ${esc(r.categoria||'')}${conta(r.conta)?' · '+esc(conta(r.conta).nome):''}${r.ativo===false?' · pausada':''}</small></span><b class="n ${r.tipo==='receita'?'pos':''}">${r.varia?'≈ ':''}${r.tipo==='receita'?'+':'−'}${brl(recV(r))}</b></button>`).join(''):empty('Salário, adiantamento, aluguel, escola. Entram no fluxo de cada quinzena.'),'n');
-  h+=grp('familia',ic('couple'),'Casa, família e empresa','','','',o4Rows(me),'');
-  h+=`<button class="cxs2" type="button" id="cxaj"><span class="cxi">${ic('settings')}</span><span class="cxm"><strong>Ajustes</strong><small>agora também na engrenagem do Início</small></span><span class="go">›</span></button>`;
+  const recBody=S.recs.length?S.recs.slice().sort((a,b)=>(a.tipo===b.tipo?a.dia-b.dia:a.tipo==='receita'?-1:1)).map(r=>`<button class="cxr" type="button" data-rc="${esc(r.id)}"><span class="bk bk-d ${r.tipo==='receita'?'pos':''}"><b>${r.util==='ult'?'U':r.dia}</b></span><span class="cxm"><strong>${esc(r.nome)}${(r.dono||me)!==me?' '+whoChip(r.dono):''}</strong><small>${recDiaTxt(r)} · ${esc(r.categoria||'')}${conta(r.conta)?' · '+esc(conta(r.conta).nome):''}${r.ativo===false?' · pausada':''}</small></span><b class="n ${r.tipo==='receita'?'pos':''}">${r.varia?'≈ ':''}${r.tipo==='receita'?'+':'−'}${brl(recV(r))}</b></button>`).join(''):empty('Salário, adiantamento, aluguel, escola. Entram no fluxo de cada quinzena.');
   el.innerHTML=h;try{wireRV(el,vCart)}catch(e){}requestAnimationFrame(()=>fatStripScroll(el));
   el.querySelectorAll('.ski[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.rp){RP=b.dataset.rp;LSset('pt-rp',RP)}go(b.dataset.go)});el.querySelectorAll('[data-skd]').forEach(b=>b.onclick=()=>openDividasPlano());
   el.querySelectorAll('[data-spread]').forEach(x=>x.onclick=openSpread);el.querySelectorAll('[data-ivd]').forEach(x=>x.onclick=openInvestDash);
@@ -9562,7 +9594,9 @@ function vCart(){
   const ac=$('#addCard');if(ac)ac.onclick=()=>openCard(null);el.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>openCardDet(card(b.dataset.card)));
   const ad=$('#addDv');if(ad)ad.onclick=()=>openDivida(null);
   const ar=$('#addRec');if(ar)ar.onclick=()=>openRec(null);el.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>openRec(S.recs.find(r=>r.id===b.dataset.rc)));
-  {const a=el.querySelector('#cxaj');if(a)a.onclick=openAjustes}
+  {const a=el.querySelector('#cxrc');if(a)a.onclick=()=>openSheet(`<h2>Receitas, contas fixas e casa</h2><p class="note">Não é saldo: é o que entra e sai todo mês e o que você acompanha da casa, família e empresa.</p>
+    <h3 class="cxrh">Receitas e contas fixas <b class="n ${tRec<0?'neg':''}">${tRec<0?'−':'+'}${brl0(Math.abs(tRec))}/mês</b></h3><div class="cxrl">${recBody}</div><button class="cxadd" type="button" id="addRec">${ic('plus')}<span>Adicionar</span></button>
+    <h3 class="cxrh">Casa, família e empresa</h3>${o4Rows(me)}`,sh=>{const ar=sh.querySelector('#addRec');if(ar)ar.onclick=()=>openRec(null);sh.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>openRec(S.recs.find(r=>r.id===b.dataset.rc)))})}
   wireCommon(el);
 }
 

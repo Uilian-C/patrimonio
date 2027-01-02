@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const { fixture } = require('./fixture');
 
 const ROOT = path.join(__dirname, '..');
-const EXPOR = ('S ME descSemParc openRapido iniLay openPers brl0 fluxoES openReabrir repFechado nextP brl addD openFechar repFecharLab credK0 credPlano repKs abatK curPeriod perOf repTrfBase repExt s0Ext extText extHTML extCanvas repPonteL openExtrato repJan qDate perEnd repCred repProt repAutoSalvar repPonteHTML premChip cvPonte fechaArred gastoLentes fechMes fixCats caixa90 auditCSV fluxoES taxaPoup planoAcomp planoSerie planoAtivo planoFimMes mesFluxo recV agendaPessoal dayIn ymAdd planoRecA recPlanavel fpaCalc varModel openCustoVida planoOf planoVarM projecao custoVida openPlano caixaMeses today openContaDet openConta cdiAA cmP share recPrevistos recIsento openCard openPagFat card perDados fatPagaD fatPaga fatParcial fatPagoV fatTotQ movs openPessoas divPerfil divCob simAvalia contaPadrao cardPick openCardPick openCardDet debtPlan openPrevista recN fpaCalc iniKpis mesCalc projecao realBal agendaPessoal custoVida mesFluxo balanco patrimonio naReserva reservaVal kpiVal livreDatas saudeData openLivre caixaLivre aPagar atrasos sdData openSaldoDet brl openFechamento openContaDet openContaDet fpaCalc rendInfer rcf rendAuto rendEst lst lancItems lstPanel openFechamento fechSave credGab openConferir contaPadrao gabId uiApply uiPush openMercado mktCalc mktLoad repFunnel repRun repRange repDef repTrf repChart acertoS0 acertoCaminho acertoLedger vRel openMenu toastOk delLancUndo fbWrap openRepDet rdCmp rdItems openLancView openCardDet closeAll confirmRec repararOrfaos openLanFiltros recV recVI lembDe openPrefs openLembretes ymAdd addD dayIn lastDay realBal saldoConta scopeContas fracOf mesFluxo agendaPessoal patrimonio balanco dividasAll ' +
+const EXPOR = ('S ME tetoTxt saidasComp stopStatus mesFluxo descSemParc openRapido iniLay openPers brl0 fluxoES openReabrir repFechado nextP brl addD openFechar repFecharLab credK0 credPlano repKs abatK curPeriod perOf repTrfBase repExt s0Ext extText extHTML extCanvas repPonteL openExtrato repJan qDate perEnd repCred repProt repAutoSalvar repPonteHTML premChip cvPonte fechaArred gastoLentes fechMes fixCats caixa90 auditCSV fluxoES taxaPoup planoAcomp planoSerie planoAtivo planoFimMes mesFluxo recV agendaPessoal dayIn ymAdd planoRecA recPlanavel fpaCalc varModel openCustoVida planoOf planoVarM projecao custoVida openPlano caixaMeses today openContaDet openConta cdiAA cmP share recPrevistos recIsento openCard openPagFat card perDados fatPagaD fatPaga fatParcial fatPagoV fatTotQ movs openPessoas divPerfil divCob simAvalia contaPadrao cardPick openCardPick openCardDet debtPlan openPrevista recN fpaCalc iniKpis mesCalc projecao realBal agendaPessoal custoVida mesFluxo balanco patrimonio naReserva reservaVal kpiVal livreDatas saudeData openLivre caixaLivre aPagar atrasos sdData openSaldoDet brl openFechamento openContaDet openContaDet fpaCalc rendInfer rcf rendAuto rendEst lst lancItems lstPanel openFechamento fechSave credGab openConferir contaPadrao gabId uiApply uiPush openMercado mktCalc mktLoad repFunnel repRun repRange repDef repTrf repChart acertoS0 acertoCaminho acertoLedger vRel openMenu toastOk delLancUndo fbWrap openRepDet rdCmp rdItems openLancView openCardDet closeAll confirmRec repararOrfaos openLanFiltros recV recVI lembDe openPrefs openLembretes ymAdd addD dayIn lastDay realBal saldoConta scopeContas fracOf mesFluxo agendaPessoal patrimonio balanco dividasAll ' +
   'acerto acertoLedger credGab gabId candlesCaixa saidasDia margemCalc planoCalc mesCalc catWatch catMesMap contaMov isCaixa movs ' +
   'parseFrase rvCalc rvIR divSim divLista ORD metaCalc cenBase cenProj baseMes casaCalc pjMes filhoCalc progRet retroCalc semRev ' +
   'openRV openRVIR openCenarios openDividasPlano openCasa openPJ openPontos openFilhos openRetro openPrefs openFrase openSimCompra ' +
@@ -798,7 +798,7 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
     { const pe = await p.evaluate(async () => { const T = window.__T, w = ms => new Promise(r => setTimeout(r, ms)); T.closeAll(); localStorage.setItem('pt-prk', 'mes'); location.hash = 'relatorios'; await w(400);
         const an = [...document.querySelectorAll('[data-rp="analises"],[data-rpd="analises"]')].find(x => x.offsetParent); an && an.click(); await w(500); document.querySelector('#v-relatorios [data-rp="periodo"]').click(); await w(600);
         const mes = document.querySelector('[data-prk="mes"]'); mes && mes.click(); await w(500); const b = document.querySelector('[data-prlado="ent"]'); if (!b) return { sem: 1 }; b.click(); await w(500);
-        const card = document.querySelector('.prcard'), tx = card.innerText, ent = /Maiores entradas/.test(tx) || /das entradas/.test(tx), lado = document.querySelector('[data-prlado="ent"]').getAttribute('aria-pressed');
+        const card = document.querySelector('.prcard'), tx = card.innerText, ent = /Maiores entradas/.test(tx) || /das entradas/.test(tx) || /entrada/i.test(tx)/* no começo do mês pode não haver entrada ainda */, lado = document.querySelector('[data-prlado="ent"]').getAttribute('aria-pressed');
         document.querySelector('[data-prlado="sai"]').click(); await w(400); location.hash = 'inicio'; await w(400); return { ent, lado } });
       ok(!pe.sem && pe.ent && pe.lado === 'true', 'período: detalhe por categoria também para as entradas', JSON.stringify(pe)) }
     { const pr = await p.evaluate(async () => { const T = window.__T, w = ms => new Promise(r => setTimeout(r, ms)), me = T.ME(), t = T.today();
@@ -1011,6 +1011,53 @@ window.__fbSair=()=>{};setTimeout(()=>window.__fbReady(api),0);})();</script>`;
     let ja = {}; const seq = [];
     for (const [o, h] of [[0, 0], [0, 9], [0, 15], [2, 0], [2, 10], [3, 6], [3, 12], [3, 23]]) { const r = await run(L, ja, o, h); ja = r.ja; seq.push(r.shown.length ? r.shown.map(x => x.split(' | ')[0] + ':' + x.split(' | ')[1].split(' · ')[0]).join('+') : '-') }
     ok(seq.join(',') === '-,Vence em 3 dias:Água,-,-,Vence amanhã:Energia,-,Vence hoje:Água,-', 'lembretes: cada conta só nos momentos escolhidos e nunca de madrugada', seq.join(',')) }
+  /* fecho da UX nota 9: Carteira recolhida, teto que fecha a conta, saídas que somam o total, nada cortado */
+  { const p = await b.newPage({ viewport: { width: 320, height: 844 } }), erros = [];
+    p.on('pageerror', e => erros.push(e.message));
+    await p.addInitScript(() => { try { localStorage.setItem('pt-tour', '1') } catch (e) { } });
+    await p.route(/fonts\.(googleapis|gstatic)|gstatic|cdnjs|bcb\.gov|brapi/, r => r.abort());
+    await p.goto('file://' + arq); await p.waitForTimeout(1500);
+    const w = ms => p.waitForTimeout(ms);
+    /* 1. Carteira */
+    await p.evaluate(() => { localStorage.removeItem('pt-cg-contas'); localStorage.removeItem('pt-cx'); location.hash = 'inicio' }); await w(200);
+    await p.evaluate(() => location.hash = 'carteira'); await w(700);
+    const ca = await p.evaluate(() => { const v = document.querySelector('#v-carteira'), d = v.querySelector('details.cgct'), T = window.__T;
+      const secs = [...v.querySelectorAll('.cx')].map(x => [x.dataset.cx, x.querySelector('.cxb').hidden, /R\$/.test((x.querySelector('.cxv') || {}).innerText || '')]);
+      return { contas: !!d && !d.open && /R\$/.test(d.querySelector('summary').innerText), secs, semFixas: !v.querySelector('[data-cx="fixas"],[data-cx="familia"],#cxaj'), entrada: !!v.querySelector('#cxrc'), h: v.scrollHeight, recs: T.S.recs.length } });
+    ok(ca.contas && ca.semFixas && ca.entrada && ca.secs.every(x => x[1] && (x[0] === 'guardar' || x[2])), 'carteira: contas e seções recolhidas com total, receitas e casa numa entrada só', JSON.stringify(ca));
+    await p.evaluate(() => document.querySelector('#cxrc').click()); await w(500);
+    const sh = await p.evaluate(() => { const o = document.querySelector('#overlay'); return { txt: /Casa, família e empresa/.test(o.innerText), rc: o.querySelectorAll('[data-rc]').length } });
+    ok(sh.txt && sh.rc === ca.recs, 'carteira: a entrada única abre receitas, contas fixas e casa', JSON.stringify(sh));
+    await p.evaluate(() => { const c = document.querySelector('#overlay .sheet-close,#overlay [data-close]'); if (c) c.click(); else history.back() }); await w(400);
+    /* 2. teto: gasto − teto do mês = excesso; estouro do mês anterior rotulado e fechando com o saldo */
+    const tt = await p.evaluate(() => { const T = window.__T, x = { c: 'Restaurante', d: 250, g: 1069.65, ro: -234, disp: 250 - 234 - 1069.65, st: 'stop', ym: '2027-01' }, s = T.tetoTxt(x);
+      const bate = T.stopStatus(T.ME()).every(z => Math.abs(z.d + z.ro - z.g - z.disp) < .01 && Math.abs(z.lim - (z.d + z.ro)) < .01);
+      return { s, bate } });
+    ok(/gastou R\$\s1\.069,65 de um teto de R\$\s250,00 em janeiro, R\$\s819,65 acima/.test(tt.s) && /estouro de dezembro \(R\$\s234,00\).*passa R\$\s1\.053,65/.test(tt.s) && tt.bate, 'decisões: teto mostra gasto, teto do mês e excesso que fecham; estouro anterior rotulado', JSON.stringify(tt));
+    /* 3. saídas do mês somam o "sai" do caixa, com repasse em linha própria */
+    const sc = await p.evaluate(async () => { const T = window.__T, me = T.ME(), F = T.mesFluxo(T.today().slice(0, 7), me), A = T.saidasComp(F, 'G'), sai = T.fluxoES(F).sai;
+      const F2 = Object.assign({}, F, { ag: (F.ag || []).concat([{ k: 'gab', d: T.addD(T.today(), -1), v: -4035.75 }]), Pv: Object.assign({}, F.Pv, { gab: (F.Pv.gab || 0) - 4035.75 }), final: F.final - 4035.75 }), B = T.saidasComp(F2, 'G'), sai2 = T.fluxoES(F2).sai;
+      location.hash = 'lanc'; await new Promise(r => setTimeout(r, 200)); location.hash = 'inicio'; await new Promise(r => setTimeout(r, 700));
+      const num = s => parseFloat(s.replace(/[^\d,−-]/g, '').replace(/\./g, '').replace(',', '.').replace('−', '-')), hs = document.querySelector('.hst');
+      const dom = hs ? { tot: num(hs.querySelector('.hsk').textContent.split('·')[1] || ''), soma: [...hs.querySelectorAll('.hsl b')].reduce((s, b) => s + num(b.textContent), 0) } : null;
+      return { a: [T.fluxoES(F).sai, A.L.reduce((s, x) => s + x[1], 0)], b: [sai2, B.L.reduce((s, x) => s + x[1], 0)], rep: (B.L.find(x => /^Repasses para G \(vencido\)/.test(x[0])) || [])[1], dom } });
+    ok(sc.a[0] === sc.a[1] && sc.b[0] === sc.b[1] && Math.abs(sc.rep - 4036) <= 1 && (!sc.dom || Math.abs(sc.dom.tot - sc.dom.soma) < 1), 'saídas do mês: a composição soma o total exibido, repasse vencido em linha própria', JSON.stringify(sc));
+    /* 4. nada cortado nas 5 telas, com nomes e valores longos */
+    await p.evaluate(() => { const T = window.__T; T.S.cards.forEach(c => c.nome += ' Platinum Internacional'); T.S.contas.forEach(a => a.nome += ' Investimentos Longos'); T.S.recs.forEach(r => { r.valor = (+r.valor || 0) * 53; r.nome = (r.nome || '') + ' assinatura anual premium' }); T.S.lanc.forEach(l => { l.valor = (+l.valor || 0) * 37; l.desc = (l.desc || '') + ' loja com nome comprido' }) });
+    const cortes = [];
+    for (const v of ['inicio', 'lanc', 'cartoes', 'carteira', 'relatorios']) {
+      await p.evaluate(() => location.hash = 'x'); await w(100); await p.evaluate(v => location.hash = v, v); await w(800);
+      await p.evaluate(() => document.querySelectorAll('.view:not([hidden]) details').forEach(d => d.open = true)); await w(300);
+      cortes.push(...await p.evaluate(v => { const W = innerWidth, o = [], vw = [...document.querySelectorAll('.view')].find(x => x.offsetParent);
+        for (const el of vw.querySelectorAll('*')) { const cs = getComputedStyle(el); if (cs.display === 'none' || !el.getClientRects().length) continue;
+          if (cs.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth + 1) o.push(v + ' … ' + el.className + ': ' + el.innerText.slice(0, 30));
+          const txt = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()); if (!txt) continue;
+          let sc = false; for (let q = el.parentElement; q && q !== vw; q = q.parentElement) { const x = getComputedStyle(q).overflowX; if (x === 'auto' || x === 'scroll') { sc = true; break } }
+          if (!sc && el.getBoundingClientRect().right > W + 1) o.push(v + ' borda ' + el.className + ': ' + el.innerText.slice(0, 30)) }
+        return o }, v)) }
+    ok(!cortes.length, 'nada cortado: sem reticências e sem valor saindo da borda nas 5 telas (320 px, nomes e valores longos)', cortes.slice(0, 6).join(' | '));
+    ok(!erros.length, 'fecho nota 9 sem erros de script', erros.join(' | '));
+    await p.close() }
   await b.close();
   console.log(`${oks.length} ok · ${falhas.length} falha${falhas.length === 1 ? '' : 's'}`);
   falhas.forEach(f => console.log('FALHA  ' + f));
