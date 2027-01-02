@@ -2496,6 +2496,7 @@ body{background:var(--bg)}
 .xbase{margin:0 0 6px;font-size:11.5px;color:var(--muted);grid-column:1/-1}
 .idr{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--hair)}.idr:first-of-type{border-top:0}.idm{flex:1;min-width:0;display:grid;gap:2px;text-align:left;border:0;background:none;padding:0;color:inherit;font:inherit}.idm b{font-size:14.5px;font-weight:600}.idm small{font-size:12px;color:var(--muted)}.idr.late .idm small{color:var(--crit)}.idvv{font-size:15px;font-weight:650;margin-top:2px}
 .ida{flex:0 0 auto;min-height:36px;padding:0 14px;border-radius:999px;background:var(--accent)!important;border-color:var(--accent)!important;color:var(--accent-ink)!important;font-weight:600}
+.idenv .idm small{display:block;line-height:1.35}.idenv .idm small.neg{color:var(--crit)}.idenv .idm small b{font-weight:650;color:var(--ink)}.idrg{margin:10px 0 0;font-size:11.5px}
 .idmais summary{padding:10px 0 2px;font-size:13px;color:var(--muted);cursor:pointer}
 /* cor de cartão e de categoria só no detalhe */
 .view .cg{--cgb:var(--sunk)!important;--cgf:var(--muted)!important;filter:grayscale(1)}
@@ -3958,15 +3959,15 @@ function agendaPessoal0(pid,ate,de,o){
   Object.values(fats).forEach(f=>{const pg=fatPagoV(f.c.id,f.ym);if(pg>0)f.v-=pg;if(f.v>.005)out.push({k:'fat',d:f.d,t:'Fatura '+f.c.nome,s:pg>0?`cartão · resta após pagar ${brl0(pg)}`:'cartão',v:-f.v,cor:f.c.cor,nav:`fat:${f.c.id}|${f.ym}`})});
   /* recorrência no cartão sai do caixa no vencimento da fatura em que cai */
   const pvC=x=>{const c=x.r.cartao&&card(x.r.cartao);if(!c)return x;const fy=baseDue({data:x.date},c);return fatPaga(c.id,fy)?null:Object.assign({},x,{date:dayIn(fy,c.vencimento),cc:c})};
-  recPrevistos(ymAdd(t.slice(0,7),-1),ate.slice(0,7)).map(pvC).filter(x=>x&&x.dono===pid&&x.date>=lo&&x.date<=ate).forEach(x=>out.push({k:x.tipo==='receita'?'rec':'fix',d:x.date,t:x.nome,s:x.cc?'na fatura '+x.cc.nome:x.tipo==='receita'?'receita prevista':x.N?(x.n===x.N?'última parcela':'parcela '+x.n+' de '+x.N):x.varia?'≈ '+recVTxt(x.r):'conta fixa',v:x.tipo==='receita'?x.valor:-x.valor,cor:x.tipo==='receita'?'var(--good)':'var(--bar)',nav:`rec:${x.r.id}|${x.ym}`}));
+  recPrevistos(ymAdd(t.slice(0,7),-1),ate.slice(0,7)).map(pvC).filter(x=>x&&x.dono===pid&&x.date>=lo&&x.date<=ate).forEach(x=>out.push({k:x.tipo==='receita'?'rec':'fix',rep:x.tipo!=='receita'&&pid===ME()&&isGab(x.r)?1:0,d:x.date,t:x.nome,s:x.cc?'na fatura '+x.cc.nome:x.tipo==='receita'?'receita prevista':x.N?(x.n===x.N?'última parcela':'parcela '+x.n+' de '+x.N):x.varia?'≈ '+recVTxt(x.r):'conta fixa',v:x.tipo==='receita'?x.valor:-x.valor,cor:x.tipo==='receita'?'var(--good)':'var(--bar)',nav:`rec:${x.r.id}|${x.ym}`}));
   DVX().forEach(d=>{const s=sched(d),pt=((d.parte||{})[pid]??100)/100;s.rows.filter(r=>!r.pg&&r.date&&r.date>=lo&&r.date<=ate).forEach(r=>out.push({k:'div',d:r.date,t:d.nome,s:'parcela '+r.n+' · sua parte',v:-r.enc*pt,cor:'var(--crit)',nav:'dv:'+d.id}))});
   const pids=new Set(S.contas.filter(a=>!isBen(a)&&fracOf(a.dono,pid)>0).map(a=>a.id));
-  S.lanc.filter(l=>l.pend&&(l.tipo||'despesa')==='despesa'&&pids.has(l.conta)&&(l.data||'')<=ate).forEach(l=>out.push({k:'pend',d:l.data,t:l.desc||'Pendente',s:l.data<t?'pendente · em atraso':'pendente',v:-(+l.valor||0)*fracOf((conta(l.conta)||{}).dono,pid),cor:'var(--warn)',nav:'l:'+l.id}));
+  S.lanc.filter(l=>l.pend&&(l.tipo||'despesa')==='despesa'&&pids.has(l.conta)&&(l.data||'')<=ate).forEach(l=>out.push({k:'pend',rep:pid===ME()&&isGab(l)?1:0,d:l.data,t:l.desc||'Pendente',s:l.data<t?'pendente · em atraso':'pendente',v:-(+l.valor||0)*fracOf((conta(l.conta)||{}).dono,pid),cor:'var(--warn)',nav:'l:'+l.id}));
   S.lanc.filter(l=>l.pend&&l.tipo==='receita'&&pids.has(l.conta)&&(l.data||'')<=ate).forEach(l=>out.push({k:'pendr',d:l.data,t:l.desc||'Receita pendente',s:l.data<t?'a receber · em atraso':'a receber',v:(+l.valor||0)*fracOf((conta(l.conta)||{}).dono,pid),cor:'var(--good)',nav:'l:'+l.id}));
   {const tt=today(),sc=new Set(scopeContas(pid).map(a=>a.id)),fr=id=>fracOf((conta(id)||{}).dono,pid);
     S.lanc.forEach(l=>{const d=l.data||'';if(l.pend||d<=tt||d<t||d>ate)return;const tp=l.tipo||'despesa',v=+l.valor||0,o=sc.has(l.conta),i=tp==='transf'&&sc.has(l.destino);let x=0;
       if(tp==='transf'){if(o&&!i)x=-v*fr(l.conta);else if(i&&!o)x=v*fr(l.destino)}else if(o){x=(tp==='receita'||tp==='ajuste'?v:-v)*fr(l.conta)}
-      if(Math.abs(x)>=.005)out.push({k:'agd',tp,d,t:l.desc||(tp==='receita'?'Receita':tp==='transf'?'Transferência':tp==='pagfat'?'Pagamento de fatura':'Despesa'),s:tp==='receita'?'agendada · entra nesta data':'agendado',v:x,cor:x>0?'var(--good)':'var(--warn)',nav:'l:'+l.id})})}
+      if(Math.abs(x)>=.005)out.push({k:'agd',rep:x<0&&tp==='despesa'&&pid===ME()&&isGab(l)?1:0,tp,d,t:l.desc||(tp==='receita'?'Receita':tp==='transf'?'Transferência':tp==='pagfat'?'Pagamento de fatura':'Despesa'),s:tp==='receita'?'agendada · entra nesta data':'agendado',v:x,cor:x>0?'var(--good)':'var(--warn)',nav:'l:'+l.id})})}
   try{rvDarfAberto(pid).forEach(m=>{const d=m.venc<t?t:m.venc;if(d<=ate)out.push({k:'darf',d,t:'DARF renda variável · '+ymS(m.ym),s:m.venc<t?'em atraso · código 6015':'código 6015',v:-m.pagar,cor:'var(--warn)',nav:'rvir:'+m.ym})})}catch(e){}
   /* acerto do casal: na mesma data em que entra no repasse (relatório Pagar), para os dois números baterem */
   if(pid===ME()&&gabId()){try{const on=other(pid).nome;gabItems().filter(x=>x.acerto&&!x.paid&&qDate(nextP(x.acerto))<=ate&&Math.abs(x.v)>.005).forEach(x=>out.push({k:'ac',d:qDate(nextP(x.acerto)),t:'Acerto com '+on,s:x.v<0?'você recebe':'você transfere',v:-x.v,cor:'var(--g)',nav:'ac:'+x.acerto}))}catch(e){}}
@@ -4009,7 +4010,7 @@ function mesFluxo(ym,pid){
     else if(tp==='transf'){const o=ids.has(l.conta),i=ids.has(l.destino);if(o&&!i)R.res-=v*fr(l.conta);else if(i&&!o)R.res+=v*fr(l.destino)}});
   R.ac=acAdj(pid,fim>t?t:fim,dayIn(ini,31))+sum(S.acertos.filter(x=>{const d=acD(x);return x.conta&&ids.has(x.conta)&&d&&d>=d0&&d<=(fim>t?t:fim)}),x=>(x.para===(conta(x.conta)||{}).dono?1:-1)*(+x.valor||0)*fr(x.conta));
   /* previsto no mês (a partir de hoje) */
-  const ag=agAll.filter(x=>x.d<=fim&&(ym===t.slice(0,7)||x.d>=d0)),isA=(x,tp)=>x.k==='agd'&&(Array.isArray(tp)?tp.includes(x.tp):x.tp===tp),Pv={rec:sum(ag.filter(x=>x.k==='rec'||x.k==='pendr'||isA(x,'receita')),x=>x.v)+0,desp:-sum(ag.filter(x=>x.k==='fix'||x.k==='div'||x.k==='pend'||x.k==='darf'||isA(x,'despesa')),x=>x.v)-0,fat:-sum(ag.filter(x=>x.k==='fat'||isA(x,'pagfat')),x=>x.v),res:sum(ag.filter(x=>isA(x,'transf')),x=>x.v),aj:sum(ag.filter(x=>isA(x,'ajuste')),x=>x.v),ac:sum(ag.filter(x=>x.k==='ac'||x.k==='abt'),x=>x.v),cv:sum(ag.filter(x=>x.k==='cv'),x=>x.v),gab:sum(ag.filter(x=>x.k==='gab'),x=>x.v)};
+  const ag=agAll.filter(x=>x.d<=fim&&(ym===t.slice(0,7)||x.d>=d0)),isA=(x,tp)=>x.k==='agd'&&(Array.isArray(tp)?tp.includes(x.tp):x.tp===tp),Pv={rec:sum(ag.filter(x=>x.k==='rec'||x.k==='pendr'||isA(x,'receita')),x=>x.v)+0,desp:-sum(ag.filter(x=>x.k==='fix'||x.k==='div'||x.k==='pend'||x.k==='darf'||isA(x,'despesa')),x=>x.v)-0,fat:-sum(ag.filter(x=>x.k==='fat'||isA(x,'pagfat')),x=>x.v),res:sum(ag.filter(x=>isA(x,'transf')),x=>x.v),aj:sum(ag.filter(x=>isA(x,'ajuste')),x=>x.v),ac:sum(ag.filter(x=>x.k==='ac'||x.k==='abt'),x=>x.v),cv:sum(ag.filter(x=>x.k==='cv'),x=>x.v),gab:sum(ag.filter(x=>x.k==='gab'),x=>x.v),rep:sum(ag.filter(x=>x.rep&&x.v<0),x=>x.v)};/* rep: parte de "desp" que é repasse (só rótulo; não muda total) */
   /* a composição fecha com o saldo: o que não se encaixa nas linhas aparece como "Outros" (nunca some nem conta duas vezes) */
   Pv.out=r2(sum(ag,x=>x.v)-(Pv.rec-Pv.desp-Pv.fat+Pv.res+Pv.aj+Pv.ac+Pv.cv+Pv.gab));
   const final=projAt(fim),rEnd=fim<t?realBal(pid,fim):d0<=t?balHoje:inicial;R.out=r2((rEnd-inicial)-(R.rec-R.desp-R.fat+R.ac+R.res+R.aj));
@@ -4227,7 +4228,7 @@ function mesChart(F){
 function mesCard(me){
   const cur=today().slice(0,7);if(!MYM)MYM=cur;const F=mesFluxo(MYM,me),nm=MESL[+MYM.slice(5)-1],nxt=MESL[+ymAdd(MYM,1).slice(5)-1].toLowerCase(),prv=MES[+F.ini.slice(5)-1];
   /* total de cada linha arredondado para fechar com saldo final − saldo inicial exibidos */
-  const TT=fechaArred([['rec',F.R.rec+F.Pv.rec],['desp',-(F.R.desp+F.Pv.desp)],['fat',-(F.R.fat+F.Pv.fat)],['cv',F.Pv.cv||0],['gab',F.Pv.gab||0],['ac',(F.R.ac||0)+(F.Pv.ac||0)],['res',(F.R.res||0)+(F.Pv.res||0)],['aj',(F.R.aj||0)+(F.Pv.aj||0)],['out',(F.R.out||0)+(F.Pv.out||0)]],Math.round(F.final)-Math.round(F.inicial)),TTv=k=>(TT.find(x=>x[0]===k)||[0,0])[1];
+  const TT=fechaArred([['rec',F.R.rec+F.Pv.rec],['desp',-(F.R.desp+F.Pv.desp)-(F.Pv.rep||0)],['fat',-(F.R.fat+F.Pv.fat)],['cv',F.Pv.cv||0],['gab',(F.Pv.gab||0)+(F.Pv.rep||0)],['ac',(F.R.ac||0)+(F.Pv.ac||0)],['res',(F.R.res||0)+(F.Pv.res||0)],['aj',(F.R.aj||0)+(F.Pv.aj||0)],['out',(F.R.out||0)+(F.Pv.out||0)]],Math.round(F.final)-Math.round(F.inicial)),TTv=k=>(TT.find(x=>x[0]===k)||[0,0])[1];
   const KEY={'Receitas':'rec','Despesas':'desp','Faturas':'fat','Dia a dia':'cv','Repasses':'gab','Acerto':'ac','Reservas':'res','Ajustes':'aj','Outros movimentos':'out'};
   const row=(lab,sub,r,p,neg)=>{if(Math.abs(r)<.005&&Math.abs(p)<.005)return '';const f=v=>Math.abs(v)<.005?'—':(neg?(v>0?'−':'+'):(v<0?'−':'+'))+brl0(Math.abs(v)),tv=TTv(KEY[lab]),ft=v=>v===0?'—':(v<0?'−':'+')+Math.abs(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0,minimumFractionDigits:0});return `<span>${lab}<small>${sub}</small></span><span class="n">${f(r)}</span><span class="n mu">${F.past?'':f(p)}</span><b class="n">${ft(tv)}</b>`};
   const tot=F.efet+sum(F.venc,x=>-x.v)+sum(F.prox,x=>-x.v)+sum(F.dist,x=>-x.v)||1;
@@ -4244,10 +4245,10 @@ function mesCard(me){
     <div class="mt3"><span class="th">Movimento</span><span class="th n">Realizado</span><span class="th n">${F.past?'':'A realizar'}</span><span class="th n">Total</span>
       <span><b>Saldo inicial</b></span><span></span><span></span><b class="n">${brl0(F.inicial)}</b>
       ${row('Receitas','salário e entradas',F.R.rec,F.Pv.rec)}
-      ${row('Despesas','Pix, fixas, dívidas',F.R.desp,F.Pv.desp,true)}
+      ${row('Despesas','Pix, fixas, dívidas',F.R.desp,F.Pv.desp+(F.Pv.rep||0),true)}
       ${row('Faturas','seus cartões',F.R.fat,F.Pv.fat,true)}
       ${row('Dia a dia',(()=>{const P=cvPonte(me,MYM);return P?cvPonteTxt(P,MYM):'custo de vida estimado'})(),0,F.Pv.cv||0)}
-      ${row('Repasses','para '+esc(other(me).nome),0,F.Pv.gab||0)}
+      ${row('Repasses','para '+esc(other(me).nome),0,(F.Pv.gab||0)+(F.Pv.rep||0))}
       ${row('Acerto','com '+esc(other(me).nome),F.R.ac,F.Pv.ac)}
       ${row('Reservas','aportes e resgates',F.R.res,F.Pv.res||0)}
       ${row('Ajustes','correções',F.R.aj,F.Pv.aj||0)}
@@ -4459,11 +4460,11 @@ function heroChart(F,ym){
 /* arredonda as linhas para inteiros que somam o alvo exibido (a diferença de centavos vai para a maior linha) */
 function fechaArred(L,alvo){const R=L.map(x=>[x[0],Math.round(x[1])]);const d=alvo-sum(R,x=>x[1]);if(d&&R.length){const i=R.reduce((bi,x,j)=>Math.abs(x[1])>Math.abs(R[bi][1])?j:bi,0);R[i][1]+=d}return R}
 /* caixa do mês em linhas: entra − sai = saldo final − saldo inicial, por construção */
-function fluxoLinhas(F){const R=F.R,Pv=F.Pv;return [['Receitas',R.rec+Pv.rec],['Despesas',-(R.desp+Pv.desp)],['Faturas',-(R.fat+Pv.fat)],['Dia a dia (estimado)',Pv.cv||0],['Repasses',Pv.gab||0],['Acertos',(R.ac||0)+(Pv.ac||0)],['Reservas e transferências',(R.res||0)+(Pv.res||0)],['Ajustes',(R.aj||0)+(Pv.aj||0)],['Outros movimentos',(R.out||0)+(Pv.out||0)]].map(x=>[x[0],r2(x[1])])}
+function fluxoLinhas(F){const R=F.R,Pv=F.Pv;return [['Receitas',R.rec+Pv.rec],['Despesas',-(R.desp+Pv.desp)-(Pv.rep||0)],['Faturas',-(R.fat+Pv.fat)],['Dia a dia (estimado)',Pv.cv||0],['Repasses',(Pv.gab||0)+(Pv.rep||0)],['Acertos',(R.ac||0)+(Pv.ac||0)],['Reservas e transferências',(R.res||0)+(Pv.res||0)],['Ajustes',(R.aj||0)+(Pv.aj||0)],['Outros movimentos',(R.out||0)+(Pv.out||0)]].map(x=>[x[0],r2(x[1])])}
 function fluxoES(F){const L=fluxoLinhas(F),cx=Math.round(F.final)-Math.round(F.inicial),A=fechaArred(L,cx),ent=sum(A.filter(x=>x[1]>0),x=>x[1]);return {ent,sai:ent-cx,cx,L:A}}
 /* saídas do mês por situação: as linhas somam exatamente o "sai" do caixa (fluxoES); repasse e dia a dia têm linha própria */
 function saidasComp(F,gn){const t=today(),R=F.R,ag=(F.ag||[]).filter(x=>x.v<0),neg=v=>Math.max(-(+v||0),0),S=a=>sum(a,x=>-x.v);
-  const gab=ag.filter(x=>x.k==='gab'),cv=ag.filter(x=>x.k==='cv'),rest=ag.filter(x=>x.k!=='gab'&&x.k!=='cv'),gv=gab.some(x=>x.d<t);
+  const isR=x=>x.k==='gab'||x.rep,gab=ag.filter(isR),cv=ag.filter(x=>x.k==='cv'),rest=ag.filter(x=>!isR(x)&&x.k!=='cv'),gv=gab.some(x=>x.d<t);
   const L=[['Efetivadas',(+R.desp||0)+(+R.fat||0)+neg(R.ac)+neg(R.res)+neg(R.aj)+neg(R.out),'var(--hero-good)'],
     ['Vencidas',S(rest.filter(x=>x.d<t)),'var(--hero-neg)'],
     ['Repasses para '+gn+(gv?' (vencido)':''),S(gab),'var(--hero-neg)'],
@@ -4476,7 +4477,7 @@ function heroComp(F,me,ym){
   const nxt=MESL[+ymAdd(ym,1).slice(5)-1].toLowerCase(),t=today(),N0=v=>Math.round(Math.abs(v)).toLocaleString('pt-BR'),Sg=v=>Math.abs(v)<.5?'0':(v<0?'−':'+')+N0(v);
   const R=F.R,Pv=F.Pv,gn=esc(other(me).nome.split(' ')[0]);
   const hj=F.past?F.final:F.cur?F.balHoje:F.inicial,past=fechaArred([['Receitas',R.rec],['Despesas',-R.desp],['Faturas pagas',-R.fat],['Acerto com '+gn,R.ac],['Reservas',R.res],['Ajustes',R.aj],['Outros movimentos',R.out||0]],Math.round(hj)-Math.round(F.inicial)).filter(x=>x[1]!==0);
-  const fut=fechaArred([['Receitas',Pv.rec],['Despesas',-Pv.desp],['Faturas',-Pv.fat],['Dia a dia (estimado)',Pv.cv||0],['Repasses para '+gn,Pv.gab||0],[Pv.ac>0?'Acerto · abate repasses':'Acerto · você completa',Pv.ac],['Reservas e transferências',Pv.res||0],['Ajustes agendados',Pv.aj||0],['Outros movimentos',Pv.out||0]],F.past?0:Math.round(F.final)-Math.round(hj)).filter(x=>x[1]!==0);
+  const fut=fechaArred([['Receitas',Pv.rec],['Despesas',-Pv.desp-(Pv.rep||0)],['Faturas',-Pv.fat],['Dia a dia (estimado)',Pv.cv||0],['Repasses para '+gn,(Pv.gab||0)+(Pv.rep||0)],[Pv.ac>0?'Acerto · abate repasses':'Acerto · você completa',Pv.ac],['Reservas e transferências',Pv.res||0],['Ajustes agendados',Pv.aj||0],['Outros movimentos',Pv.out||0]],F.past?0:Math.round(F.final)-Math.round(hj)).filter(x=>x[1]!==0);
   const dv=Math.round(hj)-Math.round(F.inicial),cl=v=>v<0?'hzm':'hzp';
   const sc=saidasComp(F,gn),st=sc.L,tot=sc.sai||1;
   const open=LS('pt-hx','0')==='1',ld=lastDay(ymAdd(ym,-1));
@@ -6086,11 +6087,14 @@ function iniDecisao(X){const {me,t}=X,its=[],dd=d=>{const n=diffD(t,d);return n<
   try{aPagar(me,3).rows.forEach(x=>its.push({p:x.d<t?0:x.d===t?2:4,d:x.d,t:x.t,s:dd(x.d)+(x.s?' · '+x.s:''),v:x.v,act:'Pagar',attr:`data-ag="${esc(x.nav)}"`}))}catch(e){}
   try{if(gabId())S.reps.forEach(r=>{const D=repDef(r);if(!D.trf)return;const R=repRange(D,0),K=repKs(D,R);if(K.length!==1)return;const qd=qDate(K[0]);if(qd>addD(t,2))return;const X2=repRun(D,R);if(!X2.its.some(x=>x.payable&&!x.paid&&(x.kind==='lanc'||x.kind==='prev'||x.kind==='acerto')))return;const T=repTrf(D,R,X2);
     its.push({p:qd<t?1:3,d:qd,t:'Repasse '+r.nome,s:dd(qd)+' · quinzena de '+qLabel(K[0]),v:-T.tot,act:T.tot<-.005?'Receber':'Transferir',attr:`data-drep="${esc(r.id)}"`})})}catch(e){}
-  try{stopStatus(me).filter(x=>x.st==='stop'||x.st==='risco').forEach(x=>its.push({p:x.st==='stop'?2.5:5,d:t,t:x.c+(x.st==='stop'?' passou do teto':' deve passar do teto'),s:`${x.c}: ${tetoTxt(x)}`,v:null,act:'Ajustar teto',attr:'data-plano="1"'}))}catch(e){}
+  /* envelopes: todo teto passado, no ritmo de passar, ou com estouro do mês anterior descontando, num bloco só (nunca escondido em "ver mais") */
+  let env=[];try{env=stopStatus(me).filter(x=>x.st==='stop'||x.st==='risco'||x.ro<-.005).sort((a,b)=>a.disp-b.disp)}catch(e){}
   its.sort((a,b)=>a.p-b.p||a.d.localeCompare(b.d));const top=its.slice(0,3),rest=its.slice(3);
+  const envH=env.length?`<div class="idr idenv"><button type="button" class="idm" data-plano="1"><b>Tetos do mês · ${env.length} envelope${env.length===1?'':'s'}</b>${env.map(x=>`<small class="${x.disp<-.005?'neg':''}"><b>${esc(x.c)}</b>: ${esc(tetoTxt(x))}</small>`).join('')}</button><button type="button" class="btn sm ida" data-plano="1">Ajustar teto</button></div>`:'';
   const row=x=>`<div class="idr ${x.p<2?'late':''}"><button type="button" class="idm" ${x.attr}><b>${esc(x.t)}</b><small>${esc(x.s)}</small>${x.v!=null?`<b class="n idvv">${brl(Math.abs(x.v))}</b>`:''}</button><button type="button" class="btn sm ida" ${x.act==='Pagar'&&x.attr.startsWith('data-ag')?x.attr.replace('data-ag','data-dpay'):x.attr}>${x.act}</button></div>`;
   return `<div class="card idc"><div class="ch"><h2>Decisões do dia</h2></div>
-    ${top.length?top.map(row).join(''):`<p class="note idok">Nada pede você hoje.</p>`}${rest.length?`<details class="idmais"><summary>Ver mais ${rest.length}</summary>${rest.map(row).join('')}</details>`:''}</div>`}
+    ${top.length||envH?top.map(row).join('')+envH:`<p class="note idok">Nada pede você hoje.</p>`}${rest.length?`<details class="idmais"><summary>Ver mais ${rest.length}</summary>${rest.map(row).join('')}</details>`:''}
+    <p class="note idrg">Entram aqui: contas vencidas ou que vencem nos próximos 3 dias, o repasse da quinzena e todo envelope acima do teto, no ritmo de passar ou com estouro do mês anterior descontando do teto.</p></div>`}
 /* Início · próximos 7 dias */
 function iniProx7(X){const {me,t,saldo}=X,ate=addD(t,7),ag0=agendaPessoal(me,ate),atr=ag0.filter(x=>x.d<t),ag=ag0.filter(x=>x.d>=t);let run=r2(saldo+sum(atr,x=>x.v));/* atrasados ficam nas decisões do dia; o saldo depois já os desconta */
   return `<div class="card"><div class="ch"><h2>Próximos 7 dias</h2><button class="lk" type="button" data-ig="relatorios|fluxo">Fluxo ›</button></div>
